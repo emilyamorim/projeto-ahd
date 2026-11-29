@@ -2,25 +2,266 @@
 
 {% block nav_relatos %}active{% endblock %}
 
+{% block extra_aluna_css %}
+<style>
+  .relatos-topo {
+    margin-bottom: 24px;
+  }
+  .relatos-topo h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .relatos-topo h2 i {
+    color: var(--rosa, #981869);
+  }
+  .relatos-topo p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+  }
+
+  .relato-composer-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #222;
+    resize: vertical;
+    min-height: 115px;
+    background: #fcfcfd;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .relato-composer-textarea:focus {
+    outline: none;
+    border-color: var(--rosa, #981869);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(152, 24, 105, 0.08);
+  }
+  .relato-composer-footer {
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .relato-composer-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: #777;
+    flex-wrap: wrap;
+  }
+  .relato-composer-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .relatos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .relato-item-card {
+    border: 1px solid #eaeaea;
+    border-left: 4px solid var(--rosa, #981869);
+    border-radius: 10px;
+    padding: 18px 20px;
+    background: #fff;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .relato-item-card.azul {
+    border-left-color: var(--azul, #336699);
+  }
+  .relato-item-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  }
+  .relato-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .relato-item-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+  }
+  .relato-item-date i {
+    color: var(--rosa, #981869);
+    font-size: 15px;
+  }
+  .relato-item-card.azul .relato-item-date i {
+    color: var(--azul, #336699);
+  }
+  .relato-item-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .relato-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #e4e4e7;
+    background: #fff;
+    color: #555;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.15s;
+  }
+  .relato-icon-btn.editar:hover {
+    border-color: var(--azul, #336699);
+    color: var(--azul, #336699);
+    background: #f0f6fb;
+  }
+  .relato-icon-btn.excluir:hover {
+    border-color: var(--rosa, #981869);
+    color: var(--rosa, #981869);
+    background: #fdf2f8;
+  }
+  .relato-item-texto {
+    color: #2d2d2d;
+    line-height: 1.65;
+    margin: 0;
+    font-size: 15px;
+    white-space: pre-line;
+    word-break: break-word;
+  }
+
+  .relato-edit-form {
+    display: none;
+    margin-top: 8px;
+  }
+  .relato-edit-form.ativo {
+    display: block;
+  }
+  .relato-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .relatos-empty {
+    text-align: center;
+    padding: 40px 16px;
+    color: #666;
+  }
+  .relatos-empty-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #fdf2f8;
+    color: var(--rosa, #981869);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+  .relatos-empty h4 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: #333;
+  }
+  .relatos-empty p {
+    margin: 0;
+    font-size: 14px;
+    color: #777;
+  }
+
+  /* Modal de exclusão na paleta do sistema */
+  .relato-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+  }
+  .relato-modal-backdrop.open {
+    display: flex;
+  }
+  .relato-modal-box {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  }
+  .relato-modal-box h4 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .relato-modal-box p {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: #666;
+    line-height: 1.5;
+  }
+  .relato-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .btn-confirmar-excluir {
+    background: var(--rosa, #981869);
+    color: #fff;
+    border-color: var(--rosa, #981869);
+  }
+  .btn-confirmar-excluir:hover {
+    background: #7d1356;
+    border-color: #7d1356;
+  }
+</style>
+{% endblock %}
+
 {% block dashboard_content %}
-<div class="content-header" style="margin-bottom: 24px;">
-  <h3>Meus relatos</h3>
-  <p style="color: #666; font-size: 14px; margin-top: 4px;">Conte como o projeto está impactando sua vida.</p>
+<div class="relatos-topo">
+  <h2><i class="ti ti-message-circle"></i> Meus relatos</h2>
+  <p>Compartilhe suas vivências, aprendizados e como o projeto está impactando a sua trajetória.</p>
 </div>
 
 <!-- Novo Relato -->
-<div class="panel-card" style="margin-bottom: 32px;">
-  <div class="panel-header">
-    <h3>Novo relato</h3>
+<div class="panel-card" style="margin-bottom: 24px;">
+  <div class="panel-header" style="margin-bottom: 18px;">
+    <h3>Escrever novo relato</h3>
   </div>
-  <form method="POST" action="{% url 'meus_relatos' %}">
+  <form method="POST" action="{% url 'meus_relatos' %}" id="formNovoRelato">
     {% csrf_token %}
-    <div style="padding: 16px;">
-      <textarea name="conteudo" rows="4" style="width: 100%; border: 1px solid #ddd; border-radius: 8px; padding: 12px; font-family: inherit; font-size: 15px; resize: vertical;" placeholder="Onde você está hoje, seus planos, o que aprendeu..." required></textarea>
-    </div>
-    <div style="background: #f9f9f9; padding: 12px 16px; border-top: 1px solid #eee; display: flex; justify-content: flex-end;">
+    <textarea name="conteudo" id="novoRelatoInput" rows="4" maxlength="1000" class="relato-composer-textarea" placeholder="Onde você está hoje, seus planos, o que aprendeu nas oficinas..." required></textarea>
+    <div class="relato-composer-footer">
+      <div class="relato-composer-meta">
+        <span><i class="ti ti-world"></i> Visível no seu perfil público</span>
+        <span id="contadorNovoRelato">0 / 1000</span>
+      </div>
       <button type="submit" class="btn-sm-primary">
-        <i class="ti ti-send"></i> Publicar
+        <i class="ti ti-send"></i> Publicar relato
       </button>
     </div>
   </form>
@@ -28,30 +269,141 @@
 
 <!-- Lista de Relatos -->
 <div class="panel-card">
-  <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center;">
+  <div class="panel-header" style="margin-bottom: 20px;">
     <h3>Relatos publicados</h3>
-    <span style="color: #666; font-size: 14px;">{{ relatos.count }} relato{{ relatos.count|pluralize }}</span>
+    <span style="color: #666; font-size: 13px; white-space: nowrap;">{{ relatos.count }} relato{{ relatos.count|pluralize }}</span>
   </div>
-  
-  <div style="padding: 24px;">
+
+  {% if relatos %}
+  <div class="relatos-lista">
     {% for relato in relatos %}
-    <div style="margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid #eee;">
-      <div style="display: flex; justify-content: space-between; margin-bottom: 12px; color: #555; font-size: 14px;">
-        <strong>{{ relato.criado_em|date:"d \d\e F \d\e Y" }}</strong>
-        <div style="display: flex; gap: 8px;">
-          <button style="border: none; background: none; color: #666; cursor: pointer;"><i class="ti ti-pencil"></i></button>
-          <button style="border: none; background: none; color: #d9534f; cursor: pointer;"><i class="ti ti-trash"></i></button>
+    <div class="relato-item-card {% if forloop.counter|divisibleby:2 %}azul{% endif %}" id="relato-card-{{ relato.id }}">
+      <div class="relato-item-top">
+        <span class="relato-item-date">
+          <i class="ti ti-calendar"></i>
+          {{ relato.criado_em|date:"d \d\e F \d\e Y" }}
+        </span>
+        <div class="relato-item-actions">
+          <button type="button"
+                  class="relato-icon-btn editar"
+                  title="Editar relato"
+                  aria-label="Editar relato"
+                  data-edit-id="{{ relato.id }}">
+            <i class="ti ti-pencil"></i>
+          </button>
+          <button type="button"
+                  class="relato-icon-btn excluir"
+                  title="Excluir relato"
+                  aria-label="Excluir relato"
+                  data-delete-url="{% url 'excluir_relato' relato.id %}">
+            <i class="ti ti-trash"></i>
+          </button>
         </div>
       </div>
-      <p style="color: #333; line-height: 1.6; margin: 0; font-size: 15px;">{{ relato.conteudo }}</p>
-    </div>
-    {% empty %}
-    <div style="text-align: center; padding: 32px 0; color: #666;">
-      <i class="ti ti-message-circle" style="font-size: 48px; color: #ddd; margin-bottom: 16px; display: block;"></i>
-      <h4>Nenhum relato publicado</h4>
-      <p style="font-size: 14px;">Seus relatos aparecerão aqui após publicados.</p>
+
+      <p class="relato-item-texto" id="relato-texto-{{ relato.id }}">{{ relato.conteudo }}</p>
+
+      <form method="POST" action="{% url 'editar_relato' relato.id %}" class="relato-edit-form" id="relato-form-{{ relato.id }}">
+        {% csrf_token %}
+        <textarea name="conteudo" rows="4" maxlength="1000" class="relato-composer-textarea" required>{{ relato.conteudo }}</textarea>
+        <div class="relato-edit-actions">
+          <button type="button" class="btn-sm-outline" data-cancel-id="{{ relato.id }}">Cancelar</button>
+          <button type="submit" class="btn-sm-primary">
+            <i class="ti ti-device-floppy"></i> Salvar alterações
+          </button>
+        </div>
+      </form>
     </div>
     {% endfor %}
   </div>
+  {% else %}
+  <div class="relatos-empty">
+    <div class="relatos-empty-icon"><i class="ti ti-message-circle"></i></div>
+    <h4>Nenhum relato publicado ainda</h4>
+    <p>Escreva acima o seu primeiro relato para inspirar outras meninas do projeto!</p>
+  </div>
+  {% endif %}
 </div>
+
+<!-- Modal de Exclusão -->
+<div class="relato-modal-backdrop" id="modalExcluirRelato" role="dialog" aria-modal="true" aria-label="Excluir relato">
+  <div class="relato-modal-box">
+    <h4><i class="ti ti-trash" style="color: var(--rosa, #981869);"></i> Excluir relato</h4>
+    <p>Tem certeza que deseja excluir este relato? Ele também deixará de aparecer no seu perfil público.</p>
+    <form method="POST" id="formExcluirRelato" action="">
+      {% csrf_token %}
+      <div class="relato-modal-footer">
+        <button type="button" class="btn-sm-outline" id="btnCancelarExclusao">Cancelar</button>
+        <button type="submit" class="btn-sm-primary btn-confirmar-excluir">
+          <i class="ti ti-trash"></i> Excluir
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const inputNovo = document.getElementById('novoRelatoInput');
+  const contador = document.getElementById('contadorNovoRelato');
+  if (inputNovo && contador) {
+    inputNovo.addEventListener('input', function() {
+      contador.textContent = inputNovo.value.length + ' / 1000';
+    });
+  }
+
+  // Edição inline no próprio card
+  document.querySelectorAll('[data-edit-id]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const id = btn.getAttribute('data-edit-id');
+      const texto = document.getElementById('relato-texto-' + id);
+      const form = document.getElementById('relato-form-' + id);
+      if (!texto || !form) return;
+      texto.style.display = 'none';
+      form.classList.add('ativo');
+      const ta = form.querySelector('textarea');
+      if (ta) {
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-cancel-id]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const id = btn.getAttribute('data-cancel-id');
+      const texto = document.getElementById('relato-texto-' + id);
+      const form = document.getElementById('relato-form-' + id);
+      if (!texto || !form) return;
+      form.classList.remove('ativo');
+      texto.style.display = '';
+    });
+  });
+
+  // Modal de exclusão
+  const modal = document.getElementById('modalExcluirRelato');
+  const formExcluir = document.getElementById('formExcluirRelato');
+  const btnCancelar = document.getElementById('btnCancelarExclusao');
+
+  document.querySelectorAll('[data-delete-url]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      formExcluir.action = btn.getAttribute('data-delete-url');
+      modal.classList.add('open');
+    });
+  });
+
+  function fecharModal() {
+    modal.classList.remove('open');
+  }
+  btnCancelar.addEventListener('click', fecharModal);
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) fecharModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') fecharModal();
+  });
+});
+</script>
 {% endblock %}

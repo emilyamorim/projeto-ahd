@@ -2,17 +2,330 @@
 
 {% block nav_fotos %}active{% endblock %}
 
+{% block extra_aluna_css %}
+<style>
+  .fotos-topo {
+    margin-bottom: 24px;
+  }
+  .fotos-topo h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .fotos-topo h2 i {
+    color: var(--rosa, #981869);
+  }
+  .fotos-topo p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+  }
+
+  .album-select-styled {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    color: #333;
+    background: #fcfcfd;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .album-select-styled:focus {
+    border-color: var(--rosa, #981869);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(152, 24, 105, 0.08);
+  }
+
+  .upload-zone-modern {
+    border: 1.5px dashed #d8c3d0;
+    border-radius: 12px;
+    padding: 32px 20px;
+    text-align: center;
+    background: #fdf9fb;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .upload-zone-modern:hover,
+  .upload-zone-modern.dragging {
+    border-color: var(--rosa, #981869);
+    background: #fdf2f8;
+  }
+  .upload-icon-badge {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #f8e4f0;
+    color: var(--rosa, #981869);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+  }
+  .upload-zone-modern .upload-zone-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: #222;
+    margin-bottom: 4px;
+  }
+  .upload-zone-modern .upload-zone-subtitle {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 18px;
+  }
+
+  .upload-actions-bar {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .upload-actions-note {
+    font-size: 12px;
+    color: #777;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Grid de fotos enviadas */
+  .minhas-fotos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 600px) {
+    .minhas-fotos-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .minha-foto-card {
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .minha-foto-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  }
+  .minha-foto-thumb-wrap {
+    position: relative;
+    width: 100%;
+    height: 175px;
+    background: #f5f5f7;
+    overflow: hidden;
+    cursor: zoom-in;
+    border: none;
+    padding: 0;
+    display: block;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .minha-foto-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease;
+  }
+  .minha-foto-thumb-wrap:hover img {
+    transform: scale(1.04);
+  }
+  .foto-status-pill {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+  .foto-status-pill.publicada { color: var(--azul, #336699); }
+  .foto-status-pill.recusada { color: var(--rosa, #981869); }
+  .foto-status-pill.analise { color: #555; }
+
+  .minha-foto-footer {
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid #f0f0f0;
+  }
+  .minha-foto-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .minha-foto-nome {
+    font-size: 13px;
+    font-weight: 600;
+    color: #222;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .minha-foto-data {
+    font-size: 11px;
+    color: #888;
+    margin-top: 2px;
+  }
+  .minha-foto-del-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #e4e4e7;
+    background: #fff;
+    color: #666;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .minha-foto-del-btn:hover {
+    border-color: var(--rosa, #981869);
+    color: var(--rosa, #981869);
+    background: #fdf2f8;
+  }
+  .minha-foto-motivo {
+    padding: 10px 14px;
+    background: #fdf2f8;
+    border-top: 1px solid #f0cde0;
+    font-size: 12px;
+    color: #7a1354;
+    line-height: 1.45;
+  }
+
+  .fotos-empty {
+    text-align: center;
+    padding: 40px 16px;
+    color: #666;
+  }
+  .fotos-empty-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #fdf2f8;
+    color: var(--rosa, #981869);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+
+  /* Modais (Lightbox + Exclusão) */
+  .aluna-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+  }
+  .aluna-modal-backdrop.open {
+    display: flex;
+  }
+  .aluna-lightbox-box {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .aluna-lightbox-box img {
+    max-width: 90vw;
+    max-height: 80vh;
+    border-radius: 10px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
+  .aluna-lightbox-close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: #fff;
+    color: #222;
+    font-size: 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .aluna-confirm-box {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 400px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  }
+  .aluna-confirm-box h4 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .aluna-confirm-box p {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: #666;
+    line-height: 1.5;
+  }
+  .aluna-confirm-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+</style>
+{% endblock %}
+
 {% block dashboard_content %}
-<div class="panel-card">
-  <div class="panel-header" style="margin-bottom: 24px;">
+<div class="fotos-topo">
+  <h2><i class="ti ti-photo"></i> Minhas fotos</h2>
+  <p>Envie registros das oficinas, encontros e atividades para a galeria do projeto.</p>
+</div>
+
+<div class="panel-card" style="margin-bottom: 24px;">
+  <div class="panel-header" style="margin-bottom: 20px;">
     <h3>Enviar nova foto</h3>
   </div>
 
   <form action="{% url 'enviar_foto' %}" method="POST" enctype="multipart/form-data" id="formUploadFoto">
     {% csrf_token %}
-    <div class="dash-form" style="margin-bottom: 24px;">
-      <label>Álbum de destino (opcional)</label>
-      <select name="album" style="width: 100%; height: 44px; padding: 10px 14px; border: 1px solid var(--cinza-borda, #ccc); border-radius: 8px; font-family: var(--fonte-corpo, 'Inter', sans-serif); font-size: 15px; outline: none; background: #fff;">
+    <div class="dash-form" style="margin-bottom: 20px;">
+      <label for="albumSelect">Álbum de destino (opcional)</label>
+      <select name="album" id="albumSelect" class="album-select-styled">
         <option value="">Sem álbum definido</option>
         {% for album in form.fields.album.queryset %}
           <option value="{{ album.id }}">{{ album.nome }}</option>
@@ -20,8 +333,10 @@
       </select>
     </div>
 
-    <div class="upload-zone" id="uploadZone">
-      <i class="ti ti-cloud-upload" id="uploadIcon"></i>
+    <div class="upload-zone-modern" id="uploadZone">
+      <div class="upload-icon-badge">
+        <i class="ti ti-cloud-upload" id="uploadIcon"></i>
+      </div>
       <div class="upload-zone-title" id="uploadTitle">Arraste fotos aqui ou clique para selecionar</div>
       <div class="upload-zone-subtitle" id="uploadSubtitle">JPG, PNG ou WEBP &middot; Máx. 5MB por foto</div>
       <input type="file" name="imagens" id="fileInput" style="display: none;" multiple accept="image/jpeg,image/png,image/webp">
@@ -29,53 +344,95 @@
         <i class="ti ti-plus"></i> Selecionar fotos
       </button>
     </div>
+
     <div id="selectedPreview" style="display: none; margin-top: 14px; gap: 10px; flex-wrap: wrap; align-items: center;"></div>
-    <p id="uploadErro" role="alert" style="display: none; margin-top: 10px; font-size: 13px; color: #c0392b; align-items: center; gap: 6px;">
+    <p id="uploadErro" role="alert" style="display: none; margin-top: 10px; font-size: 13px; color: var(--rosa, #981869); align-items: center; gap: 6px;">
       <i class="ti ti-alert-circle"></i> <span></span>
     </p>
-    <div style="margin-top: 16px; text-align: right;">
-      <button type="submit" class="btn-sm-primary" id="btnSubmitForm"><i class="ti ti-send"></i> Enviar Arquivos</button>
+
+    <div class="upload-actions-bar">
+      <span class="upload-actions-note"><i class="ti ti-shield-check"></i> As fotos passam por aprovação da coordenação</span>
+      <button type="submit" class="btn-sm-primary" id="btnSubmitForm"><i class="ti ti-send"></i> Enviar fotos</button>
     </div>
   </form>
 </div>
 
 <div class="panel-card">
-  <div class="panel-header">
+  <div class="panel-header" style="margin-bottom: 20px;">
     <h3>Fotos enviadas por mim</h3>
-    <span style="color: #666; font-size: 14px;">{{ total_fotos }} foto{{ total_fotos|pluralize }}</span>
+    <span style="color: #666; font-size: 13px; white-space: nowrap;">{{ total_fotos }} foto{{ total_fotos|pluralize }}</span>
   </div>
 
-  <div class="photo-grid">
+  {% if fotos %}
+  <div class="minhas-fotos-grid">
     {% for foto in fotos %}
-    <div class="photo-card">
-      <div class="photo-card-img" style="background-image: url('{{ foto.imagem.url }}'); background-size: cover; background-position: center; border: none;">
-      </div>
-      <div class="photo-card-footer">
-        <div class="photo-card-title" title="{{ foto.nome_original }}">{{ foto.nome_original|truncatechars:18 }}</div>
+    <div class="minha-foto-card">
+      <button type="button"
+              class="minha-foto-thumb-wrap"
+              data-zoom-src="{{ foto.imagem.url }}"
+              data-zoom-caption="{{ foto.nome_original|default:'Foto enviada' }}">
+        <img src="{{ foto.imagem.url }}" alt="{{ foto.nome_original|default:'Foto enviada' }}" loading="lazy">
         {% if foto.aprovada %}
-          <span title="Publicada na galeria" style="font-size:11px;color:#1e7a46;"><i class="ti ti-circle-check"></i> Publicada</span>
+          <span class="foto-status-pill publicada"><i class="ti ti-circle-check"></i> Publicada</span>
         {% elif foto.recusada %}
-          <span title="Foto recusada pela coordenação" style="font-size:11px;color:#c0392b;"><i class="ti ti-circle-x"></i> Recusada</span>
+          <span class="foto-status-pill recusada"><i class="ti ti-circle-x"></i> Recusada</span>
         {% else %}
-          <span title="Aguardando aprovação da coordenação" style="font-size:11px;color:#b9770e;"><i class="ti ti-clock"></i> Em análise</span>
+          <span class="foto-status-pill analise"><i class="ti ti-clock"></i> Em análise</span>
         {% endif %}
-        <form action="{% url 'excluir_foto' foto.id %}" method="POST" style="display: inline;">
-          {% csrf_token %}
-          <button type="submit" class="photo-card-btn" aria-label="Excluir" onclick="return confirm('Tem certeza que deseja apagar esta foto?');"><i class="ti ti-trash"></i></button>
-        </form>
+      </button>
+
+      <div class="minha-foto-footer">
+        <div class="minha-foto-info">
+          <div class="minha-foto-nome" title="{{ foto.nome_original }}">{{ foto.nome_original|default:"Foto" }}</div>
+          <div class="minha-foto-data">{{ foto.enviado_em|date:"d/m/Y" }}{% if foto.album %} &middot; {{ foto.album.nome }}{% endif %}</div>
+        </div>
+        <button type="button"
+                class="minha-foto-del-btn"
+                aria-label="Excluir foto"
+                title="Excluir foto"
+                data-delete-url="{% url 'excluir_foto' foto.id %}">
+          <i class="ti ti-trash"></i>
+        </button>
       </div>
+
       {% if foto.recusada and foto.motivo_recusa %}
-      <div style="padding: 8px 10px; background: #fdecea; border-top: 1px solid #f5c6c0; font-size: 12px; color: #922b21; line-height: 1.4;">
+      <div class="minha-foto-motivo">
         <strong>Motivo:</strong> {{ foto.motivo_recusa }}
       </div>
       {% endif %}
     </div>
-    {% empty %}
-    <div style="grid-column: 1 / -1; text-align: center; padding: 32px 0; color: #666;">
-      <i class="ti ti-photo" style="font-size: 48px; color: #ddd; margin-bottom: 16px; display: block;"></i>
-      <p>Nenhuma foto enviada ainda.</p>
-    </div>
     {% endfor %}
+  </div>
+  {% else %}
+  <div class="fotos-empty">
+    <div class="fotos-empty-icon"><i class="ti ti-photo"></i></div>
+    <h4 style="margin: 0 0 6px; font-size: 16px; color: #333;">Nenhuma foto enviada ainda</h4>
+    <p style="margin: 0; font-size: 14px; color: #777;">Selecione suas imagens acima para compartilhar com a comunidade.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Lightbox para ampliar foto -->
+<div class="aluna-modal-backdrop" id="alunaFotoLightbox" role="dialog" aria-modal="true" aria-label="Ampliar foto">
+  <div class="aluna-lightbox-box">
+    <button type="button" class="aluna-lightbox-close" id="btnFecharAlunaLightbox" aria-label="Fechar"><i class="ti ti-x"></i></button>
+    <img id="alunaLightboxImg" src="" alt="Foto ampliada">
+    <div id="alunaLightboxCaption" style="color: #fff; font-size: 14px; text-align: center;"></div>
+  </div>
+</div>
+
+<!-- Modal de exclusão -->
+<div class="aluna-modal-backdrop" id="modalExcluirFotoAluna" role="dialog" aria-modal="true" aria-label="Excluir foto">
+  <div class="aluna-confirm-box">
+    <h4><i class="ti ti-trash" style="color: var(--rosa, #981869);"></i> Excluir foto</h4>
+    <p>Tem certeza que deseja apagar esta foto? Se ela estiver publicada, também sairá da galeria do projeto.</p>
+    <form method="POST" id="formExcluirFotoAluna" action="">
+      {% csrf_token %}
+      <div class="aluna-confirm-footer">
+        <button type="button" class="btn-sm-outline" id="btnCancelarDelFoto">Cancelar</button>
+        <button type="submit" class="btn-sm-primary"><i class="ti ti-trash"></i> Excluir</button>
+      </div>
+    </form>
   </div>
 </div>
 {% endblock %}
@@ -123,7 +480,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (arquivosSelecionados.length === 0) {
       preview.style.display = 'none';
       uploadIcon.className = 'ti ti-cloud-upload';
-      uploadIcon.style.color = '';
       uploadTitle.textContent = 'Arraste fotos aqui ou clique para selecionar';
       uploadTitle.style.color = '';
       uploadSubtitle.textContent = 'JPG, PNG ou WEBP · Máx. 5MB por foto';
@@ -133,16 +489,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
     preview.style.display = 'flex';
     uploadIcon.className = 'ti ti-photo-check';
-    uploadIcon.style.color = 'var(--rosa, #981869)';
     const n = arquivosSelecionados.length;
     uploadTitle.textContent = n + (n === 1 ? ' foto selecionada' : ' fotos selecionadas');
     uploadTitle.style.color = 'var(--rosa, #981869)';
-    uploadSubtitle.textContent = "Você pode adicionar mais fotos ou clicar em 'Enviar Arquivos' abaixo.";
+    uploadSubtitle.textContent = "Você pode adicionar mais fotos ou clicar em 'Enviar fotos' abaixo.";
     btnSelect.innerHTML = '<i class="ti ti-plus"></i> Adicionar mais fotos';
 
     arquivosSelecionados.forEach(function(file, idx) {
       const thumb = document.createElement('div');
-      thumb.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 8px 6px 6px;border:1px solid #e5e5e5;border-radius:8px;background:#fafafa;font-size:12px;color:#444;';
+      thumb.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 8px 6px 6px;border:1px solid #e5e5e5;border-radius:10px;background:#fff;font-size:12px;color:#444;';
       const img = document.createElement('img');
       img.src = URL.createObjectURL(file);
       img.alt = file.name;
@@ -155,7 +510,7 @@ document.addEventListener('DOMContentLoaded', function() {
       btnRemover.setAttribute('aria-label', 'Remover foto');
       btnRemover.title = 'Remover foto';
       btnRemover.innerHTML = '<i class="ti ti-x"></i>';
-      btnRemover.style.cssText = 'border:none;background:#fdecea;color:#c0392b;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;padding:0;margin-left:2px;';
+      btnRemover.style.cssText = 'border:none;background:#fdf2f8;color:var(--rosa, #981869);width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;padding:0;margin-left:2px;';
       btnRemover.addEventListener('click', function(e) {
         e.stopPropagation();
         arquivosSelecionados.splice(idx, 1);
@@ -172,7 +527,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnLimpar = document.createElement('button');
     btnLimpar.type = 'button';
     btnLimpar.className = 'btn-sm-outline';
-    btnLimpar.style.cssText = 'padding:6px 12px;font-size:12px;color:#c0392b;border-color:#e6b0aa;';
+    btnLimpar.style.cssText = 'padding:6px 12px;font-size:12px;color:#555;border-color:#d4d4d8;';
     btnLimpar.innerHTML = '<i class="ti ti-trash"></i> Limpar tudo';
     btnLimpar.addEventListener('click', function(e) {
       e.stopPropagation();
@@ -215,24 +570,20 @@ document.addEventListener('DOMContentLoaded', function() {
   btnSelect.addEventListener('click', function() {
     fileInput.click();
   });
-
   fileInput.addEventListener('change', function() {
     aplicarArquivos(fileInput.files);
   });
 
   uploadZone.addEventListener('dragover', function(e) {
     e.preventDefault();
-    uploadZone.style.borderColor = 'var(--rosa, #981869)';
-    uploadZone.style.background = '#fdf5f9';
+    uploadZone.classList.add('dragging');
   });
   uploadZone.addEventListener('dragleave', function() {
-    uploadZone.style.borderColor = '';
-    uploadZone.style.background = '';
+    uploadZone.classList.remove('dragging');
   });
   uploadZone.addEventListener('drop', function(e) {
     e.preventDefault();
-    uploadZone.style.borderColor = '';
-    uploadZone.style.background = '';
+    uploadZone.classList.remove('dragging');
     if (e.dataTransfer && e.dataTransfer.files.length > 0) {
       aplicarArquivos(e.dataTransfer.files);
     }
@@ -246,6 +597,50 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     btnSubmit.disabled = true;
     btnSubmit.innerHTML = '<i class="ti ti-loader"></i> Enviando...';
+  });
+
+  // Lightbox para ampliar fotos enviadas
+  const lightbox = document.getElementById('alunaFotoLightbox');
+  const lightboxImg = document.getElementById('alunaLightboxImg');
+  const lightboxCaption = document.getElementById('alunaLightboxCaption');
+  document.querySelectorAll('[data-zoom-src]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      lightboxImg.src = btn.getAttribute('data-zoom-src');
+      lightboxCaption.textContent = btn.getAttribute('data-zoom-caption') || '';
+      lightbox.classList.add('open');
+    });
+  });
+  function fecharLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+  }
+  document.getElementById('btnFecharAlunaLightbox').addEventListener('click', fecharLightbox);
+  lightbox.addEventListener('click', function(e) {
+    if (e.target === lightbox) fecharLightbox();
+  });
+
+  // Modal de exclusão de foto
+  const modalDel = document.getElementById('modalExcluirFotoAluna');
+  const formDel = document.getElementById('formExcluirFotoAluna');
+  document.querySelectorAll('[data-delete-url]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      formDel.action = btn.getAttribute('data-delete-url');
+      modalDel.classList.add('open');
+    });
+  });
+  function fecharDel() {
+    modalDel.classList.remove('open');
+  }
+  document.getElementById('btnCancelarDelFoto').addEventListener('click', fecharDel);
+  modalDel.addEventListener('click', function(e) {
+    if (e.target === modalDel) fecharDel();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      fecharLightbox();
+      fecharDel();
+    }
   });
 });
 </script>

@@ -46,7 +46,7 @@ def enviar_foto(request):
     album = None
     album_id = request.POST.get("album")
     if album_id:
-        album = get_object_or_404(Album, id=album_id, usuario=request.user)
+        album = get_object_or_404(Album, id=album_id)
 
     arquivos = request.FILES.getlist("imagens")
     if not arquivos:
@@ -100,7 +100,7 @@ def gerenciar_fotos_view(request):
         messages.error(request, 'Acesso restrito à coordenação.')
         return redirect('home')
 
-    albuns = Album.objects.all().prefetch_related('fotos')
+    albuns = Album.objects.all().prefetch_related('fotos').order_by('-id')
     fotos_pendentes = Foto.objects.filter(aprovada=False, recusada=False).select_related('usuario', 'album').order_by('-enviado_em')
 
     context = {
@@ -108,6 +108,58 @@ def gerenciar_fotos_view(request):
         'fotos_pendentes': fotos_pendentes,
     }
     return render(request, 'painel/gerenciar_fotos.html', context)
+
+
+@login_required
+@require_POST
+def criar_album_view(request):
+    if not _coordenacao(request.user):
+        messages.error(request, 'Acesso restrito à coordenação.')
+        return redirect('home')
+
+    nome = request.POST.get('nome', '').strip()
+    if not nome:
+        messages.error(request, 'Informe um nome para o álbum.')
+        return redirect('gerenciar_fotos')
+
+    Album.objects.create(nome=nome, usuario=request.user)
+    messages.success(request, f'Álbum "{nome}" criado com sucesso!')
+    return redirect('gerenciar_fotos')
+
+
+@login_required
+@require_POST
+def editar_album_view(request, album_id):
+    if not _coordenacao(request.user):
+        messages.error(request, 'Acesso restrito à coordenação.')
+        return redirect('home')
+
+    album = get_object_or_404(Album, id=album_id)
+    nome = request.POST.get('nome', '').strip()
+    if not nome:
+        messages.error(request, 'O nome do álbum não pode ficar vazio.')
+        return redirect('gerenciar_fotos')
+
+    album.nome = nome
+    album.save(update_fields=['nome'])
+    messages.success(request, f'Álbum renomeado para "{nome}".')
+    return redirect('gerenciar_fotos')
+
+
+@login_required
+@require_POST
+def excluir_album_view(request, album_id):
+    if not _coordenacao(request.user):
+        messages.error(request, 'Acesso restrito à coordenação.')
+        return redirect('home')
+
+    album = get_object_or_404(Album, id=album_id)
+    nome = album.nome
+    # Desvincula as fotos antes de apagar o álbum para não perder imagens aprovadas
+    album.fotos.update(album=None)
+    album.delete()
+    messages.success(request, f'Álbum "{nome}" excluído. As fotos continuam salvas sem álbum.')
+    return redirect('gerenciar_fotos')
 
 
 @login_required

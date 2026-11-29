@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.views.decorators.http import require_POST
 from .models import Noticia, Relato
 
 @login_required
@@ -43,7 +44,7 @@ def meus_relatos_view(request):
         return redirect('login')
 
     if request.method == 'POST':
-        conteudo = request.POST.get('conteudo')
+        conteudo = request.POST.get('conteudo', '').strip()
         if conteudo:
             Relato.objects.create(
                 autor=request.user,
@@ -51,12 +52,53 @@ def meus_relatos_view(request):
             )
             messages.success(request, 'Seu relato foi enviado e publicado com sucesso!')
             return redirect('meus_relatos')
+        messages.error(request, 'Escreva seu relato antes de publicar.')
 
     relatos = Relato.objects.filter(autor=request.user).order_by('-criado_em')
     context = {
         'relatos': relatos
     }
     return render(request, 'aluna/meus_relatos.html', context)
+
+
+@login_required
+@require_POST
+def editar_relato_view(request, relato_id):
+    if request.user.tipo != 'aluna':
+        messages.error(request, 'Página restrita para alunas.')
+        return redirect('home')
+    if request.user.esta_aguardando_aprovacao():
+        logout(request)
+        messages.warning(request, 'Seu cadastro ainda está em análise pela coordenação. Aguarde a aprovação para acessar sua conta.')
+        return redirect('login')
+
+    relato = get_object_or_404(Relato, id=relato_id, autor=request.user)
+    conteudo = request.POST.get('conteudo', '').strip()
+    if not conteudo:
+        messages.error(request, 'O relato não pode ficar vazio.')
+        return redirect('meus_relatos')
+
+    relato.conteudo = conteudo
+    relato.save(update_fields=['conteudo'])
+    messages.success(request, 'Relato atualizado com sucesso!')
+    return redirect('meus_relatos')
+
+
+@login_required
+@require_POST
+def excluir_relato_view(request, relato_id):
+    if request.user.tipo != 'aluna':
+        messages.error(request, 'Página restrita para alunas.')
+        return redirect('home')
+    if request.user.esta_aguardando_aprovacao():
+        logout(request)
+        messages.warning(request, 'Seu cadastro ainda está em análise pela coordenação. Aguarde a aprovação para acessar sua conta.')
+        return redirect('login')
+
+    relato = get_object_or_404(Relato, id=relato_id, autor=request.user)
+    relato.delete()
+    messages.success(request, 'Relato excluído.')
+    return redirect('meus_relatos')
 
 
 

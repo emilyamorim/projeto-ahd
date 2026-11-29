@@ -11,5 +11,4 @@ class UploadFotoForm(forms.Form):
 
     def __init__(self, *args, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
-        if usuario is not None:
-            self.fields["album"].queryset = Album.objects.filter(usuario=usuario)
+        self.fields["album"].queryset = Album.objects.all().order_by("-id")

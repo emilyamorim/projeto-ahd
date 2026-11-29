@@ -271,20 +271,32 @@
     justify-content: center;
   }
   .btn-aprovar {
-    background: #eaf7ef;
-    color: #1e7a46;
-    border-color: #bfe5cd;
+    background: var(--rosa, #981869);
+    color: #fff;
+    border-color: var(--rosa, #981869);
   }
   .btn-aprovar:hover {
-    background: #d8f1e1;
+    background: #7d1356;
+    border-color: #7d1356;
   }
   .btn-recusar {
-    color: #c0392b;
-    border-color: #f1c0ba;
+    color: #555;
+    border-color: #d4d4d8;
     background: #fff;
   }
   .btn-recusar:hover {
-    background: #fdecea;
+    background: #f4f4f6;
+    border-color: #b8b8c0;
+    color: #222;
+  }
+  .btn-confirmar-recusa {
+    background: var(--azul, #336699);
+    color: #fff;
+    border-color: var(--azul, #336699);
+  }
+  .btn-confirmar-recusa:hover {
+    background: #27507a;
+    border-color: #27507a;
   }
 
   /* Modais (Lightbox + Recusa) */
@@ -427,8 +439,8 @@
 <div class="panel-card">
   <div class="panel-header">
     <h3>Álbuns do projeto</h3>
-    <button class="btn-primary-novo">
-      Novo álbum
+    <button type="button" class="btn-primary-novo" id="btnNovoAlbum">
+      <i class="ti ti-plus"></i> Novo álbum
     </button>
   </div>
 
@@ -437,11 +449,23 @@
     <div class="album-header">
       <div class="album-info">
         <h4>{{ album.nome }}</h4>
-        <p>{{ album.fotos.count }} fotos</p>
+        <p>{{ album.fotos.count }} foto{{ album.fotos.count|pluralize }}</p>
       </div>
       <div class="album-actions">
-        <button><i class="ti ti-trash"></i></button>
-        <button><i class="ti ti-pencil"></i></button>
+        <button type="button"
+                title="Renomear álbum"
+                aria-label="Renomear álbum"
+                data-edit-album-url="{% url 'editar_album' album.id %}"
+                data-edit-album-nome="{{ album.nome }}">
+          <i class="ti ti-pencil"></i>
+        </button>
+        <button type="button"
+                title="Excluir álbum"
+                aria-label="Excluir álbum"
+                data-delete-album-url="{% url 'excluir_album' album.id %}"
+                data-delete-album-nome="{{ album.nome }}">
+          <i class="ti ti-trash"></i>
+        </button>
       </div>
     </div>
     <div class="photos-grid">
@@ -466,7 +490,7 @@
   <div class="panel-header">
     <h3>Fotos enviadas por alunas &mdash; aguardando aprovação</h3>
     {% if fotos_pendentes %}
-      <span style="font-size: 13px; color: #666;">{{ fotos_pendentes|length }} pendente{{ fotos_pendentes|length|pluralize }}</span>
+      <span style="font-size: 13px; color: #666; white-space: nowrap;">{{ fotos_pendentes|length }} pendente{{ fotos_pendentes|length|pluralize }}</span>
     {% endif %}
   </div>
 
@@ -524,6 +548,61 @@
   {% endif %}
 </div>
 
+<!-- Modal Criar / Renomear Álbum -->
+<div class="mod-modal-backdrop" id="modalAlbum" role="dialog" aria-modal="true" aria-label="Álbum">
+  <div class="mod-reject-box" style="max-width: 440px;">
+    <div class="mod-reject-header">
+      <h4 id="modalAlbumTitulo"><i class="ti ti-folder-plus" style="color: var(--rosa, #981869);"></i> Novo álbum</h4>
+      <button type="button" id="btnFecharAlbum" style="border:none;background:none;font-size:20px;cursor:pointer;color:#666;" aria-label="Fechar">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <form method="post" id="formAlbum" action="{% url 'criar_album' %}">
+      {% csrf_token %}
+      <label for="inputNomeAlbum" style="display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:#333;">
+        Nome do álbum
+      </label>
+      <input type="text"
+             id="inputNomeAlbum"
+             name="nome"
+             maxlength="150"
+             required
+             placeholder="Ex.: Oficina de Robótica 2026"
+             style="width:100%;box-sizing:border-box;height:44px;padding:10px 14px;border:1px solid #ccc;border-radius:8px;font-family:inherit;font-size:15px;margin-bottom:18px;">
+      <div class="mod-reject-footer">
+        <button type="button" class="btn-outline-action" id="btnCancelarAlbum">Cancelar</button>
+        <button type="submit" class="btn-outline-action btn-aprovar" id="btnSalvarAlbum">
+          <i class="ti ti-check"></i> Salvar álbum
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Excluir Álbum -->
+<div class="mod-modal-backdrop" id="modalExcluirAlbum" role="dialog" aria-modal="true" aria-label="Excluir álbum">
+  <div class="mod-reject-box" style="max-width: 420px;">
+    <div class="mod-reject-header">
+      <h4><i class="ti ti-trash" style="color: var(--rosa, #981869);"></i> Excluir álbum</h4>
+      <button type="button" id="btnFecharDelAlbum" style="border:none;background:none;font-size:20px;cursor:pointer;color:#666;" aria-label="Fechar">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <p style="margin:0 0 18px;font-size:14px;color:#555;line-height:1.5;">
+      Deseja excluir o álbum <strong id="delAlbumNome"></strong>? As fotos dentro dele não serão apagadas — apenas ficarão sem álbum.
+    </p>
+    <form method="post" id="formExcluirAlbum" action="">
+      {% csrf_token %}
+      <div class="mod-reject-footer">
+        <button type="button" class="btn-outline-action" id="btnCancelarDelAlbum">Cancelar</button>
+        <button type="submit" class="btn-outline-action btn-confirmar-recusa">
+          <i class="ti ti-trash"></i> Confirmar exclusão
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Modal Lightbox (ampliar foto) -->
 <div class="mod-modal-backdrop" id="fotoLightboxModal" role="dialog" aria-modal="true" aria-label="Visualizar foto">
   <div class="mod-lightbox-box">
@@ -537,7 +616,7 @@
 <div class="mod-modal-backdrop" id="modalRecusarFoto" role="dialog" aria-modal="true" aria-label="Recusar foto">
   <div class="mod-reject-box">
     <div class="mod-reject-header">
-      <h4><i class="ti ti-alert-circle" style="color:#c0392b;"></i> Recusar foto</h4>
+      <h4><i class="ti ti-alert-circle" style="color: var(--rosa, #981869);"></i> Recusar foto</h4>
       <button type="button" id="btnFecharRecusa" style="border:none;background:none;font-size:20px;cursor:pointer;color:#666;" aria-label="Fechar">
         <i class="ti ti-x"></i>
       </button>
@@ -566,7 +645,7 @@
       <textarea id="motivoRecusaInput" name="motivo" required placeholder="Escreva uma breve justificativa (a aluna verá este aviso em 'Minhas fotos' e por e-mail)..."></textarea>
       <div class="mod-reject-footer">
         <button type="button" class="btn-outline-action" id="btnCancelarRecusa">Cancelar</button>
-        <button type="submit" class="btn-outline-action" style="background:#c0392b;color:#fff;border-color:#c0392b;">
+        <button type="submit" class="btn-outline-action btn-confirmar-recusa">
           <i class="ti ti-send"></i> Confirmar recusa
         </button>
       </div>
@@ -632,10 +711,57 @@ document.addEventListener('DOMContentLoaded', function() {
     if (e.target === modalRecusa) fecharRecusa();
   });
 
+  // Modais de Álbum (criar, renomear, excluir)
+  const modalAlbum = document.getElementById('modalAlbum');
+  const formAlbum = document.getElementById('formAlbum');
+  const modalAlbumTitulo = document.getElementById('modalAlbumTitulo');
+  const inputNomeAlbum = document.getElementById('inputNomeAlbum');
+  const btnNovoAlbum = document.getElementById('btnNovoAlbum');
+
+  function fecharModalAlbum() { modalAlbum.classList.remove('open'); }
+  if (btnNovoAlbum) {
+    btnNovoAlbum.addEventListener('click', function() {
+      formAlbum.action = "{% url 'criar_album' %}";
+      modalAlbumTitulo.innerHTML = '<i class="ti ti-folder-plus" style="color: var(--rosa, #981869);"></i> Novo álbum';
+      inputNomeAlbum.value = '';
+      modalAlbum.classList.add('open');
+      setTimeout(function() { inputNomeAlbum.focus(); }, 50);
+    });
+  }
+  document.querySelectorAll('[data-edit-album-url]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      formAlbum.action = btn.getAttribute('data-edit-album-url');
+      modalAlbumTitulo.innerHTML = '<i class="ti ti-pencil" style="color: var(--azul, #336699);"></i> Renomear álbum';
+      inputNomeAlbum.value = btn.getAttribute('data-edit-album-nome') || '';
+      modalAlbum.classList.add('open');
+      setTimeout(function() { inputNomeAlbum.focus(); }, 50);
+    });
+  });
+  document.getElementById('btnFecharAlbum').addEventListener('click', fecharModalAlbum);
+  document.getElementById('btnCancelarAlbum').addEventListener('click', fecharModalAlbum);
+  modalAlbum.addEventListener('click', function(e) { if (e.target === modalAlbum) fecharModalAlbum(); });
+
+  const modalDelAlbum = document.getElementById('modalExcluirAlbum');
+  const formDelAlbum = document.getElementById('formExcluirAlbum');
+  const delAlbumNome = document.getElementById('delAlbumNome');
+  function fecharDelAlbum() { modalDelAlbum.classList.remove('open'); }
+  document.querySelectorAll('[data-delete-album-url]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      formDelAlbum.action = btn.getAttribute('data-delete-album-url');
+      delAlbumNome.textContent = btn.getAttribute('data-delete-album-nome') || '';
+      modalDelAlbum.classList.add('open');
+    });
+  });
+  document.getElementById('btnFecharDelAlbum').addEventListener('click', fecharDelAlbum);
+  document.getElementById('btnCancelarDelAlbum').addEventListener('click', fecharDelAlbum);
+  modalDelAlbum.addEventListener('click', function(e) { if (e.target === modalDelAlbum) fecharDelAlbum(); });
+
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
       fecharLightbox();
       fecharRecusa();
+      fecharModalAlbum();
+      fecharDelAlbum();
     }
   });
 });

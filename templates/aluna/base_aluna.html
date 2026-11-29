@@ -67,7 +67,7 @@
         <div class="eixo-tag-num" {% if not forloop.first %}style="color:var(--rosa)"{% endif %}>{{ forloop.counter|stringformat:"02d" }}</div>
         <div>
           <span class="eixo-tag-text" {% if not forloop.first %}style="color:var(--rosa)"{% endif %}>{{ eixo.nome }}</span>
-          <span class="eixo-tag-sub">Eixo temático do projeto</span>
+          <span class="eixo-tag-sub">{{ eixo.descricao|default:"Eixo temático do projeto" }}</span>
         </div>
       </div>
       {% endfor %}

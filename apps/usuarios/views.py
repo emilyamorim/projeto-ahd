@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model, logout
 from django.db import transaction
+from django.utils import timezone
 from django.contrib.auth.views import LoginView
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
@@ -13,6 +14,18 @@ from .models import AlunaPerfil, Eixo
 
 logger = logging.getLogger(__name__)
 Usuario = get_user_model()
+
+
+# Nomes oficiais dos eixos temáticos do projeto (usados no cadastro e nas exibições)
+EIXOS_OFICIAIS = {
+    '01': ('Letramento Digital', 'Eixo 01'),
+    '02': ('Robótica Educacional', 'Eixo 02'),
+    '03': ('Olimpíadas do Conhecimento', 'Eixo 03'),
+    '04': ('Eventos para Formação Integral', 'Eixo 04'),
+    '05': ('Pesquisa Científica', 'Eixo 05'),
+    '06': ('Acompanhamento das Egressas', 'Eixo 06'),
+    '07': ('Divulgação das Atividades', 'Eixo 07'),
+}
 
 
 # Equipe exibida na aba "Nosso time" da página Sobre (ordem de exibição).
@@ -130,16 +143,20 @@ def cadastro_view(request):
                     cidade=cidade,
                     escola=escola,
                     tipo_participacao=tipo_participacao or 'cursista',
+                    ano_ingresso=timezone.now().year,
                     is_aprovada=False
                 )
 
-                # 3. Associa os eixos (precisamos converter '01', '02' para IDs reais do banco,
-                # ou criar no banco se não existirem). 
-                # Como não temos os eixos cadastrados no DB ainda, vamos ignorar ou criar sob demanda.
+                # 3. Associa os eixos usando os nomes oficiais do projeto
                 for eixo_str_id in eixos_selecionados:
-                    # Aqui uma lógica simples: vamos criar o eixo com esse "nome" temporário 
-                    # só para não quebrar. Depois cadastramos via Painel Admin.
-                    eixo_obj, created = Eixo.objects.get_or_create(nome=f"Eixo {eixo_str_id}")
+                    nome_eixo, desc_eixo = EIXOS_OFICIAIS.get(
+                        eixo_str_id,
+                        (f"Eixo {eixo_str_id}", "Eixo temático do projeto"),
+                    )
+                    eixo_obj, _ = Eixo.objects.get_or_create(
+                        nome=nome_eixo,
+                        defaults={'descricao': desc_eixo},
+                    )
                     perfil.eixos.add(eixo_obj)
 
             messages.success(request, f'Cadastro realizado com sucesso, {first_name}! Sua conta ficará em análise pela coordenação.')
@@ -339,19 +356,26 @@ def meu_perfil_aluna_view(request):
 
 
 def perfil_aluna_view(request, pk):
-    aluna = get_object_or_404(Usuario, pk=pk)
+    aluna = get_object_or_404(Usuario, pk=pk, tipo='aluna')
     try:
         perfil = aluna.perfil_aluna
     except AlunaPerfil.DoesNotExist:
         perfil = None
 
     relatos = aluna.relatos.all().order_by('-criado_em')
-    outras_alunas = Usuario.objects.filter(tipo='aluna').exclude(pk=pk)[:3]
+    fotos_aprovadas = aluna.fotos.filter(aprovada=True).order_by('-enviado_em')
+    outras_alunas = (
+        Usuario.objects
+        .filter(tipo='aluna', perfil_aluna__is_aprovada=True)
+        .exclude(pk=pk)
+        .select_related('perfil_aluna')[:3]
+    )
 
     context = {
         'aluna': aluna,
         'perfil': perfil,
         'relatos': relatos,
+        'fotos_aprovadas': fotos_aprovadas,
         'outras_alunas': outras_alunas,
     }
     return render(request, 'publico/perfil_aluna.html', context)
@@ -403,24 +427,34 @@ def editar_perfil_professor_view(request):
 
 def historico_view(request):
     """Histórico público das alunas aprovadas (filtros por tipo, eixo e nome)."""
+    from django.db.models import Prefetch, Q
+    from apps.conteudo.models import Relato
+
     tipo = request.GET.get('tipo', 'bolsista')
     if tipo not in ('bolsista', 'cursista'):
         tipo = 'bolsista'
     eixo = request.GET.get('eixo', '')
     busca = request.GET.get('q', '').strip()
 
-    qs = (AlunaPerfil.objects
-          .filter(is_aprovada=True, tipo_participacao=tipo)
-          .select_related('usuario').prefetch_related('eixos')
-          .order_by('usuario__first_name', 'usuario__last_name'))
+    qs = (
+        AlunaPerfil.objects
+        .filter(is_aprovada=True, tipo_participacao=tipo)
+        .select_related('usuario')
+        .prefetch_related(
+            'eixos',
+            Prefetch('usuario__relatos', queryset=Relato.objects.order_by('-criado_em')),
+        )
+        .order_by('usuario__first_name', 'usuario__last_name')
+    )
     if eixo.isdigit():
         qs = qs.filter(eixos__id=int(eixo))
     if busca:
-        from django.db.models import Q
         qs = qs.filter(Q(usuario__first_name__icontains=busca) | Q(usuario__last_name__icontains=busca))
 
     return render(request, 'publico/historico.html', {
         'perfis': qs.distinct(),
-        'eixos': Eixo.objects.order_by('id'),
-        'tipo': tipo, 'eixo': eixo, 'busca': busca,
+        'eixos': Eixo.objects.order_by('descricao', 'id'),
+        'tipo': tipo,
+        'eixo': eixo,
+        'busca': busca,
     })
