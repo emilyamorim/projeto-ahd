@@ -10,23 +10,25 @@
   .panel-card {
     background: white;
     border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 32px;
+    border-radius: 10px;
+    padding: 28px;
     margin-bottom: 24px;
   }
-  
+
   .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
     border-left: 4px solid var(--rosa, #981869);
     padding-left: 12px;
-    margin-bottom: 32px;
+    margin-bottom: 24px;
   }
-  
+
   .panel-header h3 {
     margin: 0;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 600;
   }
 
@@ -34,32 +36,39 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 16px;
-    margin-bottom: 16px;
+    gap: 16px;
+    padding: 16px 0;
     border-bottom: 1px solid #eee;
+  }
+
+  .user-item:first-child {
+    padding-top: 0;
   }
 
   .user-item:last-child {
     border-bottom: none;
-    margin-bottom: 0;
     padding-bottom: 0;
   }
 
   .user-info {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
+    min-width: 0;
+    flex: 1;
   }
 
   .user-avatar {
     width: 48px;
     height: 48px;
     border-radius: 50%;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: bold;
     font-size: 16px;
+    overflow: hidden;
   }
 
   .avatar-rosa {
@@ -74,31 +83,46 @@
     background: #f4f8fb;
   }
 
+  .user-text {
+    min-width: 0;
+    flex: 1;
+  }
+
   .user-text h4 {
-    margin: 0 0 4px 0;
+    margin: 0 0 3px 0;
     font-size: 15px;
     font-weight: 600;
+    color: #222;
+    word-break: break-word;
   }
 
   .user-text p {
     margin: 0;
     font-size: 13px;
     color: #666;
+    overflow-wrap: anywhere;
   }
 
   .user-actions {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 10px;
+    flex-shrink: 0;
   }
 
   .role-badge {
-    background: #f0f7ff;
+    background: #eef4fa;
     color: var(--azul, #336699);
-    padding: 6px 16px;
+    padding: 5px 13px;
     border-radius: 20px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .role-badge.admin {
+    background: #fdf0f6;
+    color: var(--rosa, #981869);
   }
 
   .btn-icon {
@@ -111,15 +135,22 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #333;
+    color: #444;
     transition: 0.2s;
   }
 
   .btn-icon:hover {
-    background: #f5f5f5;
+    border-color: var(--azul, #336699);
+    color: var(--azul, #336699);
+    background: #f0f6fc;
   }
 
-  /* Botão Novo Usuário (Sólido com Hover Claro) */
+  .btn-icon.del:hover {
+    border-color: var(--rosa, #981869);
+    color: var(--rosa, #981869);
+    background: #fdf2f8;
+  }
+
   .btn-primary-novo {
     background: var(--rosa, #981869);
     color: white;
@@ -129,18 +160,133 @@
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
     transition: background 0.2s ease;
   }
 
   .btn-primary-novo:hover {
-    background: #b82482; /* Rosa mais claro/vibrante */
+    background: #7d1356;
   }
-  
-  .btn-primary-novo i {
-    font-size: 16px;
+
+  /* Modais */
+  .usr-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 18, 24, 0.55);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .usr-modal-backdrop.open {
+    display: flex;
+  }
+
+  .usr-modal-box {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 460px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .usr-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .usr-modal-header h4 {
+    margin: 0;
+    font-size: 18px;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .usr-field {
+    margin-bottom: 14px;
+  }
+
+  .usr-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+  }
+
+  .usr-field input,
+  .usr-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fff;
+  }
+
+  .usr-field input:focus,
+  .usr-field select:focus {
+    outline: none;
+    border-color: var(--rosa, #981869);
+  }
+
+  .usr-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn-usr-outline {
+    padding: 9px 16px;
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+    background: #fff;
+    color: #444;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-usr-outline:hover {
+    background: #f5f5f7;
+  }
+
+  .btn-usr-primary {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--rosa, #981869);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-usr-primary:hover {
+    background: #7d1356;
+  }
+
+  @media (max-width: 640px) {
+    .panel-card { padding: 18px; }
+    .user-item { flex-wrap: wrap; align-items: flex-start; }
+    .user-actions { width: 100%; justify-content: flex-end; }
   }
 </style>
 {% endblock %}
@@ -150,31 +296,51 @@
 <div class="panel-card">
   <div class="panel-header">
     <h3>Professores e administradores</h3>
-    <button class="btn-primary-novo">
+    <button type="button" class="btn-primary-novo" id="btnNovoUsuario">
       <i class="ti ti-plus"></i> Novo usuário
     </button>
   </div>
-  
+
   <div class="user-list">
-    
     {% for usuario in usuarios %}
     <div class="user-item">
       <div class="user-info">
         <div class="user-avatar {% if forloop.counter|divisibleby:2 %}avatar-azul{% else %}avatar-rosa{% endif %}">
           {% if usuario.foto_perfil %}
-            <img src="{{ usuario.foto_perfil.url }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+            <img src="{{ usuario.foto_perfil.url }}" alt="{{ usuario.get_full_name }}" style="width: 100%; height: 100%; object-fit: cover;">
           {% else %}
             {{ usuario.first_name|first|upper }}{{ usuario.last_name|first|upper }}
           {% endif %}
         </div>
         <div class="user-text">
-          <h4>{{ usuario.first_name }} {{ usuario.last_name }}</h4>
+          <h4>{{ usuario.get_full_name|default:usuario.username }}</h4>
           <p>{{ usuario.email }}</p>
         </div>
       </div>
       <div class="user-actions">
-        <span class="role-badge">{{ usuario.get_tipo_display }}</span>
-        <button class="btn-icon"><i class="ti ti-pencil"></i></button>
+        <span class="role-badge {% if usuario.tipo == 'admin' %}admin{% endif %}">{{ usuario.get_tipo_display }}</span>
+        <button type="button"
+                class="btn-icon"
+                title="Editar usuário"
+                aria-label="Editar usuário"
+                data-edit-id="{{ usuario.id }}"
+                data-edit-nome="{{ usuario.get_full_name|default:usuario.username }}"
+                data-edit-email="{{ usuario.email }}"
+                data-edit-tipo="{{ usuario.tipo }}"
+                data-edit-cargo="{{ usuario.cargo|default:'' }}"
+                data-edit-self="{% if usuario.id == request.user.id %}1{% else %}0{% endif %}">
+          <i class="ti ti-pencil"></i>
+        </button>
+        {% if usuario.id != request.user.id %}
+        <button type="button"
+                class="btn-icon del"
+                title="Excluir usuário"
+                aria-label="Excluir usuário"
+                data-del-id="{{ usuario.id }}"
+                data-del-nome="{{ usuario.get_full_name|default:usuario.email }}">
+          <i class="ti ti-trash"></i>
+        </button>
+        {% endif %}
       </div>
     </div>
     {% empty %}
@@ -182,8 +348,167 @@
       Nenhum usuário encontrado.
     </div>
     {% endfor %}
-
   </div>
 </div>
 
+<!-- Modal Criar / Editar Usuário -->
+<div class="usr-modal-backdrop" id="modalUsuario" role="dialog" aria-modal="true" aria-label="Usuário">
+  <div class="usr-modal-box">
+    <div class="usr-modal-header">
+      <h4 id="modalUsuarioTitulo"><i class="ti ti-user-plus" style="color: var(--rosa, #981869);"></i> Novo usuário</h4>
+      <button type="button" id="btnFecharUsuario" style="border:none;background:none;font-size:20px;cursor:pointer;color:#666;" aria-label="Fechar">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+
+    <form method="post" action="{% url 'gerenciar_usuarios' %}" id="formUsuario">
+      {% csrf_token %}
+      <input type="hidden" name="acao" id="inputUsrAcao" value="criar">
+      <input type="hidden" name="usuario_id" id="inputUsrId" value="">
+
+      <div class="usr-field">
+        <label for="inputUsrNome">Nome completo</label>
+        <input type="text" id="inputUsrNome" name="nome" required placeholder="Ex.: Maria da Silva">
+      </div>
+
+      <div class="usr-field">
+        <label for="inputUsrEmail">E-mail de acesso</label>
+        <input type="email" id="inputUsrEmail" name="email" required placeholder="nome@ifrn.edu.br">
+      </div>
+
+      <div class="usr-field">
+        <label for="inputUsrCargo">Cargo / função (opcional)</label>
+        <input type="text" id="inputUsrCargo" name="cargo" placeholder="Ex.: Professora coordenadora">
+      </div>
+
+      <div class="usr-field" id="campoUsrTipo">
+        <label for="selectUsrTipo">Perfil de acesso</label>
+        <select id="selectUsrTipo" name="tipo">
+          <option value="professor">Professor / Orientador</option>
+          <option value="admin">Administrador (Coordenação)</option>
+        </select>
+      </div>
+
+      <div class="usr-field">
+        <label for="inputUsrSenha" id="labelUsrSenha">Senha inicial (mínimo 6 caracteres)</label>
+        <input type="password" id="inputUsrSenha" name="senha" minlength="6" placeholder="Digite a senha">
+      </div>
+
+      <div class="usr-modal-footer">
+        <button type="button" class="btn-usr-outline" id="btnCancelarUsuario">Cancelar</button>
+        <button type="submit" class="btn-usr-primary" id="btnSalvarUsuario">
+          <i class="ti ti-check"></i> Salvar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Excluir Usuário -->
+<div class="usr-modal-backdrop" id="modalExcluirUsuario" role="dialog" aria-modal="true" aria-label="Excluir usuário">
+  <div class="usr-modal-box" style="max-width: 400px;">
+    <div class="usr-modal-header">
+      <h4><i class="ti ti-trash" style="color: var(--rosa, #981869);"></i> Excluir usuário</h4>
+      <button type="button" id="btnFecharDelUsr" style="border:none;background:none;font-size:20px;cursor:pointer;color:#666;" aria-label="Fechar">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <p style="margin: 0 0 18px; font-size: 14px; color: #555; line-height: 1.5;">
+      Tem certeza que deseja excluir o acesso de <strong id="delUsrNome"></strong>?
+    </p>
+    <form method="post" action="{% url 'gerenciar_usuarios' %}" id="formExcluirUsuario">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="excluir">
+      <input type="hidden" name="usuario_id" id="inputDelUsrId" value="">
+      <div class="usr-modal-footer">
+        <button type="button" class="btn-usr-outline" id="btnCancelarDelUsr">Cancelar</button>
+        <button type="submit" class="btn-usr-primary"><i class="ti ti-trash"></i> Excluir</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const modalUsr = document.getElementById('modalUsuario');
+  const tituloModal = document.getElementById('modalUsuarioTitulo');
+  const inputAcao = document.getElementById('inputUsrAcao');
+  const inputId = document.getElementById('inputUsrId');
+  const inputNome = document.getElementById('inputUsrNome');
+  const inputEmail = document.getElementById('inputUsrEmail');
+  const inputCargo = document.getElementById('inputUsrCargo');
+  const selectTipo = document.getElementById('selectUsrTipo');
+  const campoTipo = document.getElementById('campoUsrTipo');
+  const inputSenha = document.getElementById('inputUsrSenha');
+  const labelSenha = document.getElementById('labelUsrSenha');
+
+  function fecharUsr() { modalUsr.classList.remove('open'); }
+
+  document.getElementById('btnNovoUsuario').addEventListener('click', function() {
+    tituloModal.innerHTML = '<i class="ti ti-user-plus" style="color: var(--rosa, #981869);"></i> Novo usuário';
+    inputAcao.value = 'criar';
+    inputId.value = '';
+    inputNome.value = '';
+    inputEmail.value = '';
+    inputCargo.value = '';
+    selectTipo.value = 'professor';
+    campoTipo.style.display = 'block';
+    inputSenha.value = '';
+    inputSenha.required = true;
+    labelSenha.textContent = 'Senha inicial (mínimo 6 caracteres)';
+    modalUsr.classList.add('open');
+    setTimeout(function() { inputNome.focus(); }, 50);
+  });
+
+  document.querySelectorAll('[data-edit-id]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const isSelf = btn.getAttribute('data-edit-self') === '1';
+      tituloModal.innerHTML = '<i class="ti ti-pencil" style="color: var(--azul, #336699);"></i> Editar usuário';
+      inputAcao.value = 'editar';
+      inputId.value = btn.getAttribute('data-edit-id');
+      inputNome.value = btn.getAttribute('data-edit-nome') || '';
+      inputEmail.value = btn.getAttribute('data-edit-email') || '';
+      inputCargo.value = btn.getAttribute('data-edit-cargo') || '';
+      selectTipo.value = btn.getAttribute('data-edit-tipo') || 'professor';
+      campoTipo.style.display = isSelf ? 'none' : 'block';
+      inputSenha.value = '';
+      inputSenha.required = false;
+      labelSenha.textContent = 'Nova senha (deixe em branco para manter a atual)';
+      modalUsr.classList.add('open');
+      setTimeout(function() { inputNome.focus(); }, 50);
+    });
+  });
+
+  document.getElementById('btnFecharUsuario').addEventListener('click', fecharUsr);
+  document.getElementById('btnCancelarUsuario').addEventListener('click', fecharUsr);
+  modalUsr.addEventListener('click', function(e) { if (e.target === modalUsr) fecharUsr(); });
+
+  const modalDel = document.getElementById('modalExcluirUsuario');
+  const delNome = document.getElementById('delUsrNome');
+  const delId = document.getElementById('inputDelUsrId');
+  function fecharDel() { modalDel.classList.remove('open'); }
+
+  document.querySelectorAll('[data-del-id]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      delId.value = btn.getAttribute('data-del-id');
+      delNome.textContent = btn.getAttribute('data-del-nome') || '';
+      modalDel.classList.add('open');
+    });
+  });
+
+  document.getElementById('btnFecharDelUsr').addEventListener('click', fecharDel);
+  document.getElementById('btnCancelarDelUsr').addEventListener('click', fecharDel);
+  modalDel.addEventListener('click', function(e) { if (e.target === modalDel) fecharDel(); });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      fecharUsr();
+      fecharDel();
+    }
+  });
+});
+</script>
 {% endblock %}

@@ -56,6 +56,18 @@
           <i class="ti ti-photo"></i> Minhas fotos
         </a>
       </li>
+      {% if user.eh_equipe_divulgacao %}
+      <li style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee;">
+        <a href="{% url 'gerenciar_fotos' %}">
+          <i class="ti ti-photo-edit"></i> Gerenciar fotos
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'publicar_noticia' %}">
+          <i class="ti ti-file-text"></i> Publicar notícia
+        </a>
+      </li>
+      {% endif %}
     </ul>
 
     {% if user.perfil_aluna.eixos.all %}

@@ -30,6 +30,28 @@ class Usuario(AbstractUser):
         except AlunaPerfil.DoesNotExist:
             return True
 
+    def eh_coordenacao(self):
+        """Retorna True para superusuários, professores e administradores."""
+        return self.is_superuser or self.tipo in ('professor', 'admin')
+
+    def eh_equipe_divulgacao(self):
+        """Retorna True se a aluna aprovada participa do eixo Divulgação das Atividades (Eixo 07)."""
+        if self.tipo != 'aluna':
+            return False
+        try:
+            perfil = self.perfil_aluna
+        except AlunaPerfil.DoesNotExist:
+            return False
+        if not perfil.is_aprovada:
+            return False
+        return perfil.eixos.filter(
+            models.Q(nome__icontains='divulga') | models.Q(descricao__icontains='07')
+        ).exists()
+
+    def pode_gerenciar_divulgacao(self):
+        """Permissão para publicar notícias e gerenciar fotos/álbuns (coordenação + eixo Divulgação)."""
+        return self.eh_coordenacao() or self.eh_equipe_divulgacao()
+
 
 class Eixo(models.Model):
     nome = models.CharField(max_length=100)

@@ -1,0 +1,16 @@
+Olá, {{ nome }}!
+
+A coordenação criou a sua conta de acesso ({{ perfil }}) na plataforma do projeto Ampliando Horizontes Digitais.
+
+Para acessar o painel, entre com o seu e-mail ({{ email }}) e a senha inicial informada pela coordenação:
+
+{{ login_url }}
+
+Se preferir definir uma nova senha agora mesmo, basta acessar o link abaixo:
+
+{{ redefinir_url }}
+
+No painel você poderá completar o seu perfil (foto, biografia, Lattes e redes) e colaborar com as atividades do projeto.
+
+Seja bem-vindo(a)!
+Equipe Ampliando Horizontes Digitais — IFRN Campus Canguaretama

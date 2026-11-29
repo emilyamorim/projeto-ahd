@@ -1,4 +1,5 @@
 import logging
+import os
 
 from django.contrib import messages
 from django.contrib.auth import logout
@@ -53,8 +54,10 @@ def enviar_foto(request):
         messages.error(request, "Selecione ao menos uma foto.")
         return redirect("minhas_fotos")
 
+    titulo_base = request.POST.get("titulo", "").strip()
+    total_arquivos = len(arquivos)
     enviados = 0
-    for arquivo in arquivos:
+    for idx, arquivo in enumerate(arquivos, start=1):
         if arquivo.content_type not in TIPOS_PERMITIDOS:
             messages.warning(request, f'"{arquivo.name}" foi ignorada: formato não permitido.')
             continue
@@ -62,18 +65,24 @@ def enviar_foto(request):
             messages.warning(request, f'"{arquivo.name}" foi ignorada: maior que 5MB.')
             continue
 
+        if titulo_base:
+            nome_exibicao = f"{titulo_base} ({idx})" if total_arquivos > 1 else titulo_base
+        else:
+            stem = os.path.splitext(arquivo.name)[0].replace("_", " ").replace("-", " ").strip()
+            nome_exibicao = stem or (album.nome if album else "Foto do projeto")
+
         Foto.objects.create(
             usuario=request.user,
             album=album,
             imagem=arquivo,
-            nome_original=arquivo.name,
-            # Fotos da coordenação já entram publicadas; as das alunas esperam aprovação
-            aprovada=request.user.is_superuser or request.user.tipo in ("professor", "admin"),
+            nome_original=nome_exibicao[:255],
+            # Fotos da coordenação e da equipe de divulgação já entram publicadas
+            aprovada=request.user.pode_gerenciar_divulgacao(),
         )
         enviados += 1
 
     if enviados:
-        if request.user.is_superuser or request.user.tipo in ("professor", "admin"):
+        if request.user.pode_gerenciar_divulgacao():
             messages.success(request, f"{enviados} foto(s) publicada(s) com sucesso.")
         else:
             messages.success(request, f"{enviados} foto(s) enviada(s)! Elas aparecerão na galeria após a aprovação da coordenação.")
@@ -81,17 +90,25 @@ def enviar_foto(request):
 
 
 @login_required
-@require_POST
 def excluir_foto(request, foto_id):
-    
-    foto = get_object_or_404(Foto, id=foto_id, usuario=request.user)
-    foto.imagem.delete(save=False)
+    if request.method != "POST":
+        return redirect("minhas_fotos")
+
+    foto = Foto.objects.filter(id=foto_id, usuario=request.user).first()
+    if not foto:
+        return redirect("minhas_fotos")
+
+    if foto.imagem:
+        try:
+            foto.imagem.delete(save=False)
+        except Exception:
+            logger.warning("Erro ao remover arquivo da foto %s do armazenamento", foto_id, exc_info=True)
     foto.delete()
     messages.success(request, "Foto excluída.")
     return redirect("minhas_fotos")
 
 def _coordenacao(user):
-    return user.is_superuser or user.tipo in ('professor', 'admin')
+    return user.pode_gerenciar_divulgacao()
 
 
 @login_required
@@ -102,10 +119,12 @@ def gerenciar_fotos_view(request):
 
     albuns = Album.objects.all().prefetch_related('fotos').order_by('-id')
     fotos_pendentes = Foto.objects.filter(aprovada=False, recusada=False).select_related('usuario', 'album').order_by('-enviado_em')
+    fotos_aprovadas = Foto.objects.filter(aprovada=True).select_related('usuario', 'album').order_by('-enviado_em')
 
     context = {
         'albuns': albuns,
         'fotos_pendentes': fotos_pendentes,
+        'fotos_aprovadas': fotos_aprovadas,
     }
     return render(request, 'painel/gerenciar_fotos.html', context)
 
@@ -147,18 +166,51 @@ def editar_album_view(request, album_id):
 
 
 @login_required
-@require_POST
 def excluir_album_view(request, album_id):
     if not _coordenacao(request.user):
         messages.error(request, 'Acesso restrito à coordenação.')
         return redirect('home')
+    if request.method != 'POST':
+        return redirect('gerenciar_fotos')
 
-    album = get_object_or_404(Album, id=album_id)
+    album = Album.objects.filter(id=album_id).first()
+    if not album:
+        return redirect('gerenciar_fotos')
+
     nome = album.nome
     # Desvincula as fotos antes de apagar o álbum para não perder imagens aprovadas
     album.fotos.update(album=None)
     album.delete()
     messages.success(request, f'Álbum "{nome}" excluído. As fotos continuam salvas sem álbum.')
+    return redirect('gerenciar_fotos')
+
+
+@login_required
+def editar_foto_painel_view(request, foto_id):
+    """Permite à coordenação renomear uma foto e colocá-la ou movê-la de álbum."""
+    if not _coordenacao(request.user):
+        messages.error(request, 'Acesso restrito à coordenação.')
+        return redirect('home')
+    if request.method != 'POST':
+        return redirect('gerenciar_fotos')
+
+    foto = Foto.objects.filter(id=foto_id).first()
+    if not foto:
+        return redirect('gerenciar_fotos')
+
+    titulo = request.POST.get('titulo', '').strip()
+    album_id = request.POST.get('album', '').strip()
+
+    if titulo:
+        foto.nome_original = titulo[:255]
+
+    if album_id:
+        foto.album = Album.objects.filter(id=album_id).first()
+    else:
+        foto.album = None
+
+    foto.save(update_fields=['nome_original', 'album'])
+    messages.success(request, 'Foto atualizada com sucesso!')
     return redirect('gerenciar_fotos')
 
 
@@ -171,10 +223,16 @@ def moderar_foto(request, foto_id):
         return redirect('home')
     foto = get_object_or_404(Foto, id=foto_id)
     if request.POST.get('acao') == 'aprovar':
+        titulo = request.POST.get('titulo', '').strip()
+        if titulo:
+            foto.nome_original = titulo[:255]
+        if 'album' in request.POST:
+            album_id = request.POST.get('album', '').strip()
+            foto.album = Album.objects.filter(id=album_id).first() if album_id else None
         foto.aprovada = True
         foto.recusada = False
         foto.motivo_recusa = ''
-        foto.save(update_fields=['aprovada', 'recusada', 'motivo_recusa'])
+        foto.save(update_fields=['nome_original', 'album', 'aprovada', 'recusada', 'motivo_recusa'])
         messages.success(request, 'Foto aprovada e publicada na galeria.')
     elif request.POST.get('acao') == 'recusar':
         motivo = request.POST.get('motivo', '').strip()

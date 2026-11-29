@@ -275,11 +275,121 @@ def gerenciar_alunas_view(request):
 
 @login_required
 def gerenciar_usuarios_view(request):
-    if request.user.tipo != 'admin':
+    if not (request.user.is_superuser or request.user.tipo == 'admin'):
         messages.error(request, 'Acesso restrito aos administradores.')
         return redirect('home')
-        
-    usuarios = Usuario.objects.filter(tipo__in=['professor', 'admin']).order_by('first_name')
+
+    if request.method == 'POST':
+        acao = request.POST.get('acao', '').strip()
+
+        if acao == 'criar':
+            nome = request.POST.get('nome', '').strip()
+            email = request.POST.get('email', '').strip().lower()
+            tipo = request.POST.get('tipo', 'professor').strip()
+            cargo = request.POST.get('cargo', '').strip()
+            senha = request.POST.get('senha', '')
+
+            if tipo not in ('professor', 'admin'):
+                tipo = 'professor'
+
+            if not nome or not email or not senha:
+                messages.error(request, 'Preencha nome, e-mail e senha para criar o usuário.')
+                return redirect('gerenciar_usuarios')
+            if len(senha) < 6:
+                messages.error(request, 'A senha deve ter pelo menos 6 caracteres.')
+                return redirect('gerenciar_usuarios')
+            if Usuario.objects.filter(email__iexact=email).exists() or Usuario.objects.filter(username__iexact=email).exists():
+                messages.error(request, 'Já existe uma conta cadastrada com este e-mail.')
+                return redirect('gerenciar_usuarios')
+
+            partes = nome.split(' ', 1)
+            novo_usuario = Usuario.objects.create_user(
+                username=email,
+                email=email,
+                password=senha,
+                first_name=partes[0],
+                last_name=partes[1] if len(partes) > 1 else '',
+                tipo=tipo,
+                cargo=cargo or ('Coordenação' if tipo == 'admin' else 'Professor(a)'),
+                is_staff=(tipo == 'admin'),
+                is_active=True,
+            )
+            login_url = request.build_absolute_uri(reverse('login'))
+            redefinir_url = request.build_absolute_uri(reverse('redefinir_senha'))
+            corpo = render_to_string('auth/email_boas_vindas_usuario.txt', {
+                'nome': novo_usuario.first_name or nome,
+                'perfil': novo_usuario.get_tipo_display(),
+                'email': email,
+                'login_url': login_url,
+                'redefinir_url': redefinir_url,
+            })
+            try:
+                send_mail(
+                    subject='Seu acesso ao Ampliando Horizontes Digitais foi criado!',
+                    message=corpo,
+                    from_email=None,
+                    recipient_list=[email],
+                    fail_silently=False,
+                )
+                messages.success(request, f'Usuário "{nome}" criado e e-mail de boas-vindas enviado para {email}!')
+            except Exception:
+                logger.error('Erro ao enviar e-mail de boas-vindas para %s', email, exc_info=True)
+                messages.success(request, f'Usuário "{nome}" criado com sucesso!')
+                messages.warning(request, 'Não foi possível enviar o e-mail automático de boas-vindas.')
+            return redirect('gerenciar_usuarios')
+
+        if acao == 'editar':
+            uid = request.POST.get('usuario_id', '').strip()
+            alvo = Usuario.objects.filter(id=uid, tipo__in=['professor', 'admin']).first()
+            if not alvo:
+                return redirect('gerenciar_usuarios')
+
+            nome = request.POST.get('nome', '').strip()
+            email = request.POST.get('email', '').strip().lower()
+            tipo = request.POST.get('tipo', alvo.tipo).strip()
+            cargo = request.POST.get('cargo', '').strip()
+            nova_senha = request.POST.get('senha', '')
+
+            if tipo not in ('professor', 'admin'):
+                tipo = alvo.tipo
+            if not nome or not email:
+                messages.error(request, 'Nome e e-mail são obrigatórios.')
+                return redirect('gerenciar_usuarios')
+            if Usuario.objects.filter(email__iexact=email).exclude(id=alvo.id).exists():
+                messages.error(request, 'Outro usuário já utiliza este e-mail.')
+                return redirect('gerenciar_usuarios')
+            if nova_senha and len(nova_senha) < 6:
+                messages.error(request, 'A nova senha deve ter pelo menos 6 caracteres.')
+                return redirect('gerenciar_usuarios')
+
+            partes = nome.split(' ', 1)
+            alvo.first_name = partes[0]
+            alvo.last_name = partes[1] if len(partes) > 1 else ''
+            alvo.email = email
+            alvo.cargo = cargo or alvo.cargo
+            if alvo.id != request.user.id:
+                alvo.tipo = tipo
+                alvo.is_staff = (tipo == 'admin')
+            if nova_senha:
+                alvo.set_password(nova_senha)
+            alvo.save()
+            messages.success(request, f'Usuário "{nome}" atualizado com sucesso!')
+            return redirect('gerenciar_usuarios')
+
+        if acao == 'excluir':
+            uid = request.POST.get('usuario_id', '').strip()
+            alvo = Usuario.objects.filter(id=uid, tipo__in=['professor', 'admin']).first()
+            if not alvo:
+                return redirect('gerenciar_usuarios')
+            if alvo.id == request.user.id:
+                messages.error(request, 'Você não pode excluir a sua própria conta.')
+                return redirect('gerenciar_usuarios')
+            nome_alvo = alvo.get_full_name() or alvo.email
+            alvo.delete()
+            messages.success(request, f'Usuário "{nome_alvo}" excluído.')
+            return redirect('gerenciar_usuarios')
+
+    usuarios = Usuario.objects.filter(tipo__in=['professor', 'admin']).order_by('first_name', 'last_name')
     return render(request, 'painel/gerenciar_usuarios.html', {'usuarios': usuarios})
 
 def _atualizar_foto_usuario(request, user):
