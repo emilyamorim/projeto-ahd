@@ -40,10 +40,12 @@ def texto_plano(texto: str) -> str:
 
 
 def _sanitizar_url(url: str) -> str:
-    """Permite apenas URLs seguras (http, https, mailto ou caminhos relativos)."""
+    """Permite apenas URLs seguras (http, https, mailto ou caminhos relativos locais)."""
     u = url.strip()
     lower = u.lower()
-    if lower.startswith(('http://', 'https://', 'mailto:', '/')):
+    if lower.startswith(('http://', 'https://', 'mailto:')):
+        return u
+    if lower.startswith('/') and not lower.startswith('//'):
         return u
     return ''
 

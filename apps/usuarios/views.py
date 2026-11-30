@@ -12,6 +12,7 @@ from django.contrib.auth.views import LoginView, PasswordResetConfirmView, Passw
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.urls import reverse
+from config.audit import registrar_auditoria
 from config.media_utils import otimizar_imagem_upload, validar_imagem_real
 from config.ratelimit import excedeu_limite
 from .models import AlunaPerfil, Eixo
@@ -221,7 +222,7 @@ def _carregar_dados_home():
 
     # 1. Contadores reais em queries enxutas
     from apps.conteudo.models import AtividadeAluna
-    contagens = AlunaPerfil.objects.filter(is_aprovada=True).aggregate(
+    contagens = AlunaPerfil.objects.filter(is_aprovada=True, usuario__is_active=True).aggregate(
         bolsistas=Count('id', filter=Q(tipo_participacao='bolsista')),
         cursistas=Count('id', filter=Q(tipo_participacao='cursista')),
     )
@@ -232,10 +233,10 @@ def _carregar_dados_home():
     total_fotos_aprovadas = Foto.objects.filter(aprovada=True).exclude(imagem='').count()
     total_noticias_pub = Noticia.objects.publicadas().count()
 
-    # 2. Relatos recentes apenas de alunas aprovadas (até 3 para grade equilibrada)
+    # 2. Relatos recentes apenas de alunas aprovadas e ativas (até 3 para grade equilibrada)
     relatos = list(
         Relato.objects
-        .filter(autor__perfil_aluna__is_aprovada=True)
+        .filter(autor__perfil_aluna__is_aprovada=True, autor__is_active=True)
         .exclude(conteudo='')
         .select_related('autor', 'autor__perfil_aluna')
         .prefetch_related('autor__perfil_aluna__eixos')
@@ -243,10 +244,10 @@ def _carregar_dados_home():
     )
     relato_destaque = relatos[0] if relatos else None
 
-    # 3. Bolsistas aprovadas (priorizando quem já tem foto real; limite de 6 na Home)
+    # 3. Bolsistas aprovadas e ativas (priorizando quem já tem foto real; limite de 6 na Home)
     bolsistas = list(
         AlunaPerfil.objects
-        .filter(is_aprovada=True, tipo_participacao='bolsista')
+        .filter(is_aprovada=True, usuario__is_active=True, tipo_participacao='bolsista')
         .select_related('usuario')
         .prefetch_related('eixos')
         .annotate(
@@ -494,7 +495,8 @@ class CustomLoginView(LoginView):
     redirect_authenticated_user = True
 
     def post(self, request, *args, **kwargs):
-        if excedeu_limite(request, "login", limite=10, janela_segundos=900):
+        username_tentado = (request.POST.get("username") or "").strip().lower()
+        if excedeu_limite(request, "login", limite=10, janela_segundos=900, identificador_extra=username_tentado or None):
             messages.error(request, "Muitas tentativas de login. Aguarde alguns minutos e tente novamente.")
             return redirect("login")
         return super().post(request, *args, **kwargs)
@@ -536,7 +538,8 @@ class CustomPasswordResetView(PasswordResetView):
         return initial
 
     def post(self, request, *args, **kwargs):
-        if excedeu_limite(request, "reset", limite=5, janela_segundos=900):
+        email_tentado = (request.POST.get("email") or request.session.get("reset_email_solicitado") or "").strip().lower()
+        if excedeu_limite(request, "reset", limite=5, janela_segundos=900, identificador_extra=email_tentado or None):
             messages.error(request, "Muitas solicitações de recuperação em sequência. Aguarde alguns minutos e tente novamente.")
             return redirect("redefinir_senha")
         # Permite reenvio direto a partir da tela de confirmação usando o e-mail da sessão
@@ -696,10 +699,23 @@ def cadastro_view(request):
         except ValidationError:
             return _erro('Informe um endereço de e-mail válido.', dados, passo_erro=3)
 
+        from django.contrib.auth.password_validation import validate_password
+
         if len(password) < 8:
             return _erro('A senha deve ter pelo menos 8 caracteres.', dados, passo_erro=3)
         if password.lower() in SENHAS_COMUNS_BLOQUEADAS or password.isdigit() and len(set(password)) <= 2:
             return _erro('Escolha uma senha mais segura, evitando sequências ou senhas muito comuns.', dados, passo_erro=3)
+        partes_preview = nome_completo.split(' ', 1)
+        usuario_preview = Usuario(
+            username=email,
+            email=email,
+            first_name=partes_preview[0],
+            last_name=partes_preview[1] if len(partes_preview) > 1 else '',
+        )
+        try:
+            validate_password(password, user=usuario_preview)
+        except ValidationError as exc:
+            return _erro(' '.join(exc.messages), dados, passo_erro=3)
         if not aceite_lgpd:
             return _erro('É necessário concordar com os Termos de Uso e registrar ciência da Política de Privacidade.', dados, passo_erro=3)
         if eh_menor and not aceite_responsavel:
@@ -723,6 +739,7 @@ def cadastro_view(request):
                     cidade=cidade,
                     tipo='aluna',
                 )
+                agora = timezone.now()
                 perfil = AlunaPerfil.objects.create(
                     usuario=user,
                     data_nascimento=data_nasc_obj,
@@ -731,6 +748,8 @@ def cadastro_view(request):
                     tipo_participacao=tipo_participacao,
                     ano_ingresso=hoje.year,
                     is_aprovada=False,
+                    aceite_lgpd_em=agora if aceite_lgpd else None,
+                    aceite_responsavel_em=agora if (eh_menor and aceite_responsavel) else None,
                 )
                 for eixo_str_id in eixos_selecionados:
                     nome_eixo, desc_eixo = EIXOS_OFICIAIS[eixo_str_id]
@@ -768,11 +787,11 @@ def aprovar_cadastros_view(request):
         acao = request.POST.get('acao')
         perfil_id = request.POST.get('perfil_id')
 
-        if acao and perfil_id:
+        if acao and perfil_id and str(perfil_id).strip().isdigit():
             with transaction.atomic():
                 perfil = get_object_or_404(
-                    AlunaPerfil.objects.select_related('usuario'),
-                    id=perfil_id,
+                    AlunaPerfil.objects.select_for_update().select_related('usuario'),
+                    id=int(str(perfil_id).strip()),
                 )
 
                 if acao == 'aprovar':
@@ -781,11 +800,14 @@ def aprovar_cadastros_view(request):
                         return redirect('aprovar_cadastros')
                     perfil.is_aprovada = True
                     perfil.save(update_fields=['is_aprovada'])
+                    registrar_auditoria(request.user, 'cadastro_aprovado', 'AlunaPerfil', perfil.pk)
                     cache.delete('home_dados_publicos')
                     email_destino = perfil.usuario.email
                     nome_destino = perfil.usuario.first_name or perfil.usuario.username
                 elif acao == 'recusar':
+                    alvo_uid = perfil.usuario_id
                     perfil.usuario.delete()
+                    registrar_auditoria(request.user, 'cadastro_recusado', 'Usuario', alvo_uid)
                     cache.delete('home_dados_publicos')
                     messages.success(request, 'Cadastro recusado e removido do sistema.')
                     return redirect('aprovar_cadastros')
@@ -909,7 +931,9 @@ def gerenciar_alunas_view(request):
     if request.method == 'POST':
         acao = request.POST.get('acao', '').strip()
         perfil_id = request.POST.get('perfil_id', '').strip()
-        perfil = AlunaPerfil.objects.select_related('usuario').filter(id=perfil_id).first()
+        if not perfil_id.isdigit():
+            return redirect('gerenciar_alunas')
+        perfil = AlunaPerfil.objects.select_related('usuario').filter(id=int(perfil_id)).first()
 
         if not perfil:
             return redirect('gerenciar_alunas')
@@ -937,6 +961,13 @@ def gerenciar_alunas_view(request):
 
             eixo_ids = [int(eid) for eid in request.POST.getlist('eixos') if eid.isdigit()]
             perfil.eixos.set(Eixo.objects.filter(id__in=eixo_ids))
+            registrar_auditoria(
+                request.user,
+                'aluna_editada',
+                'AlunaPerfil',
+                perfil.pk,
+                detalhes=f'tipo={perfil.tipo_participacao},ativa={perfil.usuario.is_active}',
+            )
             cache.delete('home_dados_publicos')
 
             messages.success(request, f'Dados de "{perfil.usuario.get_full_name() or perfil.usuario.username}" atualizados!')
@@ -944,7 +975,9 @@ def gerenciar_alunas_view(request):
 
         if acao == 'excluir':
             nome = perfil.usuario.get_full_name() or perfil.usuario.username
+            alvo_uid = perfil.usuario_id
             perfil.usuario.delete()
+            registrar_auditoria(request.user, 'aluna_excluida', 'Usuario', alvo_uid)
             cache.delete('home_dados_publicos')
             messages.success(request, f'Aluna "{nome}" excluída.')
             return redirect('gerenciar_alunas')
@@ -1023,6 +1056,7 @@ def gerenciar_alunas_view(request):
 
 @login_required
 def gerenciar_usuarios_view(request):
+    from django.contrib.auth.password_validation import validate_password
     from django.core.exceptions import ValidationError
     from django.core.validators import validate_email
 
@@ -1054,6 +1088,20 @@ def gerenciar_usuarios_view(request):
             if len(senha) < 8:
                 messages.error(request, 'A senha inicial deve ter pelo menos 8 caracteres.')
                 return redirect('gerenciar_usuarios')
+            partes_preview = nome.split(' ', 1)
+            try:
+                validate_password(
+                    senha,
+                    user=Usuario(
+                        username=email,
+                        email=email,
+                        first_name=partes_preview[0],
+                        last_name=partes_preview[1] if len(partes_preview) > 1 else '',
+                    ),
+                )
+            except ValidationError as exc:
+                messages.error(request, ' '.join(exc.messages))
+                return redirect('gerenciar_usuarios')
             if Usuario.objects.filter(email__iexact=email).exists() or Usuario.objects.filter(username__iexact=email).exists():
                 messages.error(request, 'Já existe uma conta cadastrada com este e-mail.')
                 return redirect('gerenciar_usuarios')
@@ -1070,6 +1118,7 @@ def gerenciar_usuarios_view(request):
                 is_staff=(tipo == 'admin'),
                 is_active=True,
             )
+            registrar_auditoria(request.user, 'usuario_criado', 'Usuario', novo_usuario.pk, detalhes=f'tipo={tipo}')
             login_url = request.build_absolute_uri(reverse('login'))
             redefinir_url = request.build_absolute_uri(reverse('redefinir_senha'))
             corpo = render_to_string('auth/email_boas_vindas_usuario.txt', {
@@ -1096,9 +1145,14 @@ def gerenciar_usuarios_view(request):
 
         if acao == 'editar':
             uid = request.POST.get('usuario_id', '').strip()
+            if not uid.isdigit():
+                return redirect('gerenciar_usuarios')
             with transaction.atomic():
-                alvo = Usuario.objects.filter(id=uid, tipo__in=['professor', 'admin']).first()
+                alvo = Usuario.objects.select_for_update().filter(id=int(uid), tipo__in=['professor', 'admin']).first()
                 if not alvo:
+                    return redirect('gerenciar_usuarios')
+                if alvo.is_superuser and not request.user.is_superuser:
+                    messages.error(request, 'Apenas um superusuário pode alterar esta conta.')
                     return redirect('gerenciar_usuarios')
 
                 nome = ' '.join(request.POST.get('nome', '').split())
@@ -1112,16 +1166,27 @@ def gerenciar_usuarios_view(request):
                 if not nome or not email:
                     messages.error(request, 'Nome e e-mail são obrigatórios.')
                     return redirect('gerenciar_usuarios')
+                try:
+                    validate_email(email)
+                except ValidationError:
+                    messages.error(request, 'Informe um endereço de e-mail válido.')
+                    return redirect('gerenciar_usuarios')
                 if Usuario.objects.filter(email__iexact=email).exclude(id=alvo.id).exists():
                     messages.error(request, 'Outro usuário já utiliza este e-mail.')
                     return redirect('gerenciar_usuarios')
-                if nova_senha and len(nova_senha) < 8:
-                    messages.error(request, 'A nova senha deve ter pelo menos 8 caracteres.')
-                    return redirect('gerenciar_usuarios')
+                if nova_senha:
+                    if len(nova_senha) < 8:
+                        messages.error(request, 'A nova senha deve ter pelo menos 8 caracteres.')
+                        return redirect('gerenciar_usuarios')
+                    try:
+                        validate_password(nova_senha, user=alvo)
+                    except ValidationError as exc:
+                        messages.error(request, ' '.join(exc.messages))
+                        return redirect('gerenciar_usuarios')
 
                 # Proteção do último administrador ativo
                 if alvo.tipo == 'admin' and tipo != 'admin':
-                    outros_admins = Usuario.objects.filter(
+                    outros_admins = Usuario.objects.select_for_update().filter(
                         Q(is_superuser=True) | Q(tipo='admin'),
                         is_active=True,
                     ).exclude(id=alvo.id).exists()
@@ -1140,20 +1205,26 @@ def gerenciar_usuarios_view(request):
                 if nova_senha:
                     alvo.set_password(nova_senha)
                 alvo.save()
+                registrar_auditoria(request.user, 'usuario_editado', 'Usuario', alvo.pk, detalhes=f'tipo={alvo.tipo}')
             messages.success(request, f'Usuário "{nome}" atualizado com sucesso!')
             return redirect('gerenciar_usuarios')
 
         if acao == 'excluir':
             uid = request.POST.get('usuario_id', '').strip()
+            if not uid.isdigit():
+                return redirect('gerenciar_usuarios')
             with transaction.atomic():
-                alvo = Usuario.objects.filter(id=uid, tipo__in=['professor', 'admin']).first()
+                alvo = Usuario.objects.select_for_update().filter(id=int(uid), tipo__in=['professor', 'admin']).first()
                 if not alvo:
                     return redirect('gerenciar_usuarios')
                 if alvo.id == request.user.id:
                     messages.error(request, 'Você não pode excluir a sua própria conta.')
                     return redirect('gerenciar_usuarios')
+                if alvo.is_superuser and not request.user.is_superuser:
+                    messages.error(request, 'Apenas um superusuário pode excluir esta conta.')
+                    return redirect('gerenciar_usuarios')
                 if alvo.tipo == 'admin' or alvo.is_superuser:
-                    outros_admins = Usuario.objects.filter(
+                    outros_admins = Usuario.objects.select_for_update().filter(
                         Q(is_superuser=True) | Q(tipo='admin'),
                         is_active=True,
                     ).exclude(id=alvo.id).exists()
@@ -1161,7 +1232,9 @@ def gerenciar_usuarios_view(request):
                         messages.error(request, 'Não é possível excluir o último administrador ativo do sistema.')
                         return redirect('gerenciar_usuarios')
                 nome_alvo = alvo.get_full_name() or alvo.email
+                alvo_pk = alvo.pk
                 alvo.delete()
+                registrar_auditoria(request.user, 'usuario_excluido', 'Usuario', alvo_pk)
             messages.success(request, f'Usuário "{nome_alvo}" excluído.')
             return redirect('gerenciar_usuarios')
 
@@ -1337,8 +1410,8 @@ def perfil_aluna_view(request, pk):
     except AlunaPerfil.DoesNotExist:
         perfil = None
 
-    # Segurança: perfis não aprovados ficam restritos à própria aluna e à coordenação
-    eh_publico = bool(perfil and perfil.is_aprovada)
+    # Segurança: perfis não aprovados ou desativados ficam restritos à própria aluna e à coordenação
+    eh_publico = bool(perfil and perfil.is_aprovada and aluna.is_active)
     eh_dona = bool(request.user.is_authenticated and request.user.pk == aluna.pk)
     eh_autorizado = eh_dona or bool(request.user.is_authenticated and request.user.eh_coordenacao())
     if not eh_publico and not eh_autorizado:
@@ -1366,7 +1439,7 @@ def perfil_aluna_view(request, pk):
     eixos_ids = [e.id for e in eixos_perfil]
     qs_outras = (
         Usuario.objects
-        .filter(tipo='aluna', perfil_aluna__is_aprovada=True)
+        .filter(tipo='aluna', is_active=True, perfil_aluna__is_aprovada=True)
         .exclude(pk=pk)
         .select_related('perfil_aluna')
         .prefetch_related('perfil_aluna__eixos')
@@ -1674,7 +1747,7 @@ def historico_view(request):
 
     qs = (
         AlunaPerfil.objects
-        .filter(is_aprovada=True)
+        .filter(is_aprovada=True, usuario__is_active=True)
         .select_related('usuario')
         .prefetch_related(
             'eixos',

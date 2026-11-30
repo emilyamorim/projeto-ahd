@@ -1,5 +1,5 @@
 import io
-import os
+import uuid
 
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from PIL import Image, ImageOps
@@ -60,11 +60,11 @@ def otimizar_imagem_upload(arquivo, max_lado=1280, qualidade=82):
         tamanho = buf.tell()
         buf.seek(0)
 
-        stem = os.path.splitext(os.path.basename(arquivo.name))[0] or "imagem"
+        nome_seguro = f"{uuid.uuid4().hex}.webp"
         return InMemoryUploadedFile(
             file=buf,
             field_name=getattr(arquivo, "field_name", None),
-            name=f"{stem}.webp",
+            name=nome_seguro,
             content_type="image/webp",
             size=tamanho,
             charset=None,

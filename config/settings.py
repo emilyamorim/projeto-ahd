@@ -84,6 +84,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'config.middleware.SegurancaHttpMiddleware',
 ]
 
 CACHES = {
@@ -257,6 +258,18 @@ DEFAULT_FROM_EMAIL = os.getenv(
 # O link de redefinição de senha vale por 3 horas
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 3
 
+# ----------------------------------------------------------
+# Hardening de cookies, cabeçalhos e limites de upload
+# ----------------------------------------------------------
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+X_FRAME_OPTIONS = "DENY"
+SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024   # 5 MB
+
 
 # ----------------------------------------------------------
 # Segurança em produção (só vale quando DEBUG=False)
@@ -270,7 +283,8 @@ if not DEBUG:
     # HSTS começa com 1 hora; depois de confirmar que o HTTPS está ok, aumente
     # (ex.: 31536000 = 1 ano) pela variável SECURE_HSTS_SECONDS.
     SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "3600"))
-    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv("SECURE_HSTS_INCLUDE_SUBDOMAINS", "False") == "True"
+    SECURE_HSTS_PRELOAD = os.getenv("SECURE_HSTS_PRELOAD", "False") == "True"
 
 
 # Logs no console (essencial para ver erros 500 na aba Logs do Render com DEBUG=False)
@@ -296,6 +310,11 @@ LOGGING = {
         "config": {
             "handlers": ["console"],
             "level": "WARNING",
+            "propagate": False,
+        },
+        "config.auditoria": {
+            "handlers": ["console"],
+            "level": "INFO",
             "propagate": False,
         },
     },

@@ -1859,6 +1859,39 @@
     grid-template-columns: 1fr;
   }
 
+  .painel-area .aluna-photo-row {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+
+  .painel-area .aluna-photo-actions {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .painel-area .aluna-photo-btns {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .painel-area .aluna-btn-photo,
+  .painel-area .aluna-btn-remove {
+    width: 100%;
+  }
+
+  .painel-area .aluna-photo-meta,
+  .painel-area .aluna-photo-err {
+    justify-content: center;
+    text-align: center;
+  }
+
   .p-kpi-grid,
   .p-quick-grid {
     grid-template-columns: 1fr;

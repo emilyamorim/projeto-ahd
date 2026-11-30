@@ -93,10 +93,10 @@ urlpatterns = [
         name="login",
     ),
 
-    # A02B — Logout
+    # A02B — Logout (apenas POST com CSRF)
     path(
         "logout/",
-        auth_views.LogoutView.as_view(),
+        auth_views.LogoutView.as_view(http_method_names=["post", "options"]),
         name="logout",
     ),
 

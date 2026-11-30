@@ -389,6 +389,7 @@
   <div class="minhas-fotos-grid">
     {% for foto in fotos %}
     <div class="minha-foto-card">
+      {% if foto.imagem %}
       <button type="button"
               class="minha-foto-thumb-wrap"
               data-zoom-src="{{ foto.imagem.url }}"
@@ -402,6 +403,13 @@
           <span class="foto-status-pill analise"><i class="ti ti-clock"></i> Em análise</span>
         {% endif %}
       </button>
+      {% else %}
+      <div class="minha-foto-thumb-wrap" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#555563;font-size:13.5px;padding:18px;text-align:center;cursor:default;">
+        <i class="ti ti-photo-off" style="font-size:32px;color:#951568;" aria-hidden="true"></i>
+        <span>Imagem removida após recusa</span>
+        <span class="foto-status-pill recusada"><i class="ti ti-circle-x"></i> Recusada</span>
+      </div>
+      {% endif %}
 
       <div class="minha-foto-footer">
         <div class="minha-foto-info">

@@ -93,6 +93,8 @@ class AlunaPerfil(models.Model):
     ano_ingresso = models.IntegerField(null=True, blank=True)
     eixos = models.ManyToManyField(Eixo, blank=True)
     is_aprovada = models.BooleanField(default=False)
+    aceite_lgpd_em = models.DateTimeField(null=True, blank=True, verbose_name="Aceite LGPD em")
+    aceite_responsavel_em = models.DateTimeField(null=True, blank=True, verbose_name="Aceite do responsável em")
 
     def __str__(self):
         return f"Perfil: {self.usuario.username}"

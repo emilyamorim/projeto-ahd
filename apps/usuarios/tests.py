@@ -939,6 +939,259 @@ class PerfilPublicoDocenteTests(TestCase):
         self.assertEqual(resp.status_code, 404)
 
 
+class SegurancaELgpdTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_configuracoes_hardening_seguranca_ativas(self):
+        from django.conf import settings
+
+        self.assertTrue(settings.SESSION_COOKIE_HTTPONLY)
+        self.assertEqual(settings.SESSION_COOKIE_SAMESITE, 'Lax')
+        self.assertEqual(settings.CSRF_COOKIE_SAMESITE, 'Lax')
+        self.assertEqual(settings.X_FRAME_OPTIONS, 'DENY')
+        self.assertEqual(settings.SECURE_REFERRER_POLICY, 'same-origin')
+        self.assertTrue(settings.SECURE_CONTENT_TYPE_NOSNIFF)
+
+    def test_cadastro_maior_registra_timestamp_aceite_lgpd(self):
+        resp = self.client.post(
+            reverse('cadastro'),
+            {
+                'nome': 'Marina Silva',
+                'data_nascimento': '2000-05-10',
+                'cidade': 'Canguaretama',
+                'escola': 'IFRN Campus Canguaretama',
+                'tipo_participacao': 'bolsista',
+                'eixos': ['01'],
+                'email': 'marina.lgpd@exemplo.com',
+                'password': 'SenhaForte!2026',
+                'aceite_lgpd': '1',
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        perfil = AlunaPerfil.objects.get(usuario__email='marina.lgpd@exemplo.com')
+        self.assertIsNotNone(perfil.aceite_lgpd_em)
+        self.assertIsNone(perfil.aceite_responsavel_em)
+
+    def test_cadastro_menor_registra_timestamps_lgpd_e_responsavel(self):
+        resp = self.client.post(
+            reverse('cadastro'),
+            {
+                'nome': 'Sofia Costa',
+                'data_nascimento': '2012-03-15',
+                'cidade': 'Goianinha',
+                'escola': 'IFRN Campus Canguaretama',
+                'tipo_participacao': 'cursista',
+                'eixos': ['01'],
+                'email': 'sofia.menor@exemplo.com',
+                'password': 'SenhaForte!2026',
+                'aceite_lgpd': '1',
+                'aceite_responsavel': '1',
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        perfil = AlunaPerfil.objects.get(usuario__email='sofia.menor@exemplo.com')
+        self.assertIsNotNone(perfil.aceite_lgpd_em)
+        self.assertIsNotNone(perfil.aceite_responsavel_em)
+
+    def test_rate_limit_resiste_a_spoofing_x_forwarded_for(self):
+        from django.test import RequestFactory
+        from config.ratelimit import excedeu_limite, obter_ip_cliente
+
+        rf = RequestFactory()
+        req1 = rf.post('/login/', HTTP_X_FORWARDED_FOR='1.1.1.1, 203.0.113.10')
+        req2 = rf.post('/login/', HTTP_X_FORWARDED_FOR='2.2.2.2, 203.0.113.10')
+        self.assertEqual(obter_ip_cliente(req1), '203.0.113.10')
+        self.assertEqual(obter_ip_cliente(req2), '203.0.113.10')
+        self.assertFalse(excedeu_limite(req1, 'teste_rl', limite=1, janela_segundos=60))
+        self.assertTrue(excedeu_limite(req2, 'teste_rl', limite=1, janela_segundos=60))
+
+    def test_admin_comum_nao_pode_alterar_ou_excluir_superuser(self):
+        admin_comum = Usuario.objects.create_user(
+            username='admin.comum@ifrn.edu.br',
+            email='admin.comum@ifrn.edu.br',
+            password='SenhaForte!Admin1',
+            first_name='Admin',
+            tipo='admin',
+            is_staff=True,
+        )
+        super_u = Usuario.objects.create_superuser(
+            username='super@ifrn.edu.br',
+            email='super@ifrn.edu.br',
+            password='SenhaForte!Super1',
+            first_name='Super',
+            tipo='admin',
+        )
+        self.client.force_login(admin_comum)
+
+        # Tentativa de editar e trocar senha do superuser
+        self.client.post(
+            reverse('gerenciar_usuarios'),
+            {
+                'acao': 'editar',
+                'usuario_id': str(super_u.pk),
+                'nome': 'Hackeado',
+                'email': 'super@ifrn.edu.br',
+                'tipo': 'professor',
+                'senha': 'OutraSenhaForte!99',
+            },
+        )
+        super_u.refresh_from_db()
+        self.assertEqual(super_u.first_name, 'Super')
+        self.assertTrue(super_u.check_password('SenhaForte!Super1'))
+
+        # Tentativa de excluir superuser
+        self.client.post(
+            reverse('gerenciar_usuarios'),
+            {'acao': 'excluir', 'usuario_id': str(super_u.pk)},
+        )
+        self.assertTrue(Usuario.objects.filter(pk=super_u.pk).exists())
+
+    def test_politica_senhas_ativa_no_cadastro_e_gerenciar_usuarios(self):
+        # Cadastro rejeita senha puramente numérica (NumericPasswordValidator)
+        self.client.post(
+            reverse('cadastro'),
+            {
+                'nome': 'Teste Numerica',
+                'data_nascimento': '2001-01-01',
+                'cidade': 'Canguaretama',
+                'escola': 'IFRN',
+                'tipo_participacao': 'bolsista',
+                'eixos': ['01'],
+                'email': 'numerica@exemplo.com',
+                'password': '20262026',
+                'aceite_lgpd': '1',
+            },
+        )
+        self.assertFalse(Usuario.objects.filter(email='numerica@exemplo.com').exists())
+
+        # Admin não consegue criar usuário com senha fraca "12345678"
+        admin = Usuario.objects.create_superuser(
+            username='adm.val@ifrn.edu.br',
+            email='adm.val@ifrn.edu.br',
+            password='SenhaForte!Adm99',
+            tipo='admin',
+        )
+        self.client.force_login(admin)
+        self.client.post(
+            reverse('gerenciar_usuarios'),
+            {
+                'acao': 'criar',
+                'nome': 'Prof Fraco',
+                'email': 'prof.fraco@ifrn.edu.br',
+                'tipo': 'professor',
+                'senha': '12345678',
+            },
+        )
+        self.assertFalse(Usuario.objects.filter(email='prof.fraco@ifrn.edu.br').exists())
+
+    def test_aluna_desativada_oculta_no_portal_publico(self):
+        aluna = Usuario.objects.create_user(
+            username='desativada@exemplo.com',
+            email='desativada@exemplo.com',
+            password='SenhaForte!Aluna1',
+            first_name='AlunaDesativada',
+            tipo='aluna',
+            is_active=False,
+        )
+        AlunaPerfil.objects.create(usuario=aluna, is_aprovada=True, tipo_participacao='bolsista')
+
+        resp_perfil = self.client.get(reverse('perfil_aluna', args=[aluna.pk]))
+        self.assertEqual(resp_perfil.status_code, 404)
+
+        resp_hist = self.client.get(reverse('historico'))
+        self.assertNotIn('AlunaDesativada', resp_hist.content.decode('utf-8'))
+
+    def test_headers_seguranca_e_cache_no_store_em_rotas_privadas(self):
+        admin = Usuario.objects.create_superuser(
+            username='adm.hdr@ifrn.edu.br',
+            email='adm.hdr@ifrn.edu.br',
+            password='SenhaForte!Hdr99',
+            tipo='admin',
+        )
+        self.client.force_login(admin)
+        resp = self.client.get(reverse('painel'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('Permissions-Policy', resp)
+        self.assertIn('Content-Security-Policy-Report-Only', resp)
+        self.assertIn('no-store', resp.get('Cache-Control', ''))
+
+    def test_logout_exige_post_e_rejeita_get(self):
+        admin = Usuario.objects.create_superuser(
+            username='adm.out@ifrn.edu.br',
+            email='adm.out@ifrn.edu.br',
+            password='SenhaForte!Out99',
+            tipo='admin',
+        )
+        self.client.force_login(admin)
+        resp_get = self.client.get(reverse('logout'))
+        self.assertEqual(resp_get.status_code, 405)
+        resp_post = self.client.post(reverse('logout'))
+        self.assertEqual(resp_post.status_code, 302)
+
+    def test_sanitizador_bloqueia_url_protocol_relative(self):
+        from apps.conteudo.formatting import renderizar_conteudo_noticia
+
+        html = str(renderizar_conteudo_noticia('Veja [este link](//evil.example/phish)'))
+        self.assertNotIn('href="//evil.example', html)
+        self.assertIn('este link', html)
+
+    def test_ids_nao_numericos_nao_geram_erro_500(self):
+        admin = Usuario.objects.create_superuser(
+            username='adm.id@ifrn.edu.br',
+            email='adm.id@ifrn.edu.br',
+            password='SenhaForte!Id99',
+            tipo='admin',
+        )
+        self.client.force_login(admin)
+        r1 = self.client.post(reverse('gerenciar_alunas'), {'acao': 'editar', 'perfil_id': 'nao-numero'})
+        r2 = self.client.post(reverse('gerenciar_usuarios'), {'acao': 'editar', 'usuario_id': 'nao-numero'})
+        self.assertEqual(r1.status_code, 302)
+        self.assertEqual(r2.status_code, 302)
+
+    def test_foto_usa_nome_uuid_e_recusa_remove_arquivo(self):
+        import io
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from apps.galeria.models import Foto
+
+        aluna = Usuario.objects.create_user(
+            username='aluna.foto@exemplo.com',
+            email='aluna.foto@exemplo.com',
+            password='SenhaForte!Foto1',
+            first_name='AlunaFoto',
+            tipo='aluna',
+        )
+        AlunaPerfil.objects.create(usuario=aluna, is_aprovada=True)
+        coord = Usuario.objects.create_superuser(
+            username='coord.foto@ifrn.edu.br',
+            email='coord.foto@ifrn.edu.br',
+            password='SenhaForte!Coord1',
+            tipo='admin',
+        )
+
+        buf = io.BytesIO()
+        Image.new('RGB', (40, 40), color=(149, 21, 104)).save(buf, format='PNG')
+        upload = SimpleUploadedFile('nome_previsivel_secreto.png', buf.getvalue(), content_type='image/png')
+
+        self.client.force_login(aluna)
+        self.client.post(reverse('enviar_foto'), {'imagens': [upload]})
+        foto = Foto.objects.get(usuario=aluna)
+        self.assertNotIn('nome_previsivel_secreto', foto.imagem.name)
+        self.assertTrue(foto.imagem.name.endswith('.webp'))
+
+        self.client.force_login(coord)
+        self.client.post(
+            reverse('moderar_foto', args=[foto.pk]),
+            {'acao': 'recusar', 'motivo': 'Sem autorização de imagem'},
+        )
+        foto.refresh_from_db()
+        self.assertTrue(foto.recusada)
+        self.assertFalse(bool(foto.imagem))
+
+
+
+
 
 
 

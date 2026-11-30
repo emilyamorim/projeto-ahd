@@ -25,7 +25,7 @@ class Foto(models.Model):
         null=True,
         blank=True,
     )
-    imagem =models.ImageField(upload_to="fotos/%y/%m/")
+    imagem = models.ImageField(upload_to="fotos/%y/%m/", blank=True, null=True)
     nome_original = models.CharField(max_length=255, blank=True)
     enviado_em = models.DateTimeField(auto_now_add=True)
     aprovada = models.BooleanField(default=False, help_text="Só fotos aprovadas aparecem na galeria pública.")

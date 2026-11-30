@@ -11,13 +11,16 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from config.audit import registrar_auditoria
 from config.media_utils import otimizar_imagem_upload, validar_imagem_real
+from config.ratelimit import excedeu_limite
 from .forms import UploadFotoForm
 from .models import Album, Foto
 
 logger = logging.getLogger(__name__)
 
-TAMANHO_MAXIMO = 5 * 1024 * 1024  
+TAMANHO_MAXIMO = 5 * 1024 * 1024
+MAX_FOTOS_POR_ENVIO = 10
 TIPOS_PERMITIDOS = ("image/jpeg", "image/png", "image/webp")
 
 
@@ -46,14 +49,30 @@ def enviar_foto(request):
         messages.warning(request, 'Seu cadastro ainda está em análise pela coordenação. Aguarde a aprovação para acessar sua conta.')
         return redirect('login')
 
+    if excedeu_limite(
+        request,
+        "upload_foto",
+        limite=20,
+        janela_segundos=3600,
+        identificador_extra=f"user:{request.user.pk}",
+    ):
+        messages.error(request, "Você atingiu o limite temporário de envios de fotos. Tente novamente mais tarde.")
+        return redirect("minhas_fotos")
+
     album = None
-    album_id = request.POST.get("album")
+    album_id = (request.POST.get("album") or "").strip()
     if album_id:
-        album = get_object_or_404(Album, id=album_id)
+        if not album_id.isdigit():
+            messages.error(request, "Álbum inválido.")
+            return redirect("minhas_fotos")
+        album = get_object_or_404(Album, id=int(album_id))
 
     arquivos = request.FILES.getlist("imagens")
     if not arquivos:
         messages.error(request, "Selecione ao menos uma foto.")
+        return redirect("minhas_fotos")
+    if len(arquivos) > MAX_FOTOS_POR_ENVIO:
+        messages.error(request, f"Você pode enviar no máximo {MAX_FOTOS_POR_ENVIO} fotos por vez.")
         return redirect("minhas_fotos")
 
     titulo_base = request.POST.get("titulo", "").strip()
@@ -99,6 +118,10 @@ def enviar_foto(request):
 
 @login_required
 def excluir_foto(request, foto_id):
+    if request.user.esta_aguardando_aprovacao():
+        logout(request)
+        messages.warning(request, 'Seu cadastro ainda está em análise pela coordenação. Aguarde a aprovação para acessar sua conta.')
+        return redirect('login')
     if request.method != "POST":
         return redirect("minhas_fotos")
 
@@ -213,8 +236,8 @@ def editar_foto_painel_view(request, foto_id):
     if titulo:
         foto.nome_original = titulo[:255]
 
-    if album_id:
-        foto.album = Album.objects.filter(id=album_id).first()
+    if album_id and album_id.isdigit():
+        foto.album = Album.objects.filter(id=int(album_id)).first()
     else:
         foto.album = None
 
@@ -237,19 +260,27 @@ def moderar_foto(request, foto_id):
             foto.nome_original = titulo[:255]
         if 'album' in request.POST:
             album_id = request.POST.get('album', '').strip()
-            foto.album = Album.objects.filter(id=album_id).first() if album_id else None
+            foto.album = Album.objects.filter(id=int(album_id)).first() if (album_id and album_id.isdigit()) else None
         foto.aprovada = True
         foto.recusada = False
         foto.motivo_recusa = ''
         foto.save(update_fields=['nome_original', 'album', 'aprovada', 'recusada', 'motivo_recusa'])
+        registrar_auditoria(request.user, 'foto_aprovada', 'Foto', foto.pk)
         cache.delete('home_dados_publicos')
         messages.success(request, 'Foto aprovada e publicada na galeria.')
     elif request.POST.get('acao') == 'recusar':
         motivo = request.POST.get('motivo', '').strip()
+        if foto.imagem:
+            try:
+                foto.imagem.delete(save=False)
+            except Exception:
+                logger.warning("Não foi possível remover arquivo binário da foto recusada %s.", foto.pk, exc_info=True)
+        foto.imagem = None
         foto.aprovada = False
         foto.recusada = True
         foto.motivo_recusa = motivo
-        foto.save(update_fields=['aprovada', 'recusada', 'motivo_recusa'])
+        foto.save(update_fields=['imagem', 'aprovada', 'recusada', 'motivo_recusa'])
+        registrar_auditoria(request.user, 'foto_recusada', 'Foto', foto.pk)
         cache.delete('home_dados_publicos')
         if foto.usuario.email:
             fotos_url = request.build_absolute_uri(reverse('minhas_fotos'))

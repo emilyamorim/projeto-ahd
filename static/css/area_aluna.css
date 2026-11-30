@@ -21,12 +21,12 @@
   --a-border-subtle: rgba(40, 27, 64, 0.085);
   --a-text: #1F2937;
   --a-muted: #555563;
-  --a-ok: #157347;
-  --a-ok-bg: #E7F6EE;
-  --a-warn: #B54708;
-  --a-warn-bg: #FEF4E8;
-  --a-error: #B42318;
-  --a-error-bg: #FEF2F2;
+  --a-ok: #326596;
+  --a-ok-bg: #E7F1FA;
+  --a-warn: #951568;
+  --a-warn-bg: #F3D9E9;
+  --a-error: #281B40;
+  --a-error-bg: #EDE9F5;
 
   font-size: 16px;
   line-height: 1.58;
@@ -166,6 +166,10 @@
   margin: 0 0 14px;
   line-height: 1.48;
   overflow-wrap: anywhere;
+}
+
+.aluna-meta-sep {
+  display: none;
 }
 
 .aluna-sidebar-pills {
@@ -767,8 +771,8 @@
   padding: 10px 20px;
   border-radius: 999px;
   background: #FFFFFF;
-  color: var(--a-error);
-  border: 1.5px solid rgba(180, 35, 24, 0.34);
+  color: var(--a-roxo);
+  border: 1.5px solid rgba(40, 27, 64, 0.28);
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -777,8 +781,8 @@
 }
 
 .aluna-btn-remove:hover {
-  background: var(--a-error-bg);
-  border-color: var(--a-error);
+  background: var(--a-roxo-soft);
+  border-color: var(--a-roxo);
 }
 
 .aluna-photo-meta {
@@ -1277,23 +1281,153 @@
 
   .aluna-shell {
     grid-template-columns: 1fr;
-    gap: 22px;
-  }
-
-  .aluna-content {
-    order: 1;
+    gap: 20px;
   }
 
   .aluna-sidebar {
+    order: 1;
+  }
+
+  .aluna-content {
     order: 2;
   }
 
   .aluna-nav-block {
     display: none;
   }
+
+  .aluna-id-cover {
+    height: 44px;
+  }
+
+  .aluna-id-body {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+    padding: 14px 20px 16px;
+  }
+
+  .aluna-sidebar-avatar {
+    width: 68px;
+    height: 68px;
+    margin: -30px 0 0;
+    flex-shrink: 0;
+    border-width: 3px;
+    font-size: 24px;
+  }
+
+  .aluna-id-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .aluna-sidebar-name {
+    font-size: 20px;
+    margin-bottom: 3px;
+  }
+
+  .aluna-sidebar-meta {
+    font-size: 13.5px;
+    margin-bottom: 8px;
+  }
+
+  .aluna-meta-sep {
+    display: inline;
+  }
+
+  .aluna-meta-br {
+    display: none;
+  }
+
+  .aluna-sidebar-pills {
+    justify-content: flex-start;
+  }
+
+  .aluna-sidebar-extras {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--a-border-subtle);
+  }
+
+  .aluna-sidebar-extras .aluna-side-block {
+    border-top: none;
+    padding: 16px 18px;
+  }
+
+  .aluna-sidebar-extras .aluna-eixos-block {
+    border-right: 1px solid var(--a-border-subtle);
+  }
+
+  .aluna-eixo-item {
+    padding: 10px 11px;
+  }
+
+  .aluna-eixo-note {
+    margin-top: 8px;
+    font-size: 12.5px;
+  }
 }
 
 @media (max-width: 680px) {
+  .aluna-id-body {
+    padding: 12px 16px 14px;
+    gap: 13px;
+  }
+
+  .aluna-sidebar-avatar {
+    width: 58px;
+    height: 58px;
+    margin-top: -26px;
+    font-size: 20px;
+  }
+
+  .aluna-sidebar-name {
+    font-size: 18.5px;
+  }
+
+  .aluna-sidebar-extras {
+    grid-template-columns: 1fr;
+  }
+
+  .aluna-sidebar-extras .aluna-eixos-block {
+    border-right: none;
+    border-bottom: 1px solid var(--a-border-subtle);
+  }
+
+  .aluna-sidebar-extras .aluna-side-block {
+    padding: 14px 16px;
+  }
+
+  .aluna-eixos-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 8px;
+  }
+
+  .aluna-eixo-item + .aluna-eixo-item {
+    margin-top: 0;
+  }
+
+  .aluna-eixo-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .aluna-eixo-nome {
+    font-size: 13.5px;
+  }
+
+  .aluna-prog-box {
+    padding: 11px 13px;
+    margin-bottom: 10px;
+  }
+
+  .aluna-metric-box {
+    padding: 9px 6px;
+  }
+
   .aluna-page-header {
     padding: 22px 20px;
   }
@@ -1305,6 +1439,39 @@
 
   .aluna-grid-2 {
     grid-template-columns: 1fr;
+  }
+
+  .aluna-photo-row {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+
+  .aluna-photo-actions {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .aluna-photo-btns {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .aluna-btn-photo,
+  .aluna-btn-remove {
+    width: 100%;
+  }
+
+  .aluna-photo-meta,
+  .aluna-photo-err {
+    justify-content: center;
+    text-align: center;
   }
 
   .aluna-save-bar {

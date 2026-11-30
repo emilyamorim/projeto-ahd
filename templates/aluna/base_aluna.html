@@ -6,7 +6,7 @@
 
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=20">
-  <link rel="stylesheet" href="{% static 'css/area_aluna.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/area_aluna.css' %}?v=6">
   {% block extra_aluna_css %}{% endblock %}
 {% endblock %}
 
@@ -52,16 +52,18 @@
               <span class="aluna-sidebar-initials" aria-hidden="true">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
             {% endif %}
           </a>
-          <p class="aluna-sidebar-name">{{ user.get_full_name|default:user.username }}</p>
-          <p class="aluna-sidebar-meta">
-            {{ user.perfil_aluna.escola|default:"IFRN Campus Canguaretama" }}
-            {% if user.cidade %}<br>{{ user.cidade }}{% endif %}
-          </p>
-          <div class="aluna-sidebar-pills">
-            <span class="aluna-pill">{{ user.perfil_aluna.get_tipo_participacao_display|default:"Participante" }}</span>
-            {% if user.perfil_aluna.ano_ingresso %}
-              <span class="aluna-pill aluna-pill--azul">Desde {{ user.perfil_aluna.ano_ingresso }}</span>
-            {% endif %}
+          <div class="aluna-id-info">
+            <p class="aluna-sidebar-name">{{ user.get_full_name|default:user.username }}</p>
+            <p class="aluna-sidebar-meta">
+              {{ user.perfil_aluna.escola|default:"IFRN Campus Canguaretama" }}
+              {% if user.cidade %}<span class="aluna-meta-sep" aria-hidden="true"> · </span><br class="aluna-meta-br">{{ user.cidade }}{% endif %}
+            </p>
+            <div class="aluna-sidebar-pills">
+              <span class="aluna-pill">{{ user.perfil_aluna.get_tipo_participacao_display|default:"Participante" }}</span>
+              {% if user.perfil_aluna.ano_ingresso %}
+                <span class="aluna-pill aluna-pill--azul">Desde {{ user.perfil_aluna.ano_ingresso }}</span>
+              {% endif %}
+            </div>
           </div>
         </div>
 
@@ -111,65 +113,69 @@
           </ul>
         </nav>
 
-        <!-- Eixos de atuação valorizados -->
-        {% if user.perfil_aluna.eixos.all %}
-        <div class="aluna-side-block">
-          <h2 class="aluna-side-title">Eixos de atuação</h2>
-          {% for eixo in user.perfil_aluna.eixos.all %}
-          <div class="aluna-eixo-item {% if forloop.first %}aluna-eixo-item--principal{% else %}aluna-eixo-item--sec{% endif %}">
-            <span class="aluna-eixo-icon" aria-hidden="true">
-              <i class="ti {% if forloop.first %}ti-cpu{% else %}ti-sparkles{% endif %}"></i>
-            </span>
-            <div class="aluna-eixo-body">
-              <span class="aluna-eixo-role">
-                {% if forloop.first %}Eixo principal{% else %}Eixo secundário{% endif %}
-              </span>
-              <span class="aluna-eixo-nome">{{ eixo.nome }}</span>
+        <div class="aluna-sidebar-extras">
+          <!-- Eixos de atuação valorizados -->
+          {% if user.perfil_aluna.eixos.all %}
+          <div class="aluna-side-block aluna-eixos-block">
+            <h2 class="aluna-side-title">Eixos de atuação</h2>
+            <div class="aluna-eixos-list">
+              {% for eixo in user.perfil_aluna.eixos.all %}
+              <div class="aluna-eixo-item {% if forloop.first %}aluna-eixo-item--principal{% else %}aluna-eixo-item--sec{% endif %}">
+                <span class="aluna-eixo-icon" aria-hidden="true">
+                  <i class="ti {% if forloop.first %}ti-cpu{% else %}ti-sparkles{% endif %}"></i>
+                </span>
+                <div class="aluna-eixo-body">
+                  <span class="aluna-eixo-role">
+                    {% if forloop.first %}Eixo principal{% else %}Eixo secundário{% endif %}
+                  </span>
+                  <span class="aluna-eixo-nome">{{ eixo.nome }}</span>
+                </div>
+              </div>
+              {% endfor %}
             </div>
-          </div>
-          {% endfor %}
-          <p class="aluna-eixo-note">Alterações de eixo ou modalidade são gerenciadas pela coordenação.</p>
-        </div>
-        {% endif %}
-
-        <!-- Minha participação (indicadores clicáveis com dados reais) -->
-        <div class="aluna-side-block">
-          <h2 class="aluna-side-title">Minha participação</h2>
-          {% with prog=user.progresso_perfil %}
-          {% if prog.percentual < 100 %}
-          <div class="aluna-prog-box">
-            <div class="aluna-prog-top">
-              <span>Complete sua apresentação</span>
-              <strong>{{ prog.percentual }}%</strong>
-            </div>
-            <div class="aluna-prog-bar" role="progressbar" aria-valuenow="{{ prog.percentual }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso do perfil">
-              <div class="aluna-prog-fill" style="width: {{ prog.percentual }}%;"></div>
-            </div>
-            {% if prog.proximo_rota %}
-            <a href="{% url prog.proximo_rota %}" class="aluna-prog-link">
-              <i class="ti ti-arrow-right" aria-hidden="true"></i> {{ prog.proximo_rotulo }}
-            </a>
-            {% endif %}
+            <p class="aluna-eixo-note">Alterações de eixo ou modalidade são gerenciadas pela coordenação.</p>
           </div>
           {% endif %}
-          {% endwith %}
 
-          <div class="aluna-metrics-grid aluna-metrics-grid--3">
-            <a href="{% url 'meus_relatos' %}" class="aluna-metric-box">
-              <i class="ti ti-message-circle aluna-metric-icon aluna-metric-icon--azul" aria-hidden="true"></i>
-              <div class="aluna-metric-val aluna-metric-val--azul">{{ user.relatos.count }}</div>
-              <div class="aluna-metric-lbl">Relatos</div>
-            </a>
-            <a href="{% url 'minhas_atividades' %}" class="aluna-metric-box">
-              <i class="ti ti-certificate aluna-metric-icon" aria-hidden="true"></i>
-              <div class="aluna-metric-val">{{ user.atividades.count }}</div>
-              <div class="aluna-metric-lbl">Atividades</div>
-            </a>
-            <a href="{% url 'minhas_fotos' %}" class="aluna-metric-box">
-              <i class="ti ti-photo aluna-metric-icon" aria-hidden="true"></i>
-              <div class="aluna-metric-val">{{ user.fotos.count }}</div>
-              <div class="aluna-metric-lbl">Fotos</div>
-            </a>
+          <!-- Minha participação (indicadores clicáveis com dados reais) -->
+          <div class="aluna-side-block aluna-participacao-block">
+            <h2 class="aluna-side-title">Minha participação</h2>
+            {% with prog=user.progresso_perfil %}
+            {% if prog.percentual < 100 %}
+            <div class="aluna-prog-box">
+              <div class="aluna-prog-top">
+                <span>Complete sua apresentação</span>
+                <strong>{{ prog.percentual }}%</strong>
+              </div>
+              <div class="aluna-prog-bar" role="progressbar" aria-valuenow="{{ prog.percentual }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso do perfil">
+                <div class="aluna-prog-fill" style="width: {{ prog.percentual }}%;"></div>
+              </div>
+              {% if prog.proximo_rota %}
+              <a href="{% url prog.proximo_rota %}" class="aluna-prog-link">
+                <i class="ti ti-arrow-right" aria-hidden="true"></i> {{ prog.proximo_rotulo }}
+              </a>
+              {% endif %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div class="aluna-metrics-grid aluna-metrics-grid--3">
+              <a href="{% url 'meus_relatos' %}" class="aluna-metric-box">
+                <i class="ti ti-message-circle aluna-metric-icon aluna-metric-icon--azul" aria-hidden="true"></i>
+                <div class="aluna-metric-val aluna-metric-val--azul">{{ user.relatos.count }}</div>
+                <div class="aluna-metric-lbl">Relatos</div>
+              </a>
+              <a href="{% url 'minhas_atividades' %}" class="aluna-metric-box">
+                <i class="ti ti-certificate aluna-metric-icon" aria-hidden="true"></i>
+                <div class="aluna-metric-val">{{ user.atividades.count }}</div>
+                <div class="aluna-metric-lbl">Atividades</div>
+              </a>
+              <a href="{% url 'minhas_fotos' %}" class="aluna-metric-box">
+                <i class="ti ti-photo aluna-metric-icon" aria-hidden="true"></i>
+                <div class="aluna-metric-val">{{ user.fotos.count }}</div>
+                <div class="aluna-metric-lbl">Fotos</div>
+              </a>
+            </div>
           </div>
         </div>
 
