@@ -49,21 +49,22 @@
   .aluna-field { margin-bottom: 14px; }
   .aluna-field label {
     display: block;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 600;
     color: #1F2937;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
   }
   .aluna-field input,
   .aluna-field select,
   .aluna-field textarea {
     width: 100%;
-    padding: 10px 12px;
-    border: 1.5px solid rgba(40, 27, 64, 0.16);
+    padding: 11px 14px;
+    border: 1.5px solid rgba(40, 27, 64, 0.24);
     border-radius: 10px;
     font-family: inherit;
-    font-size: 14px;
-    background: #FAF9FC;
+    font-size: 16px;
+    background: #FFFFFF;
+    color: #1F2937;
   }
   .aluna-field input:focus,
   .aluna-field select:focus,
@@ -109,9 +110,9 @@
 
 {% block dashboard_content %}
 <header class="painel-page-header">
-  <div>
+  <div class="painel-page-header-text">
     <div class="painel-breadcrumb">
-      <span>Painel</span>
+      <span>Área da coordenação</span>
       <span aria-hidden="true">/</span>
       <strong>Gerenciar alunas</strong>
     </div>
@@ -175,9 +176,10 @@
       <div class="p-person-main">
         <div class="p-avatar {% if forloop.counter|divisibleby:2 %}p-avatar--azul{% endif %}">
           {% if aluna.usuario.foto_perfil %}
-            <img src="{{ aluna.usuario.foto_perfil.url }}" alt="Foto de {{ aluna.usuario.get_full_name }}" onerror="this.style.display='none';">
+            <img src="{{ aluna.usuario.foto_perfil.url }}" alt="Foto de {{ aluna.usuario.get_full_name }}" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+            <span hidden aria-hidden="true">{{ aluna.usuario.first_name|first|upper }}{{ aluna.usuario.last_name|first|upper }}</span>
           {% else %}
-            {{ aluna.usuario.first_name|first|upper }}{{ aluna.usuario.last_name|first|upper }}
+            <span aria-hidden="true">{{ aluna.usuario.first_name|first|upper }}{{ aluna.usuario.last_name|first|upper }}</span>
           {% endif %}
         </div>
         <div class="p-person-info">

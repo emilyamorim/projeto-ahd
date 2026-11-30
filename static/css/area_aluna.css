@@ -535,6 +535,12 @@
   font-weight: 700;
 }
 
+.aluna-avatar-circle[hidden],
+.aluna-avatar-initials[hidden],
+.aluna-btn-remove[hidden] {
+  display: none !important;
+}
+
 .aluna-avatar-cam {
   position: absolute;
   right: 0;

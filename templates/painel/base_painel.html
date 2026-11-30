@@ -2,81 +2,70 @@
 {% load static %}
 
 {% block title %}Painel da Coordenação | Ampliando Horizontes Digitais{% endblock %}
+{% block navbar_class %}navbar-painel{% endblock %}
 {% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=19">
-  <link rel="stylesheet" href="{% static 'css/area_aluna.css' %}?v=2">
-  <link rel="stylesheet" href="{% static 'css/painel_admin.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=20">
+  <link rel="stylesheet" href="{% static 'css/area_aluna.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/painel_admin.css' %}?v=3">
   {% block extra_painel_css %}{% endblock %}
 {% endblock %}
 
 {% block content %}
 <div class="painel-area">
 
-  <!-- Navegação rápida horizontal no mobile/tablet -->
-  <nav class="painel-mobile-nav" aria-label="Navegação do painel administrativo">
-    {% if user.eh_coordenacao %}
-    <a href="{% url 'painel' %}" class="{% if request.resolver_match.url_name == 'painel' %}is-active{% endif %}">
-      <i class="ti ti-layout-dashboard" aria-hidden="true"></i> Visão geral
-    </a>
-    <a href="{% url 'gerenciar_alunas' %}" class="{% if request.resolver_match.url_name == 'gerenciar_alunas' %}is-active{% endif %}">
-      <i class="ti ti-users" aria-hidden="true"></i> Alunas
-    </a>
-    <a href="{% url 'aprovar_cadastros' %}" class="{% if request.resolver_match.url_name == 'aprovar_cadastros' %}is-active{% endif %}">
-      <i class="ti ti-user-check" aria-hidden="true"></i> Cadastros
-    </a>
-    <a href="{% url 'gerenciar_fotos' %}" class="{% if request.resolver_match.url_name == 'gerenciar_fotos' %}is-active{% endif %}">
-      <i class="ti ti-photo" aria-hidden="true"></i> Fotos
-    </a>
-    <a href="{% url 'publicar_noticia' %}" class="{% if request.resolver_match.url_name == 'publicar_noticia' %}is-active{% endif %}">
-      <i class="ti ti-news" aria-hidden="true"></i> Notícias
-    </a>
-    {% if user.is_superuser or user.tipo == 'admin' %}
-    <a href="{% url 'gerenciar_usuarios' %}" class="{% if request.resolver_match.url_name == 'gerenciar_usuarios' %}is-active{% endif %}">
-      <i class="ti ti-shield" aria-hidden="true"></i> Usuários
-    </a>
-    {% endif %}
-    <a href="{% url 'editar_perfil_professor' %}" class="{% if request.resolver_match.url_name == 'editar_perfil_professor' %}is-active{% endif %}">
-      <i class="ti ti-user-edit" aria-hidden="true"></i> Perfil
-    </a>
-    {% else %}
-    <a href="{% url 'meu_perfil' %}"><i class="ti ti-user" aria-hidden="true"></i> Meu perfil</a>
-    <a href="{% url 'gerenciar_fotos' %}" class="{% if request.resolver_match.url_name == 'gerenciar_fotos' %}is-active{% endif %}"><i class="ti ti-photo" aria-hidden="true"></i> Gerenciar fotos</a>
-    <a href="{% url 'publicar_noticia' %}" class="{% if request.resolver_match.url_name == 'publicar_noticia' %}is-active{% endif %}"><i class="ti ti-news" aria-hidden="true"></i> Notícias</a>
-    {% endif %}
-  </nav>
+  <!-- Barra compacta + menu administrativo acionável no mobile/tablet pequeno (<= 900px) -->
+  <div class="painel-mobile-bar">
+    <div class="painel-mobile-bar-id">
+      <span class="painel-mobile-dot" aria-hidden="true"></span>
+      <span>Painel da Coordenação</span>
+    </div>
+    <button
+      type="button"
+      class="painel-mobile-toggle"
+      id="btnPainelMenuMobile"
+      aria-expanded="false"
+      aria-controls="painelSidebar"
+    >
+      <i class="ti ti-menu-2" aria-hidden="true"></i>
+      <span>Menu do painel</span>
+    </button>
+  </div>
 
   <div class="painel-shell">
 
     <!-- SIDEBAR ADMINISTRATIVA UNIFICADA -->
-    <aside class="painel-sidebar" aria-label="Menu do Painel da Coordenação">
+    <aside class="painel-sidebar" id="painelSidebar" aria-label="Menu do Painel da Coordenação">
       <div class="painel-sidebar-panel">
 
         <div class="painel-id-head">
-          <a href="{% if user.eh_coordenacao %}{% url 'editar_perfil_professor' %}{% else %}{% url 'meu_perfil' %}{% endif %}" class="painel-id-avatar" title="Editar perfil">
-            {% if user.foto_perfil %}
-              <img
-                src="{{ user.foto_perfil.url }}"
-                alt="Foto de {{ user.get_full_name|default:user.username }}"
-                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
-              >
-              <span style="display:none;" aria-hidden="true">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
-            {% else %}
-              <span aria-hidden="true">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
-            {% endif %}
-          </a>
-          <div class="painel-id-text">
-            <p class="painel-id-name">{{ user.get_full_name|default:user.username }}</p>
-            <p class="painel-id-role">
-              {% if user.is_superuser or user.tipo == 'admin' %}
-                Coordenação Geral
-              {% elif user.tipo == 'professor' %}
-                Docente / Coordenação
+          <span class="painel-id-eyebrow">AHD &middot; IFRN / CNPq</span>
+          <div class="painel-id-row">
+            <a href="{% if user.eh_coordenacao %}{% url 'editar_perfil_professor' %}{% else %}{% url 'meu_perfil' %}{% endif %}" class="painel-id-avatar" title="Editar perfil">
+              {% if user.foto_perfil %}
+                <img
+                  src="{{ user.foto_perfil.url }}"
+                  alt="Foto de {{ user.get_full_name|default:user.username }}"
+                  onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+                >
+                <span class="painel-id-initials" hidden aria-hidden="true">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
               {% else %}
-                Equipe de Divulgação
+                <span class="painel-id-initials" aria-hidden="true">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
               {% endif %}
-            </p>
+            </a>
+            <div class="painel-id-text">
+              <p class="painel-id-name">{{ user.get_full_name|default:user.username }}</p>
+              <p class="painel-id-role">
+                {% if user.is_superuser or user.tipo == 'admin' %}
+                  Coordenação Geral
+                {% elif user.tipo == 'professor' %}
+                  Docente / Coordenação
+                {% else %}
+                  Equipe de Divulgação
+                {% endif %}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -87,34 +76,45 @@
           <ul class="painel-nav-list">
             <li class="{% block nav_painel %}{% endblock %}">
               <a href="{% url 'painel' %}" {% if request.resolver_match.url_name == 'painel' %}aria-current="page"{% endif %}>
-                <i class="ti ti-layout-dashboard" aria-hidden="true"></i> Visão geral
+                <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+                <span>Visão geral</span>
               </a>
             </li>
             <li class="{% block nav_alunas %}{% endblock %}">
               <a href="{% url 'gerenciar_alunas' %}" {% if request.resolver_match.url_name == 'gerenciar_alunas' %}aria-current="page"{% endif %}>
-                <i class="ti ti-users" aria-hidden="true"></i> Gerenciar alunas
+                <i class="ti ti-users" aria-hidden="true"></i>
+                <span>Alunas</span>
               </a>
             </li>
             <li class="{% block nav_cadastros %}{% endblock %}">
               <a href="{% url 'aprovar_cadastros' %}" {% if request.resolver_match.url_name == 'aprovar_cadastros' %}aria-current="page"{% endif %}>
-                <i class="ti ti-user-check" aria-hidden="true"></i> Aprovar cadastros
+                <i class="ti ti-user-check" aria-hidden="true"></i>
+                <span>Cadastros</span>
+                {% if sidebar_cadastros_pendentes %}
+                  <span class="painel-nav-badge" aria-label="{{ sidebar_cadastros_pendentes }} pendentes">{{ sidebar_cadastros_pendentes }}</span>
+                {% endif %}
               </a>
             </li>
           </ul>
         </nav>
 
-        <!-- Grupo 2: Conteúdo e comunicação -->
-        <nav class="painel-nav-group" aria-label="Conteúdo e comunicação">
-          <p class="painel-nav-label">Conteúdo e comunicação</p>
+        <!-- Grupo 2: Comunicação -->
+        <nav class="painel-nav-group" aria-label="Comunicação">
+          <p class="painel-nav-label">Comunicação</p>
           <ul class="painel-nav-list">
             <li class="{% block nav_fotos %}{% endblock %}">
               <a href="{% url 'gerenciar_fotos' %}" {% if request.resolver_match.url_name == 'gerenciar_fotos' %}aria-current="page"{% endif %}>
-                <i class="ti ti-photo" aria-hidden="true"></i> Gerenciar fotos
+                <i class="ti ti-photo" aria-hidden="true"></i>
+                <span>Fotos</span>
+                {% if sidebar_fotos_pendentes %}
+                  <span class="painel-nav-badge painel-nav-badge--azul" aria-label="{{ sidebar_fotos_pendentes }} fotos para moderar">{{ sidebar_fotos_pendentes }}</span>
+                {% endif %}
               </a>
             </li>
             <li class="{% block nav_noticias %}{% endblock %}">
               <a href="{% url 'publicar_noticia' %}" {% if request.resolver_match.url_name == 'publicar_noticia' %}aria-current="page"{% endif %}>
-                <i class="ti ti-news" aria-hidden="true"></i> Notícias
+                <i class="ti ti-news" aria-hidden="true"></i>
+                <span>Notícias</span>
               </a>
             </li>
           </ul>
@@ -127,13 +127,15 @@
             {% if user.is_superuser or user.tipo == 'admin' %}
             <li class="{% block nav_usuarios %}{% endblock %}">
               <a href="{% url 'gerenciar_usuarios' %}" {% if request.resolver_match.url_name == 'gerenciar_usuarios' %}aria-current="page"{% endif %}>
-                <i class="ti ti-shield" aria-hidden="true"></i> Gerenciar usuários
+                <i class="ti ti-shield" aria-hidden="true"></i>
+                <span>Usuários</span>
               </a>
             </li>
             {% endif %}
             <li class="{% block nav_perfil %}{% endblock %}">
               <a href="{% url 'editar_perfil_professor' %}" {% if request.resolver_match.url_name == 'editar_perfil_professor' %}aria-current="page"{% endif %}>
-                <i class="ti ti-user-edit" aria-hidden="true"></i> Meu perfil
+                <i class="ti ti-user-edit" aria-hidden="true"></i>
+                <span>Meu perfil</span>
               </a>
             </li>
           </ul>
@@ -143,20 +145,20 @@
         <nav class="painel-nav-group" aria-label="Área da participante">
           <p class="painel-nav-label">Minha área</p>
           <ul class="painel-nav-list">
-            <li><a href="{% url 'meu_perfil' %}"><i class="ti ti-user" aria-hidden="true"></i> Meu perfil</a></li>
-            <li><a href="{% url 'meus_relatos' %}"><i class="ti ti-message-circle" aria-hidden="true"></i> Meus relatos</a></li>
-            <li><a href="{% url 'minhas_atividades' %}"><i class="ti ti-certificate" aria-hidden="true"></i> Atividades e cursos</a></li>
-            <li><a href="{% url 'minhas_fotos' %}"><i class="ti ti-photo" aria-hidden="true"></i> Minhas fotos</a></li>
+            <li><a href="{% url 'meu_perfil' %}"><i class="ti ti-user" aria-hidden="true"></i> <span>Meu perfil</span></a></li>
+            <li><a href="{% url 'meus_relatos' %}"><i class="ti ti-message-circle" aria-hidden="true"></i> <span>Meus relatos</span></a></li>
+            <li><a href="{% url 'minhas_atividades' %}"><i class="ti ti-certificate" aria-hidden="true"></i> <span>Atividades e cursos</span></a></li>
+            <li><a href="{% url 'minhas_fotos' %}"><i class="ti ti-photo" aria-hidden="true"></i> <span>Minhas fotos</span></a></li>
           </ul>
         </nav>
         <nav class="painel-nav-group" aria-label="Equipe de divulgação">
-          <p class="painel-nav-label">Divulgação</p>
+          <p class="painel-nav-label">Comunicação</p>
           <ul class="painel-nav-list">
             <li class="{% if request.resolver_match.url_name == 'gerenciar_fotos' %}active{% endif %}">
-              <a href="{% url 'gerenciar_fotos' %}"><i class="ti ti-photo-edit" aria-hidden="true"></i> Gerenciar fotos</a>
+              <a href="{% url 'gerenciar_fotos' %}"><i class="ti ti-photo-edit" aria-hidden="true"></i> <span>Fotos</span></a>
             </li>
             <li class="{% if request.resolver_match.url_name == 'publicar_noticia' %}active{% endif %}">
-              <a href="{% url 'publicar_noticia' %}"><i class="ti ti-news" aria-hidden="true"></i> Notícias</a>
+              <a href="{% url 'publicar_noticia' %}"><i class="ti ti-news" aria-hidden="true"></i> <span>Notícias</span></a>
             </li>
           </ul>
         </nav>
@@ -172,4 +174,37 @@
 
   </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var btn = document.getElementById('btnPainelMenuMobile');
+  var sidebar = document.getElementById('painelSidebar');
+  if (!btn || !sidebar) return;
+  btn.addEventListener('click', function() {
+    var aberto = sidebar.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+  });
+});
+</script>
 {% endblock %}
+
+{% block footer %}
+<footer class="painel-footer" aria-label="Rodapé institucional do painel">
+  <div class="painel-footer-inner">
+    <div class="painel-footer-brand">
+      <span class="painel-footer-title">Ampliando Horizontes Digitais</span>
+      <span class="painel-footer-sep" aria-hidden="true">&middot;</span>
+      <span>IFRN Campus Canguaretama &middot; CNPq Nº 31/2023</span>
+    </div>
+    <div class="painel-footer-links">
+      <a href="mailto:ampliandohorizontesdigitais.cang@ifrn.edu.br">Contato</a>
+      <span aria-hidden="true">&middot;</span>
+      <a href="{% url 'privacidade' %}">Política de Privacidade</a>
+      <span aria-hidden="true">&middot;</span>
+      <a href="{% url 'termos' %}">Termos de Uso</a>
+      <span aria-hidden="true">&middot;</span>
+      <span class="painel-footer-copy">© 2025–{% now "Y" %}</span>
+    </div>
+  </div>
+</footer>
+{% endblock footer %}
