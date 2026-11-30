@@ -573,7 +573,10 @@ class CustomPasswordResetConfirmView(PasswordResetConfirmView):
 
     def dispatch(self, *args, **kwargs):
         response = super().dispatch(*args, **kwargs)
-        response["Referrer-Policy"] = "no-referrer"
+        # "same-origin" (e não "no-referrer"): com "no-referrer" os navegadores enviam
+        # "Origin: null" no POST do formulário e o Django recusa com "Verificação CSRF falhou".
+        # O token já não vaza na URL, pois o Django o troca por "/set-password/" na sessão.
+        response["Referrer-Policy"] = "same-origin"
         response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
         return response
 

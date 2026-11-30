@@ -592,7 +592,7 @@ class RecuperarSenhaTests(TestCase):
         # Acesso inicial redireciona para set-password com cabeçalhos de proteção
         resp_open = self.client.get(url_confirm, follow=True)
         self.assertEqual(resp_open.status_code, 200)
-        self.assertEqual(resp_open.headers.get('Referrer-Policy'), 'no-referrer')
+        self.assertEqual(resp_open.headers.get('Referrer-Policy'), 'same-origin')
         self.assertIn('no-store', resp_open.headers.get('Cache-Control', ''))
         self.assertIn('Crie sua nova senha', resp_open.content.decode('utf-8'))
 
