@@ -1,341 +1,307 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Perfil: {{ professor.get_full_name }} - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}{{ nome_publico }} | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Apresentação profissional e atuação de {{ nome_publico }} no projeto Ampliando Horizontes Digitais (IFRN Campus Canguaretama / CNPq).{% endblock %}
+{% block og_title %}{{ nome_publico }} | Ampliando Horizontes Digitais{% endblock %}
+{% block og_description %}Apresentação profissional e atuação institucional no projeto Ampliando Horizontes Digitais.{% endblock %}
 
 {% block extra_css %}
-<style>
-  /* BANNER PRINCIPAL COM GRADIENTE */
-  .profile-banner {
-    background: linear-gradient(135deg, var(--azul, #336699) 0%, #1e4b7a 100%);
-    padding: 80px 0 100px 0;
-    color: white;
-    position: relative;
-  }
-  
-  /* Onda suave (Wave) no fundo do banner */
-  .profile-banner::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 100%;
-    height: 60px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23fafafa' fill-opacity='1' d='M0,160L48,165.3C96,171,192,181,288,165.3C384,149,480,107,576,112C672,117,768,171,864,186.7C960,203,1056,181,1152,149.3C1248,117,1344,75,1392,53.3L1440,32L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
-    background-size: cover;
-    background-repeat: no-repeat;
-  }
-
-  .profile-banner-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    position: relative;
-    z-index: 2;
-  }
-
-  .banner-avatar {
-    width: 140px;
-    height: 140px;
-    background: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--azul, #336699);
-    font-size: 48px;
-    font-weight: bold;
-    flex-shrink: 0;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-  }
-
-  .banner-info h1 {
-    font-size: 38px;
-    font-weight: 800;
-    margin: 0 0 12px 0;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  }
-
-  .banner-meta {
-    display: flex;
-    gap: 24px;
-    font-size: 16px;
-    margin-bottom: 20px;
-    color: rgba(255, 255, 255, 0.95);
-  }
-
-  .banner-meta div {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .banner-tags {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .badge-tag {
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    padding: 8px 18px;
-    border-radius: 30px;
-    font-size: 14px;
-    font-weight: 600;
-    border: 1px solid rgba(255,255,255,0.3);
-    transition: all 0.3s ease;
-  }
-  .badge-tag:hover {
-    background: rgba(255, 255, 255, 0.3);
-    transform: translateY(-2px);
-  }
-
-  /* LAYOUT GERAL */
-  main { background-color: #fafafa; }
-  .profile-container {
-    max-width: 1200px;
-    margin: 40px auto 60px auto;
-    padding: 0 24px;
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 48px;
-    align-items: start;
-    position: relative;
-    z-index: 3;
-  }
-
-  @media (max-width: 900px) {
-    .profile-banner-inner { flex-direction: column; text-align: center; }
-    .banner-meta, .banner-tags { justify-content: center; }
-    .profile-container { grid-template-columns: 1fr; }
-  }
-
-  .section-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 22px;
-    font-weight: 800;
-    color: #2c3e50;
-    margin-bottom: 28px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid #eee;
-  }
-  .section-title i { color: var(--azul, #336699); font-size: 26px; }
-
-  /* TIMELINE */
-  .timeline { position: relative; padding-left: 32px; margin-bottom: 48px; }
-  .timeline::before {
-    content: ''; position: absolute; top: 0; bottom: 0; left: 20px; width: 3px;
-    background: linear-gradient(to bottom, #e0e0e0 0%, #f0f0f0 100%);
-    border-radius: 3px;
-  }
-  .timeline-item { position: relative; margin-bottom: 48px; transition: all 0.3s ease; }
-  .timeline-icon {
-    position: absolute; left: -53px; top: 0; width: 42px; height: 42px; border-radius: 50%;
-    background: white; border: 3px solid var(--azul, #336699); color: var(--azul, #336699);
-    display: flex; align-items: center; justify-content: center; font-size: 20px;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-  }
-  .timeline-icon.rosa { border-color: var(--rosa, #981869); color: var(--rosa, #981869); }
-  .timeline-item:hover .timeline-icon { transform: scale(1.15) rotate(10deg); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
-  .timeline-date { font-size: 14px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
-  .timeline-content h3 { font-size: 20px; margin: 0 0 10px 0; color: #2c3e50; font-weight: 700; }
-  .timeline-content p { font-size: 16px; line-height: 1.7; color: #555; margin: 0 0 16px 0; }
-  .timeline-badge { display: inline-block; background: #f0f7ff; color: var(--azul, #336699); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
-  .timeline-badge.rosa { background: #fdf5f8; color: var(--rosa, #981869); }
-
-  /* SIDEBAR */
-  .sidebar-block { margin-bottom: 48px; }
-  .info-list { list-style: none; padding: 0; margin: 0; }
-  .info-list li { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
-  .info-list i { color: #aaa; font-size: 22px; background: white; padding: 10px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
-  .info-list-title { font-size: 13px; color: #888; margin: 0 0 2px 0; text-transform: uppercase; font-weight: 600; }
-  .info-list-value { font-size: 16px; color: #2c3e50; font-weight: 700; margin: 0; }
-
-  /* PROFESSORES CARDS */
-  .bolsista-card {
-    display: flex; align-items: center; gap: 16px; background: #ffffff; border-radius: 12px;
-    padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-    transition: all 0.3s ease; cursor: pointer;
-  }
-  .bolsista-card:hover { transform: translateX(6px); box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
-  .bolsista-avatar {
-    width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center;
-    justify-content: center; font-weight: 800; font-size: 18px; transition: all 0.3s ease;
-  }
-  .bolsista-card:hover .bolsista-avatar { transform: scale(1.1) rotate(5deg); }
-  .bg-rosa { background: #fdf5f8; color: var(--rosa, #981869); border: 2px solid var(--rosa, #981869); }
-  .bg-azul { background: #f4f8fb; color: var(--azul, #336699); border: 2px solid var(--azul, #336699); }
-  .bolsista-info h4 { margin: 0 0 6px 0; font-size: 16px; font-weight: 700; color: #2c3e50; }
-  .bolsista-info p { margin: 0; font-size: 13px; color: #777; line-height: 1.4; }
-</style>
+<link rel="stylesheet" href="{% static 'css/perfil_professor.css' %}?v=1">
 {% endblock %}
 
 {% block content %}
-<div class="profile-banner">
-  <div class="profile-banner-inner">
-    {% if user.is_authenticated and user.pk == professor.pk %}
-    <a href="{% url 'editar_perfil_professor' %}" class="banner-avatar banner-avatar-editavel" title="Alterar foto">
-    {% else %}
-    <div class="banner-avatar">
-    {% endif %}
-      {% if professor.foto_perfil %}
-        <img src="{{ professor.foto_perfil.url }}" alt="Foto de {{ professor.get_full_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
-      {% else %}
-        {{ professor.first_name|first|upper }}{{ professor.last_name|first|upper }}
-      {% endif %}
-    {% if user.is_authenticated and user.pk == professor.pk %}
-      <span class="avatar-camera"><i class="ti ti-camera"></i>Alterar</span>
-    </a>
-    {% else %}
-    </div>
-    {% endif %}
-    <div class="banner-info">
-      <h1>{{ professor.get_full_name }}</h1>
-      <div class="banner-meta">
-        <div><i class="ti ti-building"></i> IFRN - {{ professor.cidade|default:"Campus Canguaretama" }}</div>
-        <div><i class="ti ti-mail"></i> {{ professor.email }}</div>
-      </div>
-      <div class="banner-tags">
-        {% if professor.cargo %}
-          <span class="badge-tag">{{ professor.cargo }}</span>
-        {% else %}
-          <span class="badge-tag">{{ professor.get_tipo_display }}</span>
-        {% endif %}
-        {% if professor.instituicao %}
-          <span class="badge-tag">{{ professor.instituicao }}</span>
-        {% endif %}
-      </div>
-    </div>
-    {% include "publico/_botao_editar_perfil.html" with dono=professor url_editar="editar_perfil_professor" %}
-  </div>
-</div>
+<div class="docente-page">
 
-<div class="profile-container">
-  
-  <div class="profile-main">
-    <h2 class="section-title"><i class="ti ti-book"></i> Biografia</h2>
-    <div style="background: white; padding: 32px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 48px; line-height: 1.8; color: #555; font-size: 16px;">
-      {% if professor.bio %}
-        {{ professor.bio|linebreaks }}
-      {% else %}
-        <p style="color: #777; font-style: italic; margin: 0;">
-          O(a) professor(a) ainda não adicionou uma biografia pública.
-          {% if user.is_authenticated and user.pk == professor.pk %}
-            <br><a href="{% url 'editar_perfil_professor' %}" style="color: var(--azul, #336699); font-weight: 600; text-decoration: underline; margin-top: 8px; display: inline-block;">
-              <i class="ti ti-pencil"></i> Clique aqui para preencher sua biografia
-            </a>
-          {% endif %}
-        </p>
-      {% endif %}
-    </div>
+  <!-- 1. BANNER ACADÊMICO INSTITUCIONAL -->
+  <header class="docente-hero">
+    <div class="docente-hero-inner">
+      <a href="{% url 'sobre' %}?aba=time" class="docente-back-link">
+        <i class="ti ti-arrow-left" aria-hidden="true"></i>
+        <span>Voltar para Nosso time</span>
+      </a>
 
-    <h2 class="section-title"><i class="ti ti-history"></i> Ações no Projeto</h2>
-    <div class="timeline">
-      <div class="timeline-item">
-        <div class="timeline-icon azul"><i class="ti ti-flag"></i></div>
-        <div class="timeline-date">Início do Projeto</div>
-        <div class="timeline-content">
-          <h3>Coordenação Geral</h3>
-          <p>Idealização e aprovação do projeto Ampliando Horizontes Digitais nos editais de fomento.</p>
-          <span class="timeline-badge azul">Gestão</span>
-        </div>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-icon rosa"><i class="ti ti-users"></i></div>
-        <div class="timeline-date">Atuação Contínua</div>
-        <div class="timeline-content">
-          <h3>Formação de Bolsistas e Cursistas</h3>
-          <p>Supervisão e orientação nas atividades de campo e na organização dos eixos temáticos.</p>
-          <span class="timeline-badge rosa">Educação</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <aside class="profile-sidebar">
-    <div class="sidebar-block">
-      <ul class="info-list">
-        <li>
-          <i class="ti ti-id-badge"></i>
-          <div>
-            <p class="info-list-title">Cargo / Função</p>
-            <p class="info-list-value">{{ professor.cargo|default:"Professor(a)" }}</p>
-          </div>
-        </li>
-        <li>
-          <i class="ti ti-building-bank"></i>
-          <div>
-            <p class="info-list-title">Instituição</p>
-            <p class="info-list-value">{{ professor.instituicao|default:"IFRN - Campus Canguaretama" }}</p>
-          </div>
-        </li>
-      </ul>
-    </div>
-
-    {% if professor.link_lattes or professor.link_github or professor.link_instagram %}
-    <div class="sidebar-block">
-      <h2 class="section-title"><i class="ti ti-link"></i> Redes & Links</h2>
-      <ul class="info-list">
-        {% if professor.link_lattes %}
-        <li>
-          <i class="ti ti-certificate"></i>
-          <div>
-            <p class="info-list-title">Currículo Lattes</p>
-            <a href="{{ professor.link_lattes }}" target="_blank" rel="noopener noreferrer" style="color: var(--azul, #336699); font-weight: 600; text-decoration: none; word-break: break-all;">Acessar Lattes <i class="ti ti-external-link" style="font-size:14px; padding:0; background:none; box-shadow:none;"></i></a>
-          </div>
-        </li>
-        {% endif %}
-        {% if professor.link_github %}
-        <li>
-          <i class="ti ti-brand-github"></i>
-          <div>
-            <p class="info-list-title">GitHub</p>
-            <a href="{{ professor.link_github }}" target="_blank" rel="noopener noreferrer" style="color: var(--azul, #336699); font-weight: 600; text-decoration: none;">Ver repositórios</a>
-          </div>
-        </li>
-        {% endif %}
-        {% if professor.link_instagram %}
-        <li>
-          <i class="ti ti-brand-instagram"></i>
-          <div>
-            <p class="info-list-title">Instagram</p>
-            <a href="{{ professor.link_instagram }}" target="_blank" rel="noopener noreferrer" style="color: var(--azul, #336699); font-weight: 600; text-decoration: none;">Seguir perfil</a>
-          </div>
-        </li>
-        {% endif %}
-      </ul>
-    </div>
-    {% endif %}
-
-    <div class="sidebar-block">
-      <h2 class="section-title"><i class="ti ti-users"></i> Equipe Docente</h2>
-      {% for outro in outros_professores %}
-      <a href="{% url 'perfil_professor' outro.pk %}" style="text-decoration: none; color: inherit; display: block;">
-        <div class="bolsista-card">
-          <div class="bolsista-avatar {% cycle 'bg-azul' 'bg-rosa' %}">
-            {% if outro.foto_perfil %}
-              <img src="{{ outro.foto_perfil.url }}" alt="{{ outro.get_full_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+      <div class="docente-hero-grid">
+        <div class="docente-hero-main">
+          <div class="docente-avatar">
+            {% if professor.foto_perfil %}
+              <img
+                src="{{ professor.foto_perfil.url }}"
+                alt="Fotografia de {{ nome_publico }}"
+                onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+              >
+              <span class="docente-avatar-initials" hidden aria-hidden="true">{{ iniciais }}</span>
             {% else %}
-              {{ outro.first_name|first|upper }}{{ outro.last_name|first|upper }}
+              <span class="docente-avatar-initials" aria-hidden="true">{{ iniciais }}</span>
             {% endif %}
           </div>
-          <div class="bolsista-info">
-            <h4>{{ outro.get_full_name|default:outro.username }}</h4>
-            <p>{{ outro.cargo|default:"Professor(a)" }}</p>
+
+          <div class="docente-hero-identity">
+            <span class="docente-kicker">
+              <i class="ti ti-school" aria-hidden="true"></i>
+              {{ vinculo_projeto }}
+            </span>
+
+            <h1 class="docente-name">{{ nome_publico }}</h1>
+
+            {% if cargo_publico %}
+              <p class="docente-role">{{ cargo_publico }}</p>
+            {% endif %}
+
+            {% if instituicao_publica or cidade_publica %}
+            <div class="docente-meta-row">
+              {% if instituicao_publica %}
+                <span class="docente-meta-item">
+                  <i class="ti ti-building-bank" aria-hidden="true"></i>
+                  <span>{{ instituicao_publica }}</span>
+                </span>
+              {% endif %}
+              {% if cidade_publica %}
+                <span class="docente-meta-item">
+                  <i class="ti ti-map-pin" aria-hidden="true"></i>
+                  <span>{{ cidade_publica }}</span>
+                </span>
+              {% endif %}
+            </div>
+            {% endif %}
           </div>
         </div>
-      </a>
-      {% empty %}
-      <p style="color: #888; font-size: 14px;">Outros membros da equipe aparecerão aqui.</p>
-      {% endfor %}
+
+        {% if eh_dono %}
+        <div class="docente-hero-actions">
+          <a href="{% url 'editar_perfil_professor' %}" class="docente-btn-edit">
+            <i class="ti ti-pencil" aria-hidden="true"></i>
+            <span>Editar perfil</span>
+          </a>
+        </div>
+        {% endif %}
+      </div>
     </div>
-  </aside>
+  </header>
+
+  <!-- 2. CONTEÚDO PRINCIPAL (65%) + COMPLEMENTAR (35%) -->
+  <div class="docente-container">
+
+    <!-- COLUNA PRINCIPAL -->
+    <div class="docente-main">
+
+      <!-- SOBRE MIM (Biografia acadêmica) -->
+      <section class="docente-card" aria-labelledby="docente-bio-titulo">
+        <div class="docente-card-head">
+          <span class="docente-sec-icon" aria-hidden="true"><i class="ti ti-book-2"></i></span>
+          <div>
+            <h2 id="docente-bio-titulo" class="docente-sec-title">Sobre mim</h2>
+            <p class="docente-sec-sub">Trajetória acadêmica e profissional.</p>
+          </div>
+        </div>
+
+        {% if bio_publica %}
+          <div class="docente-bio-text">
+            {{ bio_publica|linebreaks }}
+          </div>
+        {% elif eh_dono %}
+          <div class="docente-empty-box">
+            <h3>Apresentação profissional</h3>
+            <p>Conte um pouco sobre sua formação, áreas de pesquisa e contribuição para o Ampliando Horizontes Digitais.</p>
+            <a href="{% url 'editar_perfil_professor' %}" class="docente-btn-azul">
+              <i class="ti ti-pencil" aria-hidden="true"></i>
+              <span>Adicionar minha biografia</span>
+            </a>
+          </div>
+        {% else %}
+          <div class="docente-empty-box">
+            <p>A apresentação profissional ainda não foi adicionada.</p>
+          </div>
+        {% endif %}
+      </section>
+
+      <!-- ATUAÇÃO NO PROJETO (Linha do tempo com registros reais) -->
+      {% if contribuicoes or eh_dono %}
+      <section class="docente-card" aria-labelledby="docente-atuacao-titulo">
+        <div class="docente-card-head">
+          <span class="docente-sec-icon docente-sec-icon--magenta" aria-hidden="true"><i class="ti ti-timeline"></i></span>
+          <div>
+            <h2 id="docente-atuacao-titulo" class="docente-sec-title">Atuação no projeto</h2>
+            <p class="docente-sec-sub">Contribuições e experiências institucionais registradas no portal.</p>
+          </div>
+        </div>
+
+        {% if contribuicoes %}
+          <div class="docente-timeline">
+            {% for item in contribuicoes %}
+            <article class="docente-tl-item">
+              <div class="docente-tl-marker {% if item.tom == 'magenta' %}docente-tl-marker--magenta{% endif %}" aria-hidden="true">
+                <i class="ti {{ item.icone }}"></i>
+              </div>
+              <div class="docente-tl-top">
+                <time class="docente-tl-date" datetime="{{ item.data|date:'Y-m-d' }}">{{ item.data|date:"d/m/Y" }}</time>
+                <span class="docente-tl-badge {% if item.tom == 'magenta' %}docente-tl-badge--magenta{% endif %}">
+                  {{ item.categoria }}
+                </span>
+              </div>
+              <h3 class="docente-tl-title">
+                {% if item.url %}
+                  <a href="{{ item.url }}">{{ item.titulo }}</a>
+                {% else %}
+                  {{ item.titulo }}
+                {% endif %}
+              </h3>
+              <p class="docente-tl-desc">{{ item.descricao }}</p>
+              {% if item.url %}
+                <a href="{{ item.url }}" class="docente-tl-link">
+                  Ler publicação <i class="ti ti-arrow-right" aria-hidden="true"></i>
+                </a>
+              {% endif %}
+            </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="docente-empty-box">
+            <h3>Nenhuma contribuição registrada ainda</h3>
+            <p>Notícias publicadas por você e atividades acadêmicas registradas para participantes aparecerão automaticamente nesta linha do tempo.</p>
+            <a href="{% url 'publicar_noticia' %}" class="docente-btn-azul">
+              <i class="ti ti-news" aria-hidden="true"></i>
+              <span>Ir para o painel editorial</span>
+            </a>
+          </div>
+        {% endif %}
+      </section>
+      {% endif %}
+
+    </div>
+
+    <!-- COLUNA COMPLEMENTAR -->
+    <aside class="docente-aside" aria-label="Informações complementares do docente">
+
+      <!-- INFORMAÇÕES PROFISSIONAIS (Somente campos reais preenchidos) -->
+      <section class="docente-card" aria-labelledby="docente-info-titulo">
+        <div class="docente-card-head">
+          <span class="docente-sec-icon" aria-hidden="true"><i class="ti ti-id-badge-2"></i></span>
+          <div>
+            <h2 id="docente-info-titulo" class="docente-sec-title">Informações profissionais</h2>
+          </div>
+        </div>
+
+        <ul class="docente-info-list">
+          <li class="docente-info-item">
+            <span class="docente-info-icon" aria-hidden="true"><i class="ti ti-award"></i></span>
+            <div>
+              <span class="docente-info-label">Vínculo com o projeto</span>
+              <span class="docente-info-val">{{ vinculo_projeto }}</span>
+            </div>
+          </li>
+
+          {% if cargo_publico %}
+          <li class="docente-info-item">
+            <span class="docente-info-icon" aria-hidden="true"><i class="ti ti-briefcase"></i></span>
+            <div>
+              <span class="docente-info-label">Cargo / função</span>
+              <span class="docente-info-val">{{ cargo_publico }}</span>
+            </div>
+          </li>
+          {% endif %}
+
+          {% if instituicao_publica %}
+          <li class="docente-info-item">
+            <span class="docente-info-icon" aria-hidden="true"><i class="ti ti-building-bank"></i></span>
+            <div>
+              <span class="docente-info-label">Instituição</span>
+              <span class="docente-info-val">{{ instituicao_publica }}</span>
+            </div>
+          </li>
+          {% endif %}
+
+          {% if cidade_publica %}
+          <li class="docente-info-item">
+            <span class="docente-info-icon" aria-hidden="true"><i class="ti ti-map-pin"></i></span>
+            <div>
+              <span class="docente-info-label">Campus / cidade</span>
+              <span class="docente-info-val">{{ cidade_publica }}</span>
+            </div>
+          </li>
+          {% endif %}
+        </ul>
+      </section>
+
+      <!-- REDES ACADÊMICAS E PORTFÓLIO -->
+      {% if redes_academicas or eh_dono %}
+      <section class="docente-card" aria-labelledby="docente-redes-titulo">
+        <div class="docente-card-head">
+          <span class="docente-sec-icon docente-sec-icon--magenta" aria-hidden="true"><i class="ti ti-world-www"></i></span>
+          <div>
+            <h2 id="docente-redes-titulo" class="docente-sec-title">Redes acadêmicas e portfólio</h2>
+          </div>
+        </div>
+
+        {% if redes_academicas %}
+          <div class="docente-links-list">
+            {% for rede in redes_academicas %}
+            <a href="{{ rede.url }}" target="_blank" rel="noopener noreferrer" class="docente-social-link">
+              <span class="docente-social-icon" aria-hidden="true"><i class="ti {{ rede.icone }}"></i></span>
+              <span class="docente-social-body">
+                <strong>{{ rede.nome }}</strong>
+                <span>{{ rede.descricao }}</span>
+              </span>
+              <i class="ti ti-external-link docente-social-ext" aria-hidden="true"></i>
+            </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="docente-empty-box">
+            <p>Adicione seu Currículo Lattes, GitHub ou Instagram para facilitar o contato acadêmico.</p>
+            <a href="{% url 'editar_perfil_professor' %}" class="docente-btn-azul">
+              <i class="ti ti-link" aria-hidden="true"></i>
+              <span>Adicionar links</span>
+            </a>
+          </div>
+        {% endif %}
+      </section>
+      {% endif %}
+
+      <!-- OUTROS INTEGRANTES DA EQUIPE -->
+      <section class="docente-card" aria-labelledby="docente-equipe-titulo">
+        <div class="docente-card-head">
+          <span class="docente-sec-icon" aria-hidden="true"><i class="ti ti-users-group"></i></span>
+          <div>
+            <h2 id="docente-equipe-titulo" class="docente-sec-title">
+              {% if outros_professores %}Outros integrantes da equipe{% else %}Conheça nossa equipe{% endif %}
+            </h2>
+          </div>
+        </div>
+
+        {% if outros_professores %}
+        <div class="docente-team-list">
+          {% for outro in outros_professores %}
+          <a href="{{ outro.url }}" class="docente-team-card">
+            <span class="docente-team-avatar {% if forloop.counter|divisibleby:2 %}docente-team-avatar--magenta{% endif %}">
+              {% if outro.foto_url %}
+                <img
+                  src="{{ outro.foto_url }}"
+                  alt="Foto de {{ outro.nome }}"
+                  onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+                >
+                <span hidden aria-hidden="true">{{ outro.iniciais }}</span>
+              {% else %}
+                <span aria-hidden="true">{{ outro.iniciais }}</span>
+              {% endif %}
+            </span>
+            <span class="docente-team-info">
+              <strong>{{ outro.nome }}</strong>
+              <span>{{ outro.cargo }}{% if outro.instituicao %} &middot; {{ outro.instituicao }}{% endif %}</span>
+            </span>
+            <i class="ti ti-chevron-right" aria-hidden="true" style="color:#64646E;"></i>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <a href="{% url 'sobre' %}?aba=time" class="docente-team-all">
+          <span>Conhecer equipe completa</span>
+          <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </a>
+      </section>
+
+    </aside>
+  </div>
 </div>
 {% endblock %}

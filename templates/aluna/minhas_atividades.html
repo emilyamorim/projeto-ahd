@@ -260,16 +260,27 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<div class="ativ-topo">
-  <h2><i class="ti ti-certificate"></i> Atividades e cursos</h2>
-  <p>
-    {% if user.perfil_aluna.tipo_participacao == 'cursista' %}
-      Registre os cursos, oficinas e eventos que você realizou no projeto — eles aparecem na linha do tempo do seu perfil público.
-    {% else %}
-      Registre cursos, oficinas, eventos, pesquisas e premiações para enriquecer a linha do tempo do seu perfil público.
-    {% endif %}
-  </p>
-</div>
+<header class="aluna-page-header">
+  <div class="aluna-page-header-text">
+    <div class="aluna-breadcrumb" aria-label="Localização">
+      <span>Minha jornada no AHD</span>
+      <span aria-hidden="true">/</span>
+      <strong>Atividades e cursos</strong>
+    </div>
+    <h1 class="aluna-page-title">Atividades e cursos</h1>
+    <p class="aluna-page-sub">
+      {% if user.perfil_aluna.tipo_participacao == 'cursista' %}
+        Registre os cursos, oficinas e eventos que você realizou no projeto — eles aparecem na linha do tempo do seu perfil público.
+      {% else %}
+        Registre cursos, oficinas, eventos, pesquisas e premiações para enriquecer a linha do tempo do seu perfil público.
+      {% endif %}
+    </p>
+  </div>
+  <a href="{% url 'perfil_aluna' request.user.pk %}" class="aluna-btn-publico">
+    <i class="ti ti-external-link" aria-hidden="true"></i>
+    <span>Ver perfil público</span>
+  </a>
+</header>
 
 <div class="panel-card">
   <div class="panel-header">

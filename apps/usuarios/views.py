@@ -336,29 +336,73 @@ def home_view(request):
     return render(request, 'publico/home.html', dados)
 
 
+def _encontrar_conta_equipe(nome, email, contas_ativas):
+    """Vincula um integrante de EQUIPE_PROJETO à sua conta ativa por e-mail ou nome."""
+    from django.utils.text import slugify as _slugify
+
+    email_norm = (email or '').strip().lower()
+    for u in contas_ativas:
+        if (u.email or '').strip().lower() == email_norm:
+            return u
+    partes_alvo = [p for p in _slugify(nome or '').split('-') if p]
+    if len(partes_alvo) >= 2:
+        primeiro_alvo, ultimo_alvo = partes_alvo[0], partes_alvo[-1]
+        for u in contas_ativas:
+            partes_u = [p for p in _slugify(u.get_full_name() or '').split('-') if p]
+            if len(partes_u) >= 2 and partes_u[0] == primeiro_alvo and partes_u[-1] == ultimo_alvo:
+                return u
+    return None
+
+
 def sobre_view(request):
     """Página institucional Sobre o Projeto com 4 abas estruturadas e dados reais."""
+    from django.utils.text import slugify as _slugify
+
     aba_param = (request.GET.get('aba') or 'projeto').strip().lower()
     if aba_param not in ('projeto', 'eixos', 'time', 'identidade'):
         aba_param = 'projeto'
 
-    # 1. Equipe de coordenação e docentes colaboradores
-    emails = [email for _, _, email in EQUIPE_PROJETO]
-    contas = {
-        u.email.lower(): u
-        for u in Usuario.objects.filter(email__in=emails, tipo__in=['professor', 'admin'])
-    }
+    # 1. Equipe de coordenação e docentes colaboradores (vinculados às contas reais)
+    contas_ativas = list(
+        Usuario.objects.filter(tipo__in=['professor', 'admin'], is_active=True)
+        .order_by('first_name', 'last_name')
+    )
+    contas_usadas_ids = set()
     equipe = []
     for idx, (nome, cargo, email) in enumerate(EQUIPE_PROJETO):
-        conta = contas.get(email.lower())
-        nome_exibicao = (conta.get_full_name() if conta else '') or nome
+        conta = _encontrar_conta_equipe(nome, email, contas_ativas)
+        if conta:
+            contas_usadas_ids.add(conta.pk)
+        nome_exibicao = (conta.get_full_name().strip() if conta else '') or nome
+        cargo_exibicao = (conta.cargo.strip() if (conta and conta.cargo) else '') or cargo
+        slug_membro = _slugify(nome)
         equipe.append({
             'nome': nome_exibicao,
-            'cargo': cargo,
+            'cargo': cargo_exibicao,
             'email': email,
             'conta': conta,
+            'slug': slug_membro,
+            'url_perfil': reverse('perfil_professor', args=[conta.pk]) if conta else reverse('perfil_equipe', args=[slug_membro]),
             'iniciais': ''.join(p[0] for p in nome_exibicao.split()[:2]).upper(),
             'destaque': idx == 0,
+        })
+
+    # Inclui eventuais outros docentes/admins cadastrados no banco além da lista base
+    for conta in contas_ativas:
+        if conta.pk in contas_usadas_ids:
+            continue
+        nome_exibicao = conta.get_full_name().strip() or conta.username
+        equipe.append({
+            'nome': nome_exibicao,
+            'cargo': (conta.cargo or '').strip() or (
+                'Coordenação' if (conta.is_superuser or conta.tipo == 'admin') else 'Docente'
+            ),
+            'email': '',
+            'conta': conta,
+            'slug': '',
+            'url_perfil': reverse('perfil_professor', args=[conta.pk]),
+            'iniciais': ''.join(p[0] for p in nome_exibicao.split()[:2]).upper() or 'AD',
+            'destaque': False,
         })
 
     # 2. Os 7 eixos temáticos com descrições completas e vínculo aos IDs reais do banco
@@ -410,6 +454,26 @@ def sobre_view(request):
             'total': len(itens),
         })
 
+    # 4. Carrossel de fotos principais (aprovadas + fallback institucional)
+    from apps.galeria.models import Foto
+    fotos_reais = list(
+        Foto.objects.filter(aprovada=True)
+        .exclude(imagem='')
+        .select_related('album')
+        .order_by('-enviado_em')[:4]
+    )
+    carrossel = [
+        {
+            'url': f.imagem.url,
+            'legenda': f.nome_original or (f.album.nome if f.album else 'Registro do projeto'),
+            'estatico': False,
+        }
+        for f in fotos_reais
+    ]
+    if len(carrossel) < 4:
+        for caminho, legenda in CARROSSEL_PADRAO[: 4 - len(carrossel)]:
+            carrossel.append({'url': caminho, 'legenda': legenda, 'estatico': True})
+
     contexto = {
         'aba_ativa': aba_param,
         'equipe': equipe,
@@ -419,6 +483,7 @@ def sobre_view(request):
         'bolsistas_grupos': bolsistas_grupos,
         'total_bolsistas_lista': total_bolsistas_lista,
         'ano_inicio': ANO_INICIO_PROJETO,
+        'carrossel': carrossel,
     }
     return render(request, 'publico/sobre.html', contexto)
 
@@ -1350,10 +1415,184 @@ def perfil_aluna_view(request, pk):
 
 
 def perfil_professor_view(request, pk):
-    professor = get_object_or_404(Usuario, pk=pk, tipo__in=['professor', 'admin'])
-    outros_professores = Usuario.objects.filter(tipo__in=['professor', 'admin']).exclude(pk=pk)[:3]
+    """Portfólio público docente com dados reais, privacidade por padrão e contribuições verificadas."""
+    from apps.conteudo.models import AtividadeAluna, Noticia
+
+    professor = get_object_or_404(
+        Usuario,
+        pk=pk,
+        tipo__in=['professor', 'admin'],
+        is_active=True,
+    )
+    eh_dono = request.user.is_authenticated and request.user.pk == professor.pk
+
+    nome_publico = professor.get_full_name().strip() or professor.username
+    iniciais = ''.join(p[0] for p in nome_publico.split()[:2]).upper() or 'AD'
+    cargo_publico = (professor.cargo or '').strip()
+    instituicao_publica = (professor.instituicao or '').strip()
+    cidade_publica = (professor.cidade or '').strip()
+    bio_publica = (professor.bio or '').strip()
+
+    # Vínculo institucional real (sem inventar títulos acadêmicos como Dr./Me.)
+    vinculo_projeto = (
+        'Coordenação do projeto'
+        if (professor.is_superuser or professor.tipo == 'admin')
+        else 'Equipe docente'
+    )
+
+    # Redes acadêmicas validadas (apenas esquemas http/https seguros)
+    redes_academicas = []
+    for campo, nome_plat, desc_plat, icone in (
+        ('link_lattes', 'Currículo Lattes', 'Produção e trajetória acadêmica (CNPq)', 'ti-file-certificate'),
+        ('link_github', 'GitHub', 'Projetos, códigos e repositórios', 'ti-brand-github'),
+        ('link_instagram', 'Instagram', 'Divulgação e bastidores do projeto', 'ti-brand-instagram'),
+    ):
+        url_limpa = _validar_url_social(getattr(professor, campo, '') or '')
+        if url_limpa:
+            redes_academicas.append({
+                'nome': nome_plat,
+                'descricao': desc_plat,
+                'url': url_limpa,
+                'icone': icone,
+            })
+
+    # Linha do tempo real: notícias publicadas pelo docente + atividades acadêmicas registradas
+    contribuicoes = []
+    noticias_autor = (
+        Noticia.objects.publicadas()
+        .filter(autor=professor)
+        .select_related('categoria_obj')
+        .order_by('-data', '-criado_em')[:6]
+    )
+    for n in noticias_autor:
+        contribuicoes.append({
+            'data': n.data,
+            'titulo': n.titulo,
+            'descricao': n.resumo_exibicao,
+            'categoria': n.nome_categoria,
+            'tipo_label': 'Publicação no portal',
+            'tom': 'azul',
+            'icone': 'ti-news',
+            'url': n.get_absolute_url(),
+        })
+
+    atividades_reg = (
+        AtividadeAluna.objects.filter(criado_por=professor)
+        .order_by('-data', '-criado_em')[:6]
+    )
+    # Agrupa atividades idênticas (mesmo título e data) para não poluir a linha do tempo
+    atividades_vistas = set()
+    for a in atividades_reg:
+        chave = (a.titulo.strip().lower(), a.data)
+        if chave in atividades_vistas:
+            continue
+        atividades_vistas.add(chave)
+        contribuicoes.append({
+            'data': a.data,
+            'titulo': a.titulo,
+            'descricao': (a.descricao or '').strip() or 'Atividade acadêmica registrada e orientada no projeto.',
+            'categoria': a.get_tipo_display(),
+            'tipo_label': 'Orientação e formação',
+            'tom': 'magenta',
+            'icone': 'ti-school',
+            'url': '',
+        })
+
+    contribuicoes.sort(key=lambda item: item['data'], reverse=True)
+    contribuicoes = contribuicoes[:8]
+
+    # Outros integrantes ativos da equipe (excluindo o próprio docente)
+    outros_qs = (
+        Usuario.objects.filter(tipo__in=['professor', 'admin'], is_active=True)
+        .exclude(pk=professor.pk)
+        .order_by('first_name', 'last_name')[:4]
+    )
+    outros_professores = []
+    for outro in outros_qs:
+        nome_outro = outro.get_full_name().strip() or outro.username
+        outros_professores.append({
+            'pk': outro.pk,
+            'url': reverse('perfil_professor', args=[outro.pk]),
+            'nome': nome_outro,
+            'iniciais': ''.join(p[0] for p in nome_outro.split()[:2]).upper() or 'AD',
+            'cargo': (outro.cargo or '').strip() or (
+                'Coordenação' if (outro.is_superuser or outro.tipo == 'admin') else 'Docente'
+            ),
+            'instituicao': (outro.instituicao or '').strip(),
+            'foto_url': outro.foto_perfil.url if outro.foto_perfil else '',
+        })
+
     return render(request, 'publico/perfil_professor.html', {
         'professor': professor,
+        'eh_dono': eh_dono,
+        'nome_publico': nome_publico,
+        'iniciais': iniciais,
+        'cargo_publico': cargo_publico,
+        'instituicao_publica': instituicao_publica,
+        'cidade_publica': cidade_publica,
+        'bio_publica': bio_publica,
+        'vinculo_projeto': vinculo_projeto,
+        'redes_academicas': redes_academicas,
+        'contribuicoes': contribuicoes,
+        'outros_professores': outros_professores,
+    })
+
+
+def perfil_equipe_view(request, slug):
+    """Perfil público institucional para integrante de EQUIPE_PROJETO ainda sem conta de login."""
+    from django.utils.text import slugify as _slugify
+
+    encontrado = None
+    for idx, (nome, cargo, email) in enumerate(EQUIPE_PROJETO):
+        if _slugify(nome) == slug:
+            encontrado = (idx, nome, cargo, email)
+            break
+
+    if not encontrado:
+        raise Http404('Integrante da equipe não encontrado.')
+
+    idx, nome, cargo, email = encontrado
+    contas_ativas = list(
+        Usuario.objects.filter(tipo__in=['professor', 'admin'], is_active=True)
+        .order_by('first_name', 'last_name')
+    )
+    conta = _encontrar_conta_equipe(nome, email, contas_ativas)
+    if conta:
+        return redirect('perfil_professor', pk=conta.pk)
+
+    iniciais = ''.join(p[0] for p in nome.split()[:2]).upper() or 'AD'
+    vinculo_projeto = 'Coordenação do projeto' if idx == 0 else 'Equipe docente'
+
+    outros_professores = []
+    for o_idx, (o_nome, o_cargo, o_email) in enumerate(EQUIPE_PROJETO):
+        if o_idx == idx:
+            continue
+        o_conta = _encontrar_conta_equipe(o_nome, o_email, contas_ativas)
+        o_slug = _slugify(o_nome)
+        outros_professores.append({
+            'pk': o_conta.pk if o_conta else None,
+            'url': reverse('perfil_professor', args=[o_conta.pk]) if o_conta else reverse('perfil_equipe', args=[o_slug]),
+            'nome': (o_conta.get_full_name().strip() if o_conta else '') or o_nome,
+            'iniciais': ''.join(p[0] for p in o_nome.split()[:2]).upper() or 'AD',
+            'cargo': (o_conta.cargo.strip() if (o_conta and o_conta.cargo) else '') or o_cargo,
+            'instituicao': 'IFRN Campus Canguaretama',
+            'foto_url': o_conta.foto_perfil.url if (o_conta and o_conta.foto_perfil) else '',
+        })
+        if len(outros_professores) >= 4:
+            break
+
+    return render(request, 'publico/perfil_professor.html', {
+        'professor': None,
+        'eh_dono': False,
+        'nome_publico': nome,
+        'iniciais': iniciais,
+        'cargo_publico': cargo,
+        'instituicao_publica': 'IFRN Campus Canguaretama',
+        'cidade_publica': 'Canguaretama - RN',
+        'bio_publica': '',
+        'vinculo_projeto': vinculo_projeto,
+        'redes_academicas': [],
+        'contribuicoes': [],
         'outros_professores': outros_professores,
     })
 

@@ -37,22 +37,18 @@
     <div class="sobre-coord-info">
       <span class="sobre-coord-pill">Coordenação Geral</span>
       <h3>
-        {% if coordenadora.conta %}
-          <a href="{% url 'perfil_professor' coordenadora.conta.pk %}">{{ coordenadora.nome }}</a>
-        {% else %}
-          {{ coordenadora.nome }}
-        {% endif %}
+        <a href="{{ coordenadora.url_perfil }}">{{ coordenadora.nome }}</a>
       </h3>
       <p class="sobre-coord-role">{{ coordenadora.cargo }} &middot; IFRN Campus Canguaretama</p>
       <div class="sobre-coord-actions">
+        {% if coordenadora.email %}
         <a href="mailto:{{ coordenadora.email }}" class="sobre-email-link">
           <i class="ti ti-mail" aria-hidden="true"></i> {{ coordenadora.email }}
         </a>
-        {% if coordenadora.conta %}
-        <a href="{% url 'perfil_professor' coordenadora.conta.pk %}" class="sobre-perfil-link">
-          Ver perfil institucional <i class="ti ti-arrow-right" aria-hidden="true"></i>
-        </a>
         {% endif %}
+        <a href="{{ coordenadora.url_perfil }}" class="sobre-perfil-link">
+          Ver perfil docente
+        </a>
       </div>
     </div>
   </div>
@@ -80,23 +76,19 @@
         </div>
 
         <h4 class="sobre-time-name">
-          {% if membro.conta %}
-            <a href="{% url 'perfil_professor' membro.conta.pk %}">{{ membro.nome }}</a>
-          {% else %}
-            {{ membro.nome }}
-          {% endif %}
+          <a href="{{ membro.url_perfil }}">{{ membro.nome }}</a>
         </h4>
         <p class="sobre-time-role">{{ membro.cargo }}</p>
 
         <div class="sobre-time-footer">
+          {% if membro.email %}
           <a href="mailto:{{ membro.email }}" class="sobre-email-link">
             <i class="ti ti-mail" aria-hidden="true"></i> {{ membro.email }}
           </a>
-          {% if membro.conta %}
-          <a href="{% url 'perfil_professor' membro.conta.pk %}" class="sobre-perfil-link-sm">
-            Ver perfil <i class="ti ti-arrow-right" aria-hidden="true"></i>
-          </a>
           {% endif %}
+          <a href="{{ membro.url_perfil }}" class="sobre-perfil-link-sm">
+            Ver perfil
+          </a>
         </div>
       </article>
       {% endfor %}
@@ -124,7 +116,7 @@
           >
         </div>
         <a href="{% url 'historico' %}?tipo=bolsista" class="sobre-btn-outline-sm">
-          Ver perfis completos <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          Ver perfis completos
         </a>
       </div>
     </div>

@@ -48,15 +48,49 @@
       </div>
 
       <div class="home-hero-visual">
-        <figure class="home-hero-photo-frame">
-          {% if hero_foto.estatico %}
-            <img src="{% static hero_foto.url %}" alt="{{ hero_foto.legenda }}" fetchpriority="high" decoding="async">
-          {% else %}
-            <img src="{{ hero_foto.url }}" alt="{{ hero_foto.legenda }}" fetchpriority="high" decoding="async">
-          {% endif %}
+        <figure class="home-hero-photo-frame home-rotator" data-home-rotator data-interval="5000" data-start-index="0" aria-label="Destaques fotográficos do projeto">
+          {% for foto in carrossel %}
+            {% if foto.estatico %}
+              <img
+                src="{% static foto.url %}"
+                alt="{{ foto.legenda }}"
+                class="home-rotator-slide {% if forloop.first %}is-active{% endif %}"
+                data-caption="{{ foto.legenda }}"
+                {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                decoding="async"
+              >
+            {% else %}
+              <img
+                src="{{ foto.url }}"
+                alt="{{ foto.legenda }}"
+                class="home-rotator-slide {% if forloop.first %}is-active{% endif %}"
+                data-caption="{{ foto.legenda }}"
+                {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                decoding="async"
+              >
+            {% endif %}
+          {% empty %}
+            <img src="{% static 'img/carrossel_1.webp' %}" alt="Reunião das Bolsistas" class="home-rotator-slide is-active" data-caption="Reunião das Bolsistas" fetchpriority="high" decoding="async">
+          {% endfor %}
+
           <figcaption class="home-hero-photo-caption">
-            <i class="ti ti-camera" aria-hidden="true"></i>
-            <span>{{ hero_foto.legenda }}</span>
+            <div class="home-hero-caption-text">
+              <i class="ti ti-camera" aria-hidden="true"></i>
+              <span data-rotator-caption>{{ hero_foto.legenda }}</span>
+            </div>
+            {% if carrossel|length > 1 %}
+            <div class="home-rotator-dots" role="tablist" aria-label="Selecionar foto em destaque">
+              {% for foto in carrossel %}
+                <button
+                  type="button"
+                  class="home-rotator-dot {% if forloop.first %}is-active{% endif %}"
+                  data-rotator-dot="{{ forloop.counter0 }}"
+                  aria-label="Ver foto {{ forloop.counter }}: {{ foto.legenda }}"
+                  aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                ></button>
+              {% endfor %}
+            </div>
+            {% endif %}
           </figcaption>
         </figure>
       </div>

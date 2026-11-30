@@ -23,12 +23,12 @@
   --p-border-subtle: rgba(40, 27, 64, 0.09);
   --p-text: #1F2937;
   --p-muted: #555563;
-  --p-ok: #157347;
-  --p-ok-bg: #E7F6EE;
-  --p-warn: #B54708;
-  --p-warn-bg: #FEF4E8;
-  --p-error: #B42318;
-  --p-error-bg: #FEF2F2;
+  --p-ok: #326596;
+  --p-ok-bg: #E7F1FA;
+  --p-warn: #951568;
+  --p-warn-bg: #F3D9E9;
+  --p-error: #281B40;
+  --p-error-bg: #EDE9F5;
 
   /* Aliases --a-* para compatibilidade total com componentes compartilhados (area_aluna.css) */
   --a-magenta: var(--p-magenta);
@@ -1086,23 +1086,26 @@
 }
 
 .p-pending-badge {
-  min-width: 38px;
-  height: 38px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--p-warn-bg);
-  color: var(--p-warn);
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--p-magenta-soft);
+  color: var(--p-magenta);
   font-size: 15.5px;
   font-weight: 700;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   flex-shrink: 0;
 }
 
 .p-pending-badge--ok {
-  background: var(--p-ok-bg);
-  color: var(--p-ok);
+  background: var(--p-azul-soft);
+  color: var(--p-azul);
 }
 
 .p-pending-info strong {
@@ -1164,8 +1167,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 18px 20px;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+  padding: 20px 22px;
   border-radius: 14px;
   background: #FFFFFF;
   border: 1px solid var(--p-border);
@@ -1179,10 +1183,10 @@
 
 .p-person-main {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 15px;
   min-width: 0;
-  flex: 1;
+  flex: 1 1 320px;
 }
 
 .p-avatar {
@@ -1230,14 +1234,14 @@
 .p-person-top strong {
   font-size: 16.5px;
   color: var(--p-text);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .p-person-sub {
   font-size: 14.5px;
   color: var(--p-muted);
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .p-tags-row {
@@ -1266,19 +1270,22 @@
   flex-wrap: wrap;
   gap: 8px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 /* Filtros & busca */
 .p-filter-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 22px;
 }
 
 .p-search-wrap {
   position: relative;
+  display: flex;
+  align-items: center;
   flex: 1 1 250px;
   min-width: 210px;
 }
@@ -1288,15 +1295,16 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--p-muted);
+  color: var(--p-magenta);
   font-size: 19px;
   pointer-events: none;
+  z-index: 2;
 }
 
 .p-search-wrap input,
 .p-select {
-  height: 46px;
-  border-radius: 12px;
+  height: 48px;
+  border-radius: 14px;
   border: 1.5px solid var(--p-border-strong);
   background: #FFFFFF;
   font-family: inherit;
@@ -1307,6 +1315,11 @@
 .p-search-wrap input {
   width: 100%;
   padding: 0 15px 0 42px;
+}
+
+.p-filter-bar .p-btn {
+  min-height: 48px;
+  padding: 0 20px;
 }
 
 .p-select {

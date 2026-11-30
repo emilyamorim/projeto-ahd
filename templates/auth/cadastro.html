@@ -6,26 +6,21 @@
 {% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{% url 'cadastro' %}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/cadastro.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/cadastro.css' %}?v=3">
 {% endblock %}
 
 {% block content %}
 <div class="cad-page">
-  <div class="cad-shell">
+  <div class="cad-shell cad-shell--clean">
 
-    <!-- COLUNA ESQUERDA: APRESENTAÇÃO INSTITUCIONAL -->
-    <aside class="cad-aside" aria-label="Informações sobre o cadastro no projeto">
-      <div class="page-header-sparkles" aria-hidden="true">
-        <svg class="page-header-sparkle" style="top:10%; left:8%; width:16px; --dur:6.4s; --delay:0s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
-        <svg class="page-header-sparkle soft" style="top:24%; right:10%; width:13px; --dur:7.4s; --delay:1.2s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
-        <svg class="page-header-sparkle soft" style="bottom:18%; left:14%; width:12px; --dur:8s; --delay:2s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
-      </div>
-
+    <!-- COLUNA ESQUERDA: IDENTIDADE INSTITUCIONAL LIMPA -->
+    <aside class="cad-aside cad-aside--clean" aria-label="Informações sobre o cadastro no projeto">
       <div class="cad-aside-content">
-        <span class="cad-aside-kicker">
-          <i class="ti ti-sparkles" aria-hidden="true"></i>
-          SUA JORNADA COMEÇA AQUI
-        </span>
+        <img
+          src="{% static 'img/logo_vertical_branco.webp' %}"
+          alt="Ampliando Horizontes Digitais"
+          class="cad-aside-logo"
+        >
 
         <h2 class="cad-aside-title">
           Novas possibilidades.<br>
@@ -34,23 +29,10 @@
 
         <p class="cad-aside-desc">
           Faça parte de uma comunidade que conecta meninas e jovens mulheres do Litoral Sul Potiguar
-          à ciência, à tecnologia e a novas oportunidades de aprendizado.
+          à ciência e à tecnologia.
         </p>
 
-        <div class="cad-process-box">
-          <p class="cad-process-title">Como funciona o acesso</p>
-          <ol class="cad-process-list">
-            <li><span class="cad-process-num">1</span><span>Preencha suas informações nas 3 etapas ao lado.</span></li>
-            <li><span class="cad-process-num">2</span><span>Envie sua solicitação de cadastro à equipe.</span></li>
-            <li><span class="cad-process-num">3</span><span>Aguarde a análise da coordenação do projeto.</span></li>
-            <li><span class="cad-process-num">4</span><span>Acesse a plataforma após a confirmação por e-mail.</span></li>
-          </ol>
-        </div>
-
-        <div class="cad-aside-badges" aria-label="Realização e fomento">
-          <span><i class="ti ti-building-community" aria-hidden="true"></i> IFRN Campus Canguaretama</span>
-          <span><i class="ti ti-award" aria-hidden="true"></i> CNPq &middot; Chamada Nº 31/2023</span>
-        </div>
+        <p class="cad-aside-meta">IFRN Campus Canguaretama &middot; Apoio CNPq</p>
       </div>
     </aside>
 
@@ -58,10 +40,6 @@
     <section class="cad-main" aria-labelledby="cad-heading">
       <div class="cad-header">
         <div>
-          <span class="cad-header-eyebrow">
-            <i class="ti ti-user-plus" aria-hidden="true"></i>
-            CADASTRO EM 3 ETAPAS
-          </span>
           <h1 id="cad-heading" class="cad-header-title">Criar meu cadastro</h1>
           <p class="cad-header-sub">
             Preencha as informações abaixo para solicitar seu acesso à plataforma.

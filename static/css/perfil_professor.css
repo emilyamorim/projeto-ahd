@@ -1,0 +1,813 @@
+/* ============================================================
+   PERFIL PÚBLICO DOCENTE — Portfólio Acadêmico e Institucional
+   Ampliando Horizontes Digitais (IFRN Campus Canguaretama / CNPq)
+   Paleta: Azul #326596 · Azul profundo #253C65 · Magenta #951568 · Roxo #281B40
+   ============================================================ */
+
+.docente-page {
+  --d-azul: #326596;
+  --d-azul-deep: #253C65;
+  --d-azul-soft: #E6EFF7;
+  --d-magenta: #951568;
+  --d-magenta-dark: #741052;
+  --d-magenta-soft: #F3D9E9;
+  --d-roxo: #281B40;
+  --d-bg: #F7F4F8;
+  --d-surface: #FFFFFF;
+  --d-surface-tint: #FAF8FC;
+  --d-border: rgba(37, 60, 101, 0.13);
+  --d-border-subtle: rgba(37, 60, 101, 0.08);
+  --d-text: #1F2937;
+  --d-muted: #585866;
+
+  background: var(--d-bg);
+  color: var(--d-text);
+  font-family: var(--fonte-corpo, 'Inter', sans-serif);
+  font-size: 16px;
+  line-height: 1.62;
+  padding-bottom: 72px;
+}
+
+.docente-page *,
+.docente-page *::before,
+.docente-page *::after {
+  box-sizing: border-box;
+}
+
+.docente-page [hidden] {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------
+   1. BANNER ACADÊMICO INSTITUCIONAL (Sem animações contínuas)
+   ------------------------------------------------------------ */
+.docente-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #253C65 0%, #326596 42%, #472661 76%, #951568 100%);
+  color: #FFFFFF;
+  padding: 32px 24px 52px;
+}
+
+/* Elementos gráficos discretos e estáticos (órbita e estrela) */
+.docente-hero::before {
+  content: '';
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  right: -70px;
+  top: -120px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 38px rgba(255, 255, 255, 0.035);
+  pointer-events: none;
+}
+
+.docente-hero::after {
+  content: '✦';
+  position: absolute;
+  right: 44px;
+  bottom: 24px;
+  font-size: 20px;
+  color: rgba(243, 217, 233, 0.35);
+  pointer-events: none;
+}
+
+.docente-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.docente-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  text-decoration: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  margin-bottom: 26px;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.docente-back-link:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.docente-back-link:focus-visible {
+  outline: 3px solid #F3D9E9;
+  outline-offset: 2px;
+}
+
+.docente-hero-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.docente-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  flex: 1 1 520px;
+  min-width: 0;
+}
+
+/* Avatar circular (144px desktop, 112px mobile) */
+.docente-avatar {
+  position: relative;
+  width: 144px;
+  height: 144px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 30px rgba(18, 15, 36, 0.28);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.docente-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.docente-avatar-initials {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  font-size: 46px;
+  font-weight: 700;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.docente-hero-identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.docente-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #F3D9E9;
+  margin-bottom: 12px;
+}
+
+.docente-name {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  font-size: clamp(2.1rem, 3.6vw, 2.7rem);
+  line-height: 1.08;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.docente-role {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.94);
+  margin: 0 0 12px;
+}
+
+.docente-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 15.5px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.docente-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.docente-meta-item i {
+  font-size: 18px;
+  color: #F3D9E9;
+}
+
+.docente-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.docente-btn-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--d-azul-deep);
+  border: 1.5px solid #FFFFFF;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(18, 15, 36, 0.22);
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.docente-btn-edit:hover {
+  background: var(--d-magenta-soft);
+  border-color: var(--d-magenta-soft);
+  color: var(--d-magenta-dark);
+  transform: translateY(-1px);
+}
+
+.docente-btn-edit:focus-visible {
+  outline: 3px solid #F3D9E9;
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------
+   2. GRADE PRINCIPAL (65% Principal · 35% Complementar)
+   ------------------------------------------------------------ */
+.docente-container {
+  max-width: 1240px;
+  margin: 34px auto 0;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.docente-main,
+.docente-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+
+/* Cards brancos padronizados */
+.docente-card {
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: 16px;
+  padding: 28px 30px;
+  box-shadow: 0 4px 16px rgba(37, 60, 101, 0.055);
+}
+
+.docente-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--d-border-subtle);
+}
+
+.docente-sec-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--d-azul-soft);
+  color: var(--d-azul);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.docente-sec-icon--magenta {
+  background: var(--d-magenta-soft);
+  color: var(--d-magenta);
+}
+
+.docente-sec-title {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  font-size: 23px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--d-roxo);
+  margin: 0 0 3px;
+}
+
+.docente-sec-sub {
+  font-size: 15px;
+  color: var(--d-muted);
+  margin: 0;
+}
+
+/* ------------------------------------------------------------
+   3. BIOGRAFIA (Sobre mim)
+   ------------------------------------------------------------ */
+.docente-bio-text {
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--d-text);
+}
+
+.docente-bio-text p {
+  margin: 0 0 16px;
+}
+
+.docente-bio-text p:last-child {
+  margin-bottom: 0;
+}
+
+.docente-empty-box {
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: var(--d-surface-tint);
+  border: 1px dashed rgba(50, 101, 150, 0.28);
+}
+
+.docente-empty-box h3 {
+  font-family: var(--fonte-corpo, 'Inter', sans-serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--d-azul-deep);
+  margin: 0 0 6px;
+}
+
+.docente-empty-box p {
+  font-size: 15.5px;
+  color: var(--d-muted);
+  margin: 0 0 14px;
+}
+
+.docente-empty-box p:last-child {
+  margin-bottom: 0;
+}
+
+.docente-btn-azul {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--d-azul);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.docente-btn-azul:hover {
+  background: var(--d-azul-deep);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+/* ------------------------------------------------------------
+   4. LINHA DO TEMPO REAL (Atuação no projeto)
+   ------------------------------------------------------------ */
+.docente-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-left: 52px;
+}
+
+.docente-timeline::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 10px;
+  bottom: 10px;
+  width: 2.5px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(50, 101, 150, 0.35) 0%, rgba(149, 21, 104, 0.35) 100%);
+}
+
+.docente-tl-item {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--d-surface-tint);
+  border: 1px solid var(--d-border-subtle);
+}
+
+.docente-tl-marker {
+  position: absolute;
+  left: -52px;
+  top: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2.5px solid var(--d-azul);
+  color: var(--d-azul);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  box-shadow: 0 3px 10px rgba(37, 60, 101, 0.12);
+}
+
+.docente-tl-marker--magenta {
+  border-color: var(--d-magenta);
+  color: var(--d-magenta);
+}
+
+.docente-tl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.docente-tl-date {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--d-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.docente-tl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--d-azul-soft);
+  color: var(--d-azul-deep);
+}
+
+.docente-tl-badge--magenta {
+  background: var(--d-magenta-soft);
+  color: var(--d-magenta);
+}
+
+.docente-tl-title {
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--d-roxo);
+  margin: 0 0 8px;
+}
+
+.docente-tl-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.docente-tl-title a:hover {
+  color: var(--d-azul);
+  text-decoration: underline;
+}
+
+.docente-tl-desc {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--d-muted);
+  margin: 0;
+}
+
+.docente-tl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--d-azul);
+  text-decoration: none;
+}
+
+.docente-tl-link:hover {
+  color: var(--d-magenta);
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------
+   5. COLUNA COMPLEMENTAR (Info, Redes, Equipe)
+   ------------------------------------------------------------ */
+.docente-info-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.docente-info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.docente-info-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--d-azul-soft);
+  color: var(--d-azul);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.docente-info-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--d-muted);
+  margin-bottom: 2px;
+}
+
+.docente-info-val {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--d-text);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Redes acadêmicas */
+.docente-links-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.docente-social-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: var(--d-surface-tint);
+  border: 1px solid var(--d-border-subtle);
+  text-decoration: none;
+  color: var(--d-text);
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+.docente-social-link:hover {
+  border-color: var(--d-azul);
+  background: var(--d-azul-soft);
+  transform: translateY(-1px);
+}
+
+.docente-social-link:focus-visible {
+  outline: 3px solid var(--d-azul);
+  outline-offset: 2px;
+}
+
+.docente-social-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1px solid var(--d-border);
+  color: var(--d-azul);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+.docente-social-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.docente-social-body strong {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--d-roxo);
+}
+
+.docente-social-body span {
+  display: block;
+  font-size: 13.5px;
+  color: var(--d-muted);
+}
+
+.docente-social-ext {
+  font-size: 18px;
+  color: var(--d-azul);
+  flex-shrink: 0;
+}
+
+/* Outros integrantes da equipe */
+.docente-team-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.docente-team-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--d-surface-tint);
+  border: 1px solid var(--d-border-subtle);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.docente-team-card:hover {
+  border-color: rgba(149, 21, 104, 0.36);
+  background: #FDF7FB;
+}
+
+.docente-team-card:focus-visible {
+  outline: 3px solid var(--d-magenta);
+  outline-offset: 2px;
+}
+
+.docente-team-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--d-azul-soft);
+  color: var(--d-azul);
+  border: 2px solid rgba(50, 101, 150, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.docente-team-avatar--magenta {
+  background: var(--d-magenta-soft);
+  color: var(--d-magenta);
+  border-color: rgba(149, 21, 104, 0.3);
+}
+
+.docente-team-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.docente-team-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.docente-team-info strong {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--d-text);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.docente-team-info span {
+  display: block;
+  font-size: 13.5px;
+  color: var(--d-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.docente-team-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--d-azul);
+  color: var(--d-azul);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.docente-team-all:hover {
+  background: var(--d-azul);
+  color: #FFFFFF;
+}
+
+/* ------------------------------------------------------------
+   6. RESPONSIVIDADE (320px · 390px · 768px · 1024px · 1440px)
+   ------------------------------------------------------------ */
+@media (max-width: 960px) {
+  .docente-container {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .docente-hero {
+    padding: 24px 18px 38px;
+  }
+
+  .docente-hero-main {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+
+  .docente-avatar {
+    width: 112px;
+    height: 112px;
+  }
+
+  .docente-avatar-initials {
+    font-size: 36px;
+  }
+
+  .docente-name {
+    font-size: clamp(1.75rem, 6.5vw, 2rem);
+  }
+
+  .docente-meta-row {
+    justify-content: center;
+  }
+
+  .docente-hero-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .docente-container {
+    padding: 0 16px;
+    margin-top: 24px;
+  }
+
+  .docente-card {
+    padding: 22px 18px;
+  }
+
+  .docente-timeline {
+    padding-left: 44px;
+  }
+
+  .docente-timeline::before {
+    left: 15px;
+  }
+
+  .docente-tl-marker {
+    left: -44px;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+}

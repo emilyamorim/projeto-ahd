@@ -31,15 +31,56 @@
       </ul>
     </div>
 
-    <figure class="sobre-proposito-media">
-      <img
-        src="{% static 'img/carrossel_3.webp' %}"
-        alt="Estudantes e docentes durante a entrega de certificados do projeto Ampliando Horizontes Digitais"
-        loading="lazy"
-      >
+    <figure class="sobre-proposito-media" data-sobre-rotator data-interval="6500" data-start-index="2" aria-label="Registros fotográficos do projeto">
+      <div class="sobre-proposito-stage">
+        {% for foto in carrossel %}
+          {% if foto.estatico %}
+            <img
+              src="{% static foto.url %}"
+              alt="{{ foto.legenda }}"
+              class="sobre-rotator-slide {% if forloop.counter0 == 2 or forloop.first and carrossel|length < 3 %}is-active{% endif %}"
+              data-caption="{{ foto.legenda }}"
+              loading="lazy"
+              decoding="async"
+            >
+          {% else %}
+            <img
+              src="{{ foto.url %}"
+              alt="{{ foto.legenda }}"
+              class="sobre-rotator-slide {% if forloop.counter0 == 2 or forloop.first and carrossel|length < 3 %}is-active{% endif %}"
+              data-caption="{{ foto.legenda }}"
+              loading="lazy"
+              decoding="async"
+            >
+          {% endif %}
+        {% empty %}
+          <img
+            src="{% static 'img/carrossel_3.webp' %}"
+            alt="Estudantes e docentes durante a entrega de certificados do projeto Ampliando Horizontes Digitais"
+            class="sobre-rotator-slide is-active"
+            data-caption="Entrega de certificados — IFRN Campus Canguaretama"
+            loading="lazy"
+          >
+        {% endfor %}
+      </div>
       <figcaption>
-        <i class="ti ti-camera" aria-hidden="true"></i>
-        <span>Entrega de certificados &mdash; IFRN Campus Canguaretama</span>
+        <div class="sobre-caption-text">
+          <i class="ti ti-camera" aria-hidden="true"></i>
+          <span data-rotator-caption>{% if carrossel|length > 2 %}{{ carrossel.2.legenda }}{% elif carrossel %}{{ carrossel.0.legenda }}{% else %}Entrega de certificados &mdash; IFRN Campus Canguaretama{% endif %}</span>
+        </div>
+        {% if carrossel|length > 1 %}
+        <div class="sobre-rotator-dots sobre-rotator-dots--light" role="tablist" aria-label="Selecionar foto do projeto">
+          {% for foto in carrossel %}
+            <button
+              type="button"
+              class="sobre-rotator-dot {% if forloop.counter0 == 2 or forloop.first and carrossel|length < 3 %}is-active{% endif %}"
+              data-rotator-dot="{{ forloop.counter0 }}"
+              aria-label="Ver foto {{ forloop.counter }}: {{ foto.legenda }}"
+              aria-pressed="{% if forloop.counter0 == 2 or forloop.first and carrossel|length < 3 %}true{% else %}false{% endif %}"
+            ></button>
+          {% endfor %}
+        </div>
+        {% endif %}
       </figcaption>
     </figure>
   </div>

@@ -311,10 +311,23 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<div class="fotos-topo">
-  <h2><i class="ti ti-photo"></i> Minhas fotos</h2>
-  <p>Envie registros das oficinas, encontros e atividades para a galeria do projeto.</p>
-</div>
+<header class="aluna-page-header">
+  <div class="aluna-page-header-text">
+    <div class="aluna-breadcrumb" aria-label="Localização">
+      <span>Minha jornada no AHD</span>
+      <span aria-hidden="true">/</span>
+      <strong>Minhas fotos</strong>
+    </div>
+    <h1 class="aluna-page-title">Minhas fotos</h1>
+    <p class="aluna-page-sub">
+      Envie registros das oficinas, encontros e atividades para a galeria institucional do projeto.
+    </p>
+  </div>
+  <a href="{% url 'fotos' %}" class="aluna-btn-publico">
+    <i class="ti ti-external-link" aria-hidden="true"></i>
+    <span>Ver galeria pública</span>
+  </a>
+</header>
 
 <div class="panel-card" style="margin-bottom: 24px;">
   <div class="panel-header" style="margin-bottom: 20px;">

@@ -9,122 +9,300 @@
      navbar-painel → borda azul (professor/admin)
      navbar-default → borda rosa (visitante/aluna)
 ════════════════════════════════════════════ -->
-<nav class="navbar {% block navbar_class %}{% endblock %}" aria-label="Navegação principal">
+<nav class="navbar {% block navbar_class %}{% endblock %}" id="siteNavbar" aria-label="Navegação principal">
+  <div class="navbar-inner">
 
-  <a href="{% url 'home' %}" class="navbar-logo" aria-label="Ir para a página inicial">
-    <img src="{% static 'img/logo_vertical.webp' %}" alt="Logo Ampliando Horizontes Digitais" height="70">
+  <a href="{% url 'home' %}" class="navbar-logo" aria-label="Ampliando Horizontes Digitais — Ir para a página inicial">
+    <img src="{% static 'img/logo_vertical.webp' %}" alt="Logo Ampliando Horizontes Digitais" height="68">
   </a>
 
   <!-- Mobile Menu Button -->
-  <button type="button" class="mobile-menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="navbarDrawer" onclick="toggleMobileMenu()">
+  <button type="button" class="mobile-menu-btn" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="navbarDrawer" onclick="toggleMobileMenu()">
     <i id="mobile-menu-icon" class="ti ti-menu-2" aria-hidden="true"></i>
   </button>
 
   <div class="menu-overlay" onclick="toggleMobileMenu()" aria-hidden="true"></div>
-  <div class="navbar-collapse" id="navbarDrawer">
-    <!-- Cabeçalho do Drawer Mobile -->
+  <div class="navbar-collapse" id="navbarDrawer" aria-label="Menu de navegação mobile">
+    <!-- 1. Cabeçalho Institucional do Drawer Mobile -->
     <div class="drawer-header">
-      <div class="drawer-brand">
-        <img src="{% static 'img/logo_vertical.webp' %}" alt="Ampliando Horizontes Digitais" height="44">
+      <div class="drawer-header-top">
+        <a href="{% url 'home' %}" class="drawer-brand" aria-label="Ir para a página inicial">
+          <img src="{% static 'img/logo_vertical_branco.webp' %}" alt="Ampliando Horizontes Digitais" height="52">
+        </a>
+        <button type="button" class="drawer-close-btn" aria-label="Fechar menu" onclick="toggleMobileMenu()">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
       </div>
-      <button type="button" class="drawer-close-btn" aria-label="Fechar menu" onclick="toggleMobileMenu()">
-        <i class="ti ti-x" aria-hidden="true"></i>
-      </button>
+      <div class="drawer-header-copy">
+        <p class="drawer-tagline">Explore novos horizontes.</p>
+        <p class="drawer-subline">Ciência, tecnologia e oportunidades.</p>
+      </div>
+      <span class="drawer-header-sparkle" aria-hidden="true">✦</span>
     </div>
 
-    <!-- Links de navegação principais -->
-    <div class="navbar-links">
-    <a href="{% url 'home' %}"
-       class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}"
-       {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>
-      <i class="ti ti-home nav-mobile-icon" aria-hidden="true"></i> Início
-    </a>
-    <a href="{% url 'historico' %}"
-       class="{% if request.resolver_match.url_name == 'historico' or request.resolver_match.url_name == 'perfil_aluna' %}active{% endif %}"
-       {% if request.resolver_match.url_name == 'historico' or request.resolver_match.url_name == 'perfil_aluna' %}aria-current="page"{% endif %}>
-      <i class="ti ti-users nav-mobile-icon" aria-hidden="true"></i> Alunas
-    </a>
-    <a href="{% url 'fotos' %}"
-       class="{% if request.resolver_match.url_name == 'fotos' or request.resolver_match.url_name == 'album_detalhe' %}active{% endif %}"
-       {% if request.resolver_match.url_name == 'fotos' or request.resolver_match.url_name == 'album_detalhe' %}aria-current="page"{% endif %}>
-      <i class="ti ti-photo nav-mobile-icon" aria-hidden="true"></i> Fotos
-    </a>
-    <a href="{% url 'noticias' %}"
-       class="{% if request.resolver_match.url_name == 'noticias' or request.resolver_match.url_name == 'noticia_detalhe' or request.resolver_match.url_name == 'noticia_detalhe_slug' %}active{% endif %}"
-       {% if request.resolver_match.url_name == 'noticias' or request.resolver_match.url_name == 'noticia_detalhe' or request.resolver_match.url_name == 'noticia_detalhe_slug' %}aria-current="page"{% endif %}>
-      <i class="ti ti-news nav-mobile-icon" aria-hidden="true"></i> Notícias
-    </a>
-    <a href="{% url 'sobre' %}"
-       class="{% if request.resolver_match.url_name == 'sobre' %}active{% endif %}"
-       {% if request.resolver_match.url_name == 'sobre' %}aria-current="page"{% endif %}>
-      <i class="ti ti-info-circle nav-mobile-icon" aria-hidden="true"></i> Sobre
-    </a>
+    <!-- 2. Área Central Rolável (transparente no desktop via display:contents) -->
+    <div class="drawer-scroll">
+      <p class="drawer-group-label drawer-only">Navegação</p>
 
-    {% comment %}
-    Link "Painel" visível apenas para professores e admins
-    {% endcomment %}
-    {% if user.is_authenticated and user.tipo in 'professor,admin' %}
-    <a href="{% url 'painel' %}"
-       class="{% if 'painel' in request.resolver_match.url_name %}active{% endif %}">
-      <i class="ti ti-layout-dashboard nav-mobile-icon" aria-hidden="true"></i> Painel
-    </a>
-    {% endif %}
-  </div>
+      <!-- Links de navegação principais (compartilhados entre desktop e mobile) -->
+      <div class="navbar-links">
+        <a href="{% url 'home' %}"
+           class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+           {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>
+          <i class="ti ti-home nav-mobile-icon" aria-hidden="true"></i>
+          <span>Início</span>
+        </a>
+        <a href="{% url 'historico' %}"
+           class="{% if request.resolver_match.url_name == 'historico' or request.resolver_match.url_name == 'perfil_aluna' %}active{% endif %}"
+           {% if request.resolver_match.url_name == 'historico' or request.resolver_match.url_name == 'perfil_aluna' %}aria-current="page"{% endif %}>
+          <i class="ti ti-users nav-mobile-icon" aria-hidden="true"></i>
+          <span>Alunas</span>
+        </a>
+        <a href="{% url 'fotos' %}"
+           class="{% if request.resolver_match.url_name == 'fotos' or request.resolver_match.url_name == 'album_detalhe' %}active{% endif %}"
+           {% if request.resolver_match.url_name == 'fotos' or request.resolver_match.url_name == 'album_detalhe' %}aria-current="page"{% endif %}>
+          <i class="ti ti-photo nav-mobile-icon" aria-hidden="true"></i>
+          <span>Fotos</span>
+        </a>
+        <a href="{% url 'noticias' %}"
+           class="{% if request.resolver_match.url_name == 'noticias' or request.resolver_match.url_name == 'noticia_detalhe' or request.resolver_match.url_name == 'noticia_detalhe_slug' %}active{% endif %}"
+           {% if request.resolver_match.url_name == 'noticias' or request.resolver_match.url_name == 'noticia_detalhe' or request.resolver_match.url_name == 'noticia_detalhe_slug' %}aria-current="page"{% endif %}>
+          <i class="ti ti-news nav-mobile-icon" aria-hidden="true"></i>
+          <span>Notícias</span>
+        </a>
+        <a href="{% url 'sobre' %}"
+           class="{% if request.resolver_match.url_name == 'sobre' or request.resolver_match.url_name == 'perfil_professor' %}active{% endif %}"
+           {% if request.resolver_match.url_name == 'sobre' or request.resolver_match.url_name == 'perfil_professor' %}aria-current="page"{% endif %}>
+          <i class="ti ti-info-circle nav-mobile-icon" aria-hidden="true"></i>
+          <span>Sobre</span>
+        </a>
 
-  <!-- Ações: botões ou avatar do usuário logado -->
-  <div class="navbar-actions">
-    {% if user.is_authenticated %}
-      <div class="navbar-user">
-        <div class="navbar-avatar">
-          {% if user.foto_perfil %}
-            <img src="{{ user.foto_perfil.url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
-          {% else %}
-            {% if user.first_name %}
-              {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
-            {% else %}
-              <i class="ti ti-user"></i>
-            {% endif %}
+        {% if user.is_authenticated and user.tipo in 'professor,admin' %}
+        <a href="{% url 'painel' %}"
+           class="desktop-only {% if 'painel' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="ti ti-layout-dashboard nav-mobile-icon" aria-hidden="true"></i>
+          <span>Painel</span>
+        </a>
+        {% endif %}
+      </div>
+
+      {% if user.is_authenticated %}
+      <hr class="drawer-divider drawer-only" aria-hidden="true">
+
+      {% if user.eh_coordenacao or user.is_superuser %}
+      <!-- Grupo autenticado: Coordenação / Administração -->
+      <div class="drawer-auth-group drawer-only" role="region" aria-label="Área da coordenação">
+        <p class="drawer-group-label">Coordenação</p>
+        <div class="drawer-nav-list">
+          <a href="{% url 'painel' %}"
+             class="drawer-nav-item drawer-nav-item--featured {% if request.resolver_match.url_name == 'painel' or request.resolver_match.url_name == 'gerenciar_alunas' or request.resolver_match.url_name == 'aprovar_cadastros' or request.resolver_match.url_name == 'gerenciar_fotos' or request.resolver_match.url_name == 'publicar_noticia' or request.resolver_match.url_name == 'gerenciar_usuarios' %}active{% endif %}"
+             {% if request.resolver_match.url_name == 'painel' %}aria-current="page"{% endif %}>
+            <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+            <span class="drawer-nav-item-text">
+              <strong>Painel da coordenação</strong>
+              <small>Gestão do projeto, alunas e conteúdos</small>
+            </span>
+            <i class="ti ti-chevron-right drawer-nav-chevron" aria-hidden="true"></i>
+          </a>
+          <a href="{% url 'editar_perfil_professor' %}"
+             class="drawer-nav-item {% if request.resolver_match.url_name == 'editar_perfil_professor' %}active{% endif %}"
+             {% if request.resolver_match.url_name == 'editar_perfil_professor' %}aria-current="page"{% endif %}>
+            <i class="ti ti-user-edit" aria-hidden="true"></i>
+            <span>Meu perfil</span>
+          </a>
+        </div>
+      </div>
+      {% else %}
+      <!-- Grupo autenticado: Participante -->
+      <div class="drawer-auth-group drawer-only" role="region" aria-label="Minha área">
+        <p class="drawer-group-label">Minha área</p>
+        <div class="drawer-nav-list">
+          <a href="{% url 'meu_perfil' %}"
+             class="drawer-nav-item {% if request.resolver_match.url_name == 'meu_perfil' %}active{% endif %}"
+             {% if request.resolver_match.url_name == 'meu_perfil' %}aria-current="page"{% endif %}>
+            <i class="ti ti-user" aria-hidden="true"></i>
+            <span>Meu perfil</span>
+          </a>
+          <a href="{% url 'meus_relatos' %}"
+             class="drawer-nav-item {% if request.resolver_match.url_name == 'meus_relatos' %}active{% endif %}"
+             {% if request.resolver_match.url_name == 'meus_relatos' %}aria-current="page"{% endif %}>
+            <i class="ti ti-message-circle" aria-hidden="true"></i>
+            <span>Meus relatos</span>
+          </a>
+          <a href="{% url 'minhas_atividades' %}"
+             class="drawer-nav-item {% if request.resolver_match.url_name == 'minhas_atividades' %}active{% endif %}"
+             {% if request.resolver_match.url_name == 'minhas_atividades' %}aria-current="page"{% endif %}>
+            <i class="ti ti-certificate" aria-hidden="true"></i>
+            <span>Atividades e cursos</span>
+          </a>
+          <a href="{% url 'minhas_fotos' %}"
+             class="drawer-nav-item {% if request.resolver_match.url_name == 'minhas_fotos' %}active{% endif %}"
+             {% if request.resolver_match.url_name == 'minhas_fotos' %}aria-current="page"{% endif %}>
+            <i class="ti ti-photo-plus" aria-hidden="true"></i>
+            <span>Minhas fotos</span>
+          </a>
+          {% if user.eh_divulgacao %}
+          <a href="{% url 'publicar_noticia' %}"
+             class="drawer-nav-item {% if request.resolver_match.url_name == 'publicar_noticia' %}active{% endif %}"
+             {% if request.resolver_match.url_name == 'publicar_noticia' %}aria-current="page"{% endif %}>
+            <i class="ti ti-edit" aria-hidden="true"></i>
+            <span>Divulgação e notícias</span>
+          </a>
           {% endif %}
         </div>
-        <span class="navbar-username" style="display:flex; align-items:center;">
-          {% if user.first_name %}
-            {{ user.first_name|truncatechars:15 }}
-          {% else %}
-            {{ user.email|truncatechars:15 }}
-          {% endif %}
-          <i class="ti ti-chevron-down" aria-hidden="true" style="margin-left: 4px;"></i>
-        </span>
-        
-        <!-- Menu Dropdown -->
-        <div class="navbar-dropdown">
+      </div>
+      {% endif %}
+      {% endif %}
+    </div>
+
+    <!-- 3. Área Inferior do Drawer Mobile (Conta ou Visitante) -->
+    <div class="drawer-footer drawer-only">
+      {% if user.is_authenticated %}
+        <a href="{% if user.eh_coordenacao or user.is_superuser %}{% url 'editar_perfil_professor' %}{% else %}{% url 'meu_perfil' %}{% endif %}" class="drawer-account-card">
+          <span class="drawer-account-avatar">
+            {% if user.foto_perfil %}
+              <img
+                src="{{ user.foto_perfil.url }}"
+                alt="Foto de {{ user.get_full_name|default:user.username }}"
+                onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+              >
+              <span class="drawer-account-initials" hidden aria-hidden="true">
+                {% if user.first_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}
+              </span>
+            {% else %}
+              <span class="drawer-account-initials" aria-hidden="true">
+                {% if user.first_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}
+              </span>
+            {% endif %}
+          </span>
+          <span class="drawer-account-meta">
+            <strong class="drawer-account-name">{{ user.get_full_name|default:user.username }}</strong>
+            <span class="drawer-account-role">
+              {% if user.is_superuser or user.tipo == 'admin' %}
+                Administrador
+              {% elif user.tipo == 'professor' %}
+                Coordenação / Docente
+              {% elif user.perfil_aluna %}
+                {{ user.perfil_aluna.get_tipo_participacao_display }}
+              {% else %}
+                Participante
+              {% endif %}
+            </span>
+          </span>
+          <i class="ti ti-chevron-right drawer-account-chevron" aria-hidden="true"></i>
+        </a>
+
+        <a href="{% url 'logout' %}" class="drawer-logout-btn">
+          <i class="ti ti-logout" aria-hidden="true"></i>
+          <span>Sair da conta</span>
+        </a>
+      {% else %}
+        <div class="drawer-guest-actions">
+          <a href="{% url 'login' %}" class="drawer-btn-primary"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
+            <i class="ti ti-login" aria-hidden="true"></i>
+            <span>Entrar na plataforma</span>
+          </a>
+          <a href="{% url 'cadastro' %}" class="drawer-btn-secondary"{% if request.resolver_match.url_name == 'cadastro' %} aria-current="page"{% endif %}>
+            <i class="ti ti-user-plus" aria-hidden="true"></i>
+            <span>Criar meu cadastro</span>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+  <!-- Ações Desktop: botões ou menu da conta (ocultas no mobile <= 900px) -->
+  <div class="navbar-actions">
+    {% if user.is_authenticated %}
+      <div class="navbar-user" id="navbarUserWrap">
+        <button
+          type="button"
+          class="navbar-user-trigger"
+          id="navbarUserTrigger"
+          aria-expanded="false"
+          aria-haspopup="menu"
+          aria-controls="navbarAccountMenu"
+        >
+          <span class="navbar-avatar">
+            {% if user.foto_perfil %}
+              <img
+                src="{{ user.foto_perfil.url }}"
+                alt="Foto de {{ user.get_full_name|default:user.username }}"
+                onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+              >
+              <span class="navbar-avatar-initials" hidden aria-hidden="true">
+                {% if user.first_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}
+              </span>
+            {% else %}
+              <span class="navbar-avatar-initials" aria-hidden="true">
+                {% if user.first_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}
+              </span>
+            {% endif %}
+          </span>
+          <span class="navbar-user-info">
+            <span class="navbar-username">{{ user.first_name|default:user.username|truncatechars:16 }}</span>
+            <span class="navbar-userrole">
+              {% if user.is_superuser or user.tipo == 'admin' %}
+                Administrador
+              {% elif user.tipo == 'professor' %}
+                Coordenação
+              {% elif user.perfil_aluna %}
+                {{ user.perfil_aluna.get_tipo_participacao_display }}
+              {% else %}
+                Participante
+              {% endif %}
+            </span>
+          </span>
+          <i class="ti ti-chevron-down navbar-user-chevron" aria-hidden="true"></i>
+        </button>
+
+        <!-- Menu Dropdown da Conta -->
+        <div class="navbar-dropdown" id="navbarAccountMenu" role="menu" aria-labelledby="navbarUserTrigger" hidden>
           <div class="dropdown-header">
-            <strong>
-              {% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}Administrador{% endif %}
-            </strong>
-            <p>{{ user.email }}</p>
+            <strong>{{ user.get_full_name|default:user.username }}</strong>
+            <span>
+              {% if user.is_superuser or user.tipo == 'admin' %}
+                Coordenação Geral &middot; Administrador
+              {% elif user.tipo == 'professor' %}
+                Equipe Docente &middot; Coordenação
+              {% elif user.perfil_aluna %}
+                {{ user.perfil_aluna.get_tipo_participacao_display }} &middot; Minha jornada
+              {% else %}
+                Participante
+              {% endif %}
+            </span>
+          </div>
+          <div class="dropdown-body">
+            {% if user.tipo == 'aluna' and not user.is_superuser %}
+              <a href="{% url 'meu_perfil' %}" class="dropdown-item" role="menuitem"><i class="ti ti-user" aria-hidden="true"></i> Meu perfil</a>
+              <a href="{% url 'meus_relatos' %}" class="dropdown-item" role="menuitem"><i class="ti ti-message-circle" aria-hidden="true"></i> Meus relatos</a>
+              <a href="{% url 'minhas_atividades' %}" class="dropdown-item" role="menuitem"><i class="ti ti-certificate" aria-hidden="true"></i> Atividades e cursos</a>
+              <a href="{% url 'minhas_fotos' %}" class="dropdown-item" role="menuitem"><i class="ti ti-photo" aria-hidden="true"></i> Minhas fotos</a>
+              <a href="{% url 'perfil_aluna' user.pk %}" class="dropdown-item" role="menuitem"><i class="ti ti-external-link" aria-hidden="true"></i> Ver perfil público</a>
+            {% else %}
+              <a href="{% url 'painel' %}" class="dropdown-item" role="menuitem"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Painel da coordenação</a>
+              <a href="{% url 'editar_perfil_professor' %}" class="dropdown-item" role="menuitem"><i class="ti ti-user-edit" aria-hidden="true"></i> Meu perfil</a>
+              <a href="{% url 'perfil_professor' user.pk %}" class="dropdown-item" role="menuitem"><i class="ti ti-external-link" aria-hidden="true"></i> Ver perfil público</a>
+            {% endif %}
           </div>
           <div class="dropdown-divider"></div>
-          {% if user.tipo == 'aluna' and not user.is_superuser %}
-            <a href="{% url 'meu_perfil' %}" class="dropdown-item"><i class="ti ti-user"></i> Minha Área</a>
-          {% else %}
-            <a href="{% url 'painel' %}" class="dropdown-item"><i class="ti ti-dashboard"></i> Meu Painel</a>
-            <a href="{% url 'editar_perfil_professor' %}" class="dropdown-item"><i class="ti ti-user-edit"></i> Editar Perfil</a>
-            <a href="{% url 'perfil_professor' user.id %}" class="dropdown-item"><i class="ti ti-user"></i> Meu Perfil Público</a>
-          {% endif %}
-          <div class="dropdown-divider"></div>
-          <a href="{% url 'logout' %}" class="dropdown-item text-danger"><i class="ti ti-logout"></i> Sair</a>
+          <div class="dropdown-footer">
+            <a href="{% url 'logout' %}" class="dropdown-item dropdown-item--danger" role="menuitem"><i class="ti ti-logout" aria-hidden="true"></i> Sair da conta</a>
+          </div>
         </div>
       </div>
     {% else %}
-      <a href="{% url 'login' %}" class="btn btn-entrar btn-sm"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
-        Entrar
+      <a href="{% url 'login' %}" class="btn-nav-entrar"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
+        <i class="ti ti-login" aria-hidden="true"></i>
+        <span>Entrar</span>
       </a>
-      <a href="{% url 'cadastro' %}" class="btn btn-rosa btn-sm"{% if request.resolver_match.url_name == 'cadastro' %} aria-current="page"{% endif %}>
-        Cadastrar-se
+      <a href="{% url 'cadastro' %}" class="btn-nav-cadastro"{% if request.resolver_match.url_name == 'cadastro' %} aria-current="page"{% endif %}>
+        <i class="ti ti-user-plus" aria-hidden="true"></i>
+        <span>Cadastrar-se</span>
       </a>
     {% endif %}
   </div>
   </div> <!-- /.navbar-collapse -->
+  </div> <!-- /.navbar-inner -->
 
 </nav>
 

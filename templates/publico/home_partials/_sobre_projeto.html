@@ -34,11 +34,46 @@
         </a>
       </div>
 
-      <figure class="home-intro-media">
-        {% if sobre_foto.estatico %}
-          <img src="{% static sobre_foto.url %}" alt="{{ sobre_foto.legenda }}" loading="lazy" decoding="async">
-        {% else %}
-          <img src="{{ sobre_foto.url }}" alt="{{ sobre_foto.legenda }}" loading="lazy" decoding="async">
+      <figure class="home-intro-media home-rotator" data-home-rotator data-interval="6500" data-start-index="2" aria-label="Registros institucionais do projeto">
+        {% for foto in carrossel %}
+          {% if foto.estatico %}
+            <img
+              src="{% static foto.url %}"
+              alt="{{ foto.legenda }}"
+              class="home-rotator-slide {% if forloop.counter0 == 2 or forloop.first and carrossel|length < 3 %}is-active{% endif %}"
+              data-caption="{{ foto.legenda }}"
+              loading="lazy"
+              decoding="async"
+            >
+          {% else %}
+            <img
+              src="{{ foto.url }}"
+              alt="{{ foto.legenda }}"
+              class="home-rotator-slide {% if forloop.counter0 == 2 or forloop.first and carrossel|length < 3 %}is-active{% endif %}"
+              data-caption="{{ foto.legenda }}"
+              loading="lazy"
+              decoding="async"
+            >
+          {% endif %}
+        {% empty %}
+          <img src="{% static 'img/carrossel_3.webp' %}" alt="Segunda Entrega dos Certificados" class="home-rotator-slide is-active" data-caption="Segunda Entrega dos Certificados" loading="lazy" decoding="async">
+        {% endfor %}
+
+        {% if carrossel|length > 1 %}
+        <figcaption class="home-intro-media-bar">
+          <span class="home-intro-media-caption" data-rotator-caption>{{ sobre_foto.legenda }}</span>
+          <div class="home-rotator-dots" role="tablist" aria-label="Selecionar registro do projeto">
+            {% for foto in carrossel %}
+              <button
+                type="button"
+                class="home-rotator-dot {% if forloop.counter0 == 2 or forloop.first and carrossel|length < 3 %}is-active{% endif %}"
+                data-rotator-dot="{{ forloop.counter0 }}"
+                aria-label="Ver foto {{ forloop.counter }}: {{ foto.legenda }}"
+                aria-pressed="{% if forloop.counter0 == 2 or forloop.first and carrossel|length < 3 %}true{% else %}false{% endif %}"
+              ></button>
+            {% endfor %}
+          </div>
+        </figcaption>
         {% endif %}
       </figure>
     </div>

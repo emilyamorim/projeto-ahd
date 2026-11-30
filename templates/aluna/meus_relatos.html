@@ -242,10 +242,23 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<div class="relatos-topo">
-  <h2><i class="ti ti-message-circle"></i> Meus relatos</h2>
-  <p>Compartilhe suas vivências, aprendizados e como o projeto está impactando a sua trajetória.</p>
-</div>
+<header class="aluna-page-header">
+  <div class="aluna-page-header-text">
+    <div class="aluna-breadcrumb" aria-label="Localização">
+      <span>Minha jornada no AHD</span>
+      <span aria-hidden="true">/</span>
+      <strong>Meus relatos</strong>
+    </div>
+    <h1 class="aluna-page-title">Meus relatos</h1>
+    <p class="aluna-page-sub">
+      Compartilhe suas vivências, aprendizados e como o projeto está impactando a sua trajetória.
+    </p>
+  </div>
+  <a href="{% url 'perfil_aluna' request.user.pk %}" class="aluna-btn-publico">
+    <i class="ti ti-external-link" aria-hidden="true"></i>
+    <span>Ver perfil público</span>
+  </a>
+</header>
 
 <!-- Novo Relato -->
 <div class="panel-card" style="margin-bottom: 24px;">

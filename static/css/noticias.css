@@ -783,6 +783,10 @@
   gap: 28px;
 }
 
+.noticias-skeleton-grid[hidden] {
+  display: none !important;
+}
+
 .noticia-skeleton-card {
   background: #FFFFFF;
   border: 1px solid var(--ahd-borda);

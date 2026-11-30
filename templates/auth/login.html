@@ -8,66 +8,40 @@
 {% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{% url 'login' %}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/login.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/login.css' %}?v=3">
 {% endblock %}
 
 {% block content %}
 <div class="login-page">
-  <div class="login-shell">
+  <div class="login-shell login-shell--clean">
 
-    <!-- COLUNA ESQUERDA: CONTEXTO INSTITUCIONAL -->
-    <aside class="login-aside" aria-label="Informações institucionais do projeto">
-      <div class="page-header-sparkles" aria-hidden="true">
-        <svg class="page-header-sparkle" style="top:10%; left:8%; width:16px; --dur:6.4s; --delay:0s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
-        <svg class="page-header-sparkle soft" style="top:22%; right:10%; width:13px; --dur:7.4s; --delay:1.2s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
-        <svg class="page-header-sparkle soft" style="bottom:18%; left:14%; width:12px; --dur:8s; --delay:2s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
-      </div>
-
+    <!-- COLUNA ESQUERDA: IDENTIDADE INSTITUCIONAL LIMPA -->
+    <aside class="login-aside login-aside--clean" aria-label="Informações institucionais do projeto">
       <div class="login-aside-content">
-        <span class="login-aside-kicker">
-          <i class="ti ti-sparkles" aria-hidden="true"></i>
-          ACESSO À PLATAFORMA
-        </span>
+        <img
+          src="{% static 'img/logo_vertical_branco.webp' %}"
+          alt="Ampliando Horizontes Digitais"
+          class="login-aside-logo"
+        >
 
         <h2 class="login-aside-title">
           Ampliando horizontes em <span>ciência e tecnologia.</span>
         </h2>
 
         <p class="login-aside-desc">
-          Espaço institucional dedicado às participantes, bolsistas e docentes do
-          <strong>IFRN Campus Canguaretama</strong> para acompanhar trajetórias, compartilhar relatos
-          e registrar atividades do projeto.
+          Acompanhe sua trajetória, compartilhe relatos e registre atividades no projeto.
         </p>
 
-        <figure class="login-aside-media">
-          <img
-            src="{% static 'img/carrossel_2.webp' %}"
-            alt="Participantes do projeto Ampliando Horizontes Digitais em atividade coletiva"
-            loading="lazy"
-          >
-          <figcaption>
-            <i class="ti ti-camera" aria-hidden="true"></i>
-            <span>Encontro das participantes &mdash; Litoral Sul Potiguar</span>
-          </figcaption>
-        </figure>
-
-        <div class="login-aside-badges" aria-label="Realização e apoio">
-          <span><i class="ti ti-building-community" aria-hidden="true"></i> IFRN Campus Canguaretama</span>
-          <span><i class="ti ti-award" aria-hidden="true"></i> Apoio CNPq</span>
-        </div>
+        <p class="login-aside-meta">IFRN Campus Canguaretama &middot; Apoio CNPq</p>
       </div>
     </aside>
 
-    <!-- COLUNA DIREITA: CARD DE AUTENTICAÇÃO -->
+    <!-- COLUNA DIREITA: CARD DE AUTENTICAÇÃO SIMPLES E LIMPO -->
     <section class="login-card" aria-labelledby="login-heading">
       <div class="login-card-header">
-        <span class="login-card-eyebrow">
-          <i class="ti ti-shield-lock" aria-hidden="true"></i>
-          ÁREA DA PARTICIPANTE E COORDENAÇÃO
-        </span>
-        <h1 id="login-heading" class="login-card-title">Entrar no projeto</h1>
+        <h1 id="login-heading" class="login-card-title">Entrar</h1>
         <p class="login-card-subtitle">
-          Acesse com o e-mail e a senha cadastrados após a aprovação do seu acesso pela coordenação.
+          Acesse com o e-mail e a senha cadastrados.
         </p>
       </div>
 
@@ -178,23 +152,15 @@
           <!-- Botão principal -->
           <button type="submit" id="loginSubmitBtn" class="login-submit-btn">
             <span class="login-btn-label">Entrar</span>
-            <i class="ti ti-arrow-right login-btn-icon" aria-hidden="true"></i>
             <span class="login-btn-spinner" aria-hidden="true" hidden></span>
           </button>
         </form>
 
-        <!-- Rodapé do card: caminho para cadastro -->
-        <div class="login-footer-box">
-          <div class="login-divider" aria-hidden="true">
-            <span>Ainda não tem acesso?</span>
-          </div>
-          <p class="login-footer-hint">
-            Solicite seu cadastro no projeto e aguarde a aprovação da coordenação.
-          </p>
-          <a href="{% url 'cadastro' %}" class="login-register-btn">
-            Criar meu cadastro <i class="ti ti-arrow-right" aria-hidden="true"></i>
-          </a>
-        </div>
+        <!-- Rodapé limpo: link para cadastro -->
+        <p class="login-footer-simple">
+          Ainda não tem acesso?
+          <a href="{% url 'cadastro' %}">Criar meu cadastro</a>
+        </p>
       </div>
     </section>
 

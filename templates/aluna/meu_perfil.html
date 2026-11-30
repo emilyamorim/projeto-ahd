@@ -5,17 +5,17 @@
 {% block nav_perfil %}active{% endblock %}
 
 {% block dashboard_content %}
-<!-- CABEÇALHO INDEPENDENTE DA PÁGINA -->
+<!-- CABEÇALHO INSTITUCIONAL DA PÁGINA -->
 <header class="aluna-page-header">
-  <div>
+  <div class="aluna-page-header-text">
     <div class="aluna-breadcrumb" aria-label="Localização">
-      <span>Minha área</span>
+      <span>Minha jornada no AHD</span>
       <span aria-hidden="true">/</span>
       <strong>Meu perfil</strong>
     </div>
     <h1 class="aluna-page-title">Meu perfil</h1>
     <p class="aluna-page-sub">
-      Gerencie suas informações pessoais, sua apresentação pública e seus links acadêmicos.
+      Construa sua identidade, compartilhe suas experiências e valorize sua trajetória na ciência e na tecnologia.
     </p>
   </div>
 
@@ -32,13 +32,14 @@
   <!-- SEÇÃO 1: FOTOGRAFIA DE PERFIL -->
   <section class="aluna-section" aria-labelledby="sec-foto-title">
     <div class="aluna-section-head">
-      <div>
-        <h2 id="sec-foto-title" class="aluna-section-title">
-          <i class="ti ti-camera" aria-hidden="true"></i> Fotografia de perfil
-        </h2>
-        <p class="aluna-section-desc">
-          Escolha uma foto nítida para identificar sua trajetória no projeto.
-        </p>
+      <div class="aluna-sec-head-main">
+        <span class="aluna-sec-icon" aria-hidden="true"><i class="ti ti-camera"></i></span>
+        <div>
+          <h2 id="sec-foto-title" class="aluna-section-title">Fotografia de perfil</h2>
+          <p class="aluna-section-desc">
+            Escolha uma foto nítida para identificar sua trajetória no projeto.
+          </p>
+        </div>
       </div>
       <span class="aluna-vis-tag aluna-vis-tag--publico">
         <i class="ti ti-world" aria-hidden="true"></i> Público no perfil
@@ -113,13 +114,14 @@
   <!-- SEÇÃO 2: DADOS PESSOAIS -->
   <section class="aluna-section" aria-labelledby="sec-dados-title">
     <div class="aluna-section-head">
-      <div>
-        <h2 id="sec-dados-title" class="aluna-section-title">
-          <i class="ti ti-id" aria-hidden="true"></i> Dados pessoais e acadêmicos
-        </h2>
-        <p class="aluna-section-desc">
-          Mantenha seus dados atualizados. Sua data de nascimento é sempre privada.
-        </p>
+      <div class="aluna-sec-head-main">
+        <span class="aluna-sec-icon aluna-sec-icon--azul" aria-hidden="true"><i class="ti ti-id-badge-2"></i></span>
+        <div>
+          <h2 id="sec-dados-title" class="aluna-section-title">Dados pessoais e acadêmicos</h2>
+          <p class="aluna-section-desc">
+            Mantenha seus dados atualizados. Sua data de nascimento é sempre privada.
+          </p>
+        </div>
       </div>
       <span class="aluna-vis-tag aluna-vis-tag--privado">
         <i class="ti ti-shield-lock" aria-hidden="true"></i> Nascimento privado
@@ -218,13 +220,14 @@
   <!-- SEÇÃO 3: MINHA APRESENTAÇÃO -->
   <section class="aluna-section" aria-labelledby="sec-bio-title">
     <div class="aluna-section-head">
-      <div>
-        <h2 id="sec-bio-title" class="aluna-section-title">
-          <i class="ti ti-sparkles" aria-hidden="true"></i> Minha apresentação
-        </h2>
-        <p class="aluna-section-desc">
-          Conte um pouco sobre você, o que despertou seu interesse pela tecnologia e o que está aprendendo no projeto.
-        </p>
+      <div class="aluna-sec-head-main">
+        <span class="aluna-sec-icon" aria-hidden="true"><i class="ti ti-sparkles"></i></span>
+        <div>
+          <h2 id="sec-bio-title" class="aluna-section-title">Minha apresentação</h2>
+          <p class="aluna-section-desc">
+            Conte um pouco sobre você, seus interesses e o que está aprendendo no projeto.
+          </p>
+        </div>
       </div>
       <span class="aluna-vis-tag aluna-vis-tag--publico">
         <i class="ti ti-world" aria-hidden="true"></i> Público no perfil
@@ -238,8 +241,8 @@
         id="bio"
         class="aluna-textarea"
         maxlength="1000"
-        rows="4"
-        placeholder="Ex.: Sou estudante do Ensino Médio, participo do eixo de Robótica Educacional e gosto de aprender programação e ciência..."
+        rows="5"
+        placeholder="Conte sobre seus interesses, curiosidades, projetos ou experiências que você está vivendo no Ampliando Horizontes Digitais..."
       >{{ user.bio }}</textarea>
 
       <div class="aluna-bio-toolbar">
@@ -259,13 +262,14 @@
   <!-- SEÇÃO 4: REDES SOCIAIS E PORTFÓLIO -->
   <section class="aluna-section" aria-labelledby="sec-links-title">
     <div class="aluna-section-head">
-      <div>
-        <h2 id="sec-links-title" class="aluna-section-title">
-          <i class="ti ti-link" aria-hidden="true"></i> Redes sociais e portfólio
-        </h2>
-        <p class="aluna-section-desc">
-          Todos os links abaixo são opcionais e devem começar com <code>https://</code> ou <code>http://</code>.
-        </p>
+      <div class="aluna-sec-head-main">
+        <span class="aluna-sec-icon aluna-sec-icon--azul" aria-hidden="true"><i class="ti ti-world-www"></i></span>
+        <div>
+          <h2 id="sec-links-title" class="aluna-section-title">Redes sociais e portfólio</h2>
+          <p class="aluna-section-desc">
+            Todos os links abaixo são opcionais e devem começar com <code>https://</code> ou <code>http://</code>.
+          </p>
+        </div>
       </div>
       <span class="aluna-vis-tag aluna-vis-tag--publico">
         <i class="ti ti-world" aria-hidden="true"></i> Opcional &middot; Público
@@ -330,13 +334,14 @@
   <!-- SEÇÃO 5: INFORMAÇÕES DA CONTA -->
   <section class="aluna-section" aria-labelledby="sec-conta-title">
     <div class="aluna-section-head">
-      <div>
-        <h2 id="sec-conta-title" class="aluna-section-title">
-          <i class="ti ti-shield-lock" aria-hidden="true"></i> Informações da conta
-        </h2>
-        <p class="aluna-section-desc">
-          Seu endereço de acesso é privado e nunca aparece publicamente na plataforma.
-        </p>
+      <div class="aluna-sec-head-main">
+        <span class="aluna-sec-icon aluna-sec-icon--roxo" aria-hidden="true"><i class="ti ti-shield-lock"></i></span>
+        <div>
+          <h2 id="sec-conta-title" class="aluna-section-title">Informações da conta</h2>
+          <p class="aluna-section-desc">
+            Seu endereço de acesso é privado e nunca aparece publicamente na plataforma.
+          </p>
+        </div>
       </div>
       <span class="aluna-vis-tag aluna-vis-tag--privado">
         <i class="ti ti-lock" aria-hidden="true"></i> Privado

@@ -69,6 +69,11 @@ urlpatterns = [
         views.perfil_professor_view,
         name="perfil_professor",
     ),
+    path(
+        "equipe/<slug:slug>/",
+        views.perfil_equipe_view,
+        name="perfil_equipe",
+    ),
 
     # ----------------------------------------------------------
     # AUTENTICAÇÃO (login, cadastro, senha)

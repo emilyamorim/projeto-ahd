@@ -10,6 +10,64 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    // Carrossel suave das imagens principais no Hero de Sobre
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('[data-sobre-rotator]').forEach(function (container) {
+      var slides = Array.prototype.slice.call(container.querySelectorAll('.sobre-rotator-slide'));
+      if (slides.length <= 1) return;
+      var dots = Array.prototype.slice.call(container.querySelectorAll('[data-rotator-dot]'));
+      var captionEl = container.querySelector('[data-rotator-caption]');
+      var intervalMs = parseInt(container.getAttribute('data-interval') || '5000', 10);
+      var startIdx = parseInt(container.getAttribute('data-start-index') || '0', 10);
+      var current = startIdx % slides.length;
+      var timer = null;
+
+      function goTo(index) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach(function (img, idx) {
+          img.classList.toggle('is-active', idx === current);
+        });
+        dots.forEach(function (dot, idx) {
+          var active = idx === current;
+          dot.classList.toggle('is-active', active);
+          dot.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        if (captionEl && slides[current]) {
+          captionEl.textContent = slides[current].getAttribute('data-caption') || slides[current].alt || '';
+        }
+      }
+
+      function stopAuto() {
+        if (timer) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      function startAuto() {
+        if (reduceMotion) return;
+        stopAuto();
+        timer = window.setInterval(function () {
+          goTo(current + 1);
+        }, intervalMs);
+      }
+
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          goTo(parseInt(dot.getAttribute('data-rotator-dot') || '0', 10));
+          startAuto();
+        });
+      });
+
+      container.addEventListener('mouseenter', stopAuto);
+      container.addEventListener('mouseleave', startAuto);
+      container.addEventListener('focusin', stopAuto);
+      container.addEventListener('focusout', startAuto);
+
+      goTo(current);
+      startAuto();
+    });
+
     var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.sobre-tab-btn'));
     var tabPanels = Array.prototype.slice.call(document.querySelectorAll('.sobre-panel'));
     var validTabs = ['projeto', 'eixos', 'time', 'identidade'];

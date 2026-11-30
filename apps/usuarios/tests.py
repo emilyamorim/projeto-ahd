@@ -854,6 +854,92 @@ class PainelCoordenacaoTests(TestCase):
         self.assertEqual(self.admin.tipo, 'admin')
 
 
+class PerfilPublicoDocenteTests(TestCase):
+    """Testes funcionais e de privacidade do Perfil Público Docente."""
+
+    def setUp(self):
+        self.prof = Usuario.objects.create_user(
+            username='docente.privado@ifrn.edu.br',
+            email='docente.privado@ifrn.edu.br',
+            password='SenhaForte!2026',
+            first_name='Tatiana',
+            last_name='Amaral',
+            tipo='professor',
+            cargo='Professora pesquisadora',
+            instituicao='IFRN Campus Canguaretama',
+            cidade='Canguaretama',
+            bio='Atuação em informática aplicada à educação e robótica.',
+            link_lattes='http://lattes.cnpq.br/1234567890',
+            link_github='https://github.com/tatiana-ahd',
+        )
+        self.colega = Usuario.objects.create_user(
+            username='colega.equipe@ifrn.edu.br',
+            email='colega.equipe@ifrn.edu.br',
+            password='SenhaForte!2026',
+            first_name='Bruna',
+            last_name='Mendes',
+            tipo='professor',
+            cargo='Docente colaboradora',
+        )
+        self.inativo = Usuario.objects.create_user(
+            username='inativo@ifrn.edu.br',
+            email='inativo@ifrn.edu.br',
+            password='SenhaForte!2026',
+            first_name='Inativo',
+            last_name='Teste',
+            tipo='professor',
+            is_active=False,
+        )
+
+    def test_perfil_visitante_privacidade_sem_email_e_sem_dados_ficticios(self):
+        resp = self.client.get(reverse('perfil_professor', args=[self.prof.pk]))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+
+        # Identidade e dados reais visíveis
+        self.assertIn('Tatiana Amaral', html)
+        self.assertIn('Professora pesquisadora', html)
+        self.assertIn('IFRN Campus Canguaretama', html)
+        self.assertIn('Atuação em informática aplicada à educação e robótica.', html)
+        self.assertIn('Currículo Lattes', html)
+        self.assertIn('GitHub', html)
+        self.assertIn('Voltar para Nosso time', html)
+        self.assertIn('?aba=time', html)
+
+        # Privacidade: e-mail de autenticação NUNCA exposto publicamente
+        self.assertNotIn('docente.privado@ifrn.edu.br', html)
+        self.assertNotIn('Editar perfil', html)
+
+        # Sem atividades fictícias fixadas no código
+        self.assertNotIn('Idealização e aprovação do projeto', html)
+        self.assertNotIn('Formação de Bolsistas e Cursistas', html)
+
+        # Colega ativo aparece e o próprio perfil NÃO aparece em outros integrantes
+        self.assertIn('Bruna Mendes', html)
+        self.assertNotIn('Inativo Teste', html)
+        outros = resp.context['outros_professores']
+        self.assertTrue(all(o['pk'] != self.prof.pk for o in outros))
+
+    def test_perfil_proprietario_exibe_edicao_e_estados_vazios_orientados(self):
+        self.prof.bio = ''
+        self.prof.link_lattes = ''
+        self.prof.link_github = ''
+        self.prof.save()
+
+        self.client.force_login(self.prof)
+        resp = self.client.get(reverse('perfil_professor', args=[self.prof.pk]))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        self.assertIn('Editar perfil', html)
+        self.assertIn('Adicionar minha biografia', html)
+        self.assertIn('Adicionar links', html)
+
+    def test_perfil_inativo_retorna_404(self):
+        resp = self.client.get(reverse('perfil_professor', args=[self.inativo.pk]))
+        self.assertEqual(resp.status_code, 404)
+
+
+
 
 
 

@@ -9,7 +9,7 @@
 {% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{% url 'sobre' %}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/sobre.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/sobre.css' %}?v=11">
 {% endblock %}
 
 {% block content %}
@@ -60,14 +60,53 @@
         </div>
       </div>
 
-      <figure class="sobre-hero-media">
-        <img
-          src="{% static 'img/carrossel_1.webp' %}"
-          alt="Reunião das bolsistas e equipe do projeto Ampliando Horizontes Digitais no IFRN Campus Canguaretama"
-        >
+      <figure class="sobre-hero-media" data-sobre-rotator data-interval="5000" aria-label="Destaques fotográficos do projeto">
+        {% for foto in carrossel %}
+          {% if foto.estatico %}
+            <img
+              src="{% static foto.url %}"
+              alt="{{ foto.legenda }}"
+              class="sobre-rotator-slide {% if forloop.first %}is-active{% endif %}"
+              data-caption="{{ foto.legenda }}"
+              {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+              decoding="async"
+            >
+          {% else %}
+            <img
+              src="{{ foto.url }}"
+              alt="{{ foto.legenda }}"
+              class="sobre-rotator-slide {% if forloop.first %}is-active{% endif %}"
+              data-caption="{{ foto.legenda }}"
+              {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+              decoding="async"
+            >
+          {% endif %}
+        {% empty %}
+          <img
+            src="{% static 'img/carrossel_1.webp' %}"
+            alt="Reunião das bolsistas e equipe do projeto Ampliando Horizontes Digitais no IFRN Campus Canguaretama"
+            class="sobre-rotator-slide is-active"
+            data-caption="Reunião das Bolsistas — IFRN Campus Canguaretama"
+          >
+        {% endfor %}
         <figcaption>
-          <i class="ti ti-camera" aria-hidden="true"></i>
-          <span>Reunião das Bolsistas &mdash; IFRN Campus Canguaretama</span>
+          <div class="sobre-caption-text">
+            <i class="ti ti-camera" aria-hidden="true"></i>
+            <span data-rotator-caption>{% if carrossel %}{{ carrossel.0.legenda }}{% else %}Reunião das Bolsistas &mdash; IFRN Campus Canguaretama{% endif %}</span>
+          </div>
+          {% if carrossel|length > 1 %}
+          <div class="sobre-rotator-dots" role="tablist" aria-label="Selecionar foto em destaque">
+            {% for foto in carrossel %}
+              <button
+                type="button"
+                class="sobre-rotator-dot {% if forloop.first %}is-active{% endif %}"
+                data-rotator-dot="{{ forloop.counter0 }}"
+                aria-label="Ver foto {{ forloop.counter }}: {{ foto.legenda }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+              ></button>
+            {% endfor %}
+          </div>
+          {% endif %}
         </figcaption>
       </figure>
     </div>
@@ -143,34 +182,9 @@
     {% include 'publico/sobre_partials/_tab_equipe.html' %}
     {% include 'publico/sobre_partials/_tab_identidade.html' %}
   </div>
-
-  <!-- 4. CHAMADA FINAL DE CONTINUIDADE -->
-  <section class="sobre-cta-wrap" aria-label="Explorar mais conteúdos do projeto">
-    <div class="sobre-cta-card">
-      <div class="sobre-cta-text">
-        <h2>Conheça as histórias por trás dessa transformação.</h2>
-        <p>
-          Explore as trajetórias das participantes, acompanhe as notícias do projeto e visite a galeria
-          de fotografias das atividades realizadas.
-        </p>
-      </div>
-
-      <div class="sobre-cta-actions">
-        <a href="{% url 'historico' %}" class="sobre-cta-btn-primary">
-          Conhecer as alunas <i class="ti ti-arrow-right" aria-hidden="true"></i>
-        </a>
-        <a href="{% url 'noticias' %}" class="sobre-cta-btn-secondary">
-          <i class="ti ti-news" aria-hidden="true"></i> Notícias
-        </a>
-        <a href="{% url 'fotos' %}" class="sobre-cta-btn-secondary">
-          <i class="ti ti-photo" aria-hidden="true"></i> Fotos
-        </a>
-      </div>
-    </div>
-  </section>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/sobre.js' %}?v=3"></script>
+<script src="{% static 'js/sobre.js' %}?v=5"></script>
 {% endblock %}
