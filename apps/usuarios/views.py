@@ -15,6 +15,7 @@ from django.urls import reverse
 from config.audit import registrar_auditoria
 from config.media_utils import otimizar_imagem_upload, validar_imagem_real
 from config.ratelimit import excedeu_limite
+from .forms import NovaSenhaDiferenteForm
 from .models import AlunaPerfil, Eixo
 
 logger = logging.getLogger(__name__)
@@ -570,6 +571,8 @@ def redefinir_senha_enviado_view(request):
 
 class CustomPasswordResetConfirmView(PasswordResetConfirmView):
     """Definição de nova senha com proteção de cabeçalhos e notificação de segurança."""
+
+    form_class = NovaSenhaDiferenteForm
 
     def dispatch(self, *args, **kwargs):
         response = super().dispatch(*args, **kwargs)
@@ -1180,6 +1183,9 @@ def gerenciar_usuarios_view(request):
                 if nova_senha:
                     if len(nova_senha) < 8:
                         messages.error(request, 'A nova senha deve ter pelo menos 8 caracteres.')
+                        return redirect('gerenciar_usuarios')
+                    if alvo.check_password(nova_senha):
+                        messages.error(request, 'A nova senha não pode ser igual à senha atual deste usuário.')
                         return redirect('gerenciar_usuarios')
                     try:
                         validate_password(nova_senha, user=alvo)

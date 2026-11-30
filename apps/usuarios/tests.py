@@ -626,6 +626,33 @@ class RecuperarSenhaTests(TestCase):
         self.assertEqual(resp_bad.status_code, 200)
         self.assertIn('Este link não está mais disponível.', resp_bad.content.decode('utf-8'))
 
+    def test_redefinicao_rejeita_senha_igual_a_atual(self):
+        from django.contrib.auth.tokens import default_token_generator
+        from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
+
+        uid = urlsafe_base64_encode(force_bytes(self.aluna_pendente.pk))
+        token = default_token_generator.make_token(self.aluna_pendente)
+        url_confirm = reverse('redefinir_senha_confirmar', kwargs={'uidb64': uid, 'token': token})
+        resp_open = self.client.get(url_confirm, follow=True)
+        url_set = resp_open.redirect_chain[-1][0]
+
+        resp = self.client.post(
+            url_set,
+            {'new_password1': 'SenhaAntiga2026!', 'new_password2': 'SenhaAntiga2026!'},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('não pode ser igual à senha atual', resp.content.decode('utf-8'))
+        self.aluna_pendente.refresh_from_db()
+        self.assertTrue(self.aluna_pendente.check_password('SenhaAntiga2026!'))
+
+        # O link continua válido: uma senha diferente é aceita em seguida
+        resp_ok = self.client.post(
+            url_set,
+            {'new_password1': 'NovaSenhaForte2026!', 'new_password2': 'NovaSenhaForte2026!'},
+        )
+        self.assertRedirects(resp_ok, reverse('redefinir_senha_concluido'))
+
 
 class AreaAlunaPerfilTests(TestCase):
     def setUp(self):

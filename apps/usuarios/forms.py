@@ -1,5 +1,19 @@
 from django import forms
+from django.contrib.auth.forms import SetPasswordForm
 from .models import Usuario, AlunaPerfil, Eixo
+
+
+class NovaSenhaDiferenteForm(SetPasswordForm):
+    """Definição de nova senha que impede reutilizar a senha atual."""
+
+    def clean_new_password1(self):
+        senha = self.cleaned_data.get('new_password1')
+        if senha and self.user.has_usable_password() and self.user.check_password(senha):
+            raise forms.ValidationError(
+                'A nova senha não pode ser igual à senha atual. Escolha uma senha diferente.',
+                code='senha_igual_atual',
+            )
+        return senha
 
 class CadastroAlunaForm(forms.ModelForm):
     # Campos que vão direto para Usuario
