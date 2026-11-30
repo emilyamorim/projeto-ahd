@@ -3,30 +3,211 @@ import django.db.models.deletion
 from django.utils.text import slugify
 
 
-def popular_slugs_noticias(apps, schema_editor):
-    Noticia = apps.get_model('conteudo', 'Noticia')
+def _popular_slugs_sql(cursor):
+    cursor.execute('SELECT id, titulo, slug FROM conteudo_noticia ORDER BY id')
+    linhas = cursor.fetchall()
     usados = set()
-    for noticia in Noticia.objects.all().order_by('id'):
-        base = (slugify(noticia.titulo or '') or f'noticia-{noticia.id}')[:200]
+    para_atualizar = []
+
+    for nid, titulo, slug_atual in linhas:
+        slug_limpo = (slug_atual or '').strip()
+        if slug_limpo and slug_limpo not in usados:
+            usados.add(slug_limpo)
+            continue
+
+        base = (slugify(titulo or '') or f'noticia-{nid}')[:200]
         candidato = base
         idx = 2
-        while candidato in usados or Noticia.objects.filter(slug=candidato).exclude(pk=noticia.pk).exists():
+        while candidato in usados:
             candidato = f'{base[:192]}-{idx}'
             idx += 1
         usados.add(candidato)
-        noticia.slug = candidato
-        noticia.save(update_fields=['slug'])
+        para_atualizar.append((candidato, nid))
+
+    for slug_novo, nid in para_atualizar:
+        cursor.execute('UPDATE conteudo_noticia SET slug = %s WHERE id = %s', [slug_novo, nid])
 
 
-def reverter_slugs(apps, schema_editor):
-    pass
+def _aplicar_postgresql(schema_editor):
+    with schema_editor.connection.cursor() as cursor:
+        # 1. Novos campos em conteudo_categorianoticia (idempotente)
+        cursor.execute(
+            """
+            ALTER TABLE "conteudo_categorianoticia"
+                ADD COLUMN IF NOT EXISTS "cor" varchar(20) NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS "descricao" varchar(200) NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS "icone" varchar(40) NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS "ordem" smallint NOT NULL DEFAULT 0 CHECK ("ordem" >= 0);
+            """
+        )
+
+        # 2. Novos campos em conteudo_noticia (idempotente)
+        cursor.execute(
+            """
+            ALTER TABLE "conteudo_noticia"
+                ADD COLUMN IF NOT EXISTS "alt_capa" varchar(200) NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS "atualizado_em" timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                ADD COLUMN IF NOT EXISTS "creditos_capa" varchar(160) NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS "destaque" boolean NOT NULL DEFAULT FALSE,
+                ADD COLUMN IF NOT EXISTS "legenda_capa" varchar(240) NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS "meta_description" varchar(160) NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS "palavras_chave" varchar(255) NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS "resumo" text NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS "slug" varchar(220) NOT NULL DEFAULT '',
+                ADD COLUMN IF NOT EXISTS "status" varchar(20) NOT NULL DEFAULT 'publicada',
+                ADD COLUMN IF NOT EXISTS "subtitulo" varchar(255) NOT NULL DEFAULT '';
+            """
+        )
+
+        # 3. Popula slugs vazios ou duplicados antes da constraint UNIQUE
+        _popular_slugs_sql(cursor)
+
+        # 4. Constraint UNIQUE em conteudo_noticia.slug (se ainda não existir)
+        cursor.execute(
+            """
+            DO $$
+            BEGIN
+                IF NOT EXISTS (
+                    SELECT 1
+                    FROM pg_constraint c
+                    JOIN pg_class t ON c.conrelid = t.oid
+                    JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = ANY(c.conkey)
+                    WHERE t.relname = 'conteudo_noticia'
+                      AND c.contype = 'u'
+                      AND a.attname = 'slug'
+                ) THEN
+                    ALTER TABLE "conteudo_noticia"
+                        ADD CONSTRAINT "conteudo_noticia_slug_uniq" UNIQUE ("slug");
+                END IF;
+            END
+            $$;
+            """
+        )
+
+        # 5. Índices de consulta em conteudo_noticia (idempotente)
+        cursor.execute(
+            'CREATE INDEX IF NOT EXISTS "conteudo_noticia_data_idx" ON "conteudo_noticia" ("data");'
+        )
+        cursor.execute(
+            'CREATE INDEX IF NOT EXISTS "conteudo_noticia_destaque_idx" ON "conteudo_noticia" ("destaque");'
+        )
+        cursor.execute(
+            'CREATE INDEX IF NOT EXISTS "conteudo_noticia_status_idx" ON "conteudo_noticia" ("status");'
+        )
+        cursor.execute(
+            'CREATE INDEX IF NOT EXISTS "conteudo_noticia_slug_3053c1d0_like" '
+            'ON "conteudo_noticia" ("slug" varchar_pattern_ops);'
+        )
+
+        # 6. Tabela conteudo_noticiaimagem (idempotente)
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS "conteudo_noticiaimagem" (
+                "id" bigint NOT NULL PRIMARY KEY GENERATED BY DEFAULT AS IDENTITY,
+                "imagem" varchar(100) NOT NULL,
+                "alt" varchar(200) NOT NULL DEFAULT '',
+                "legenda" varchar(240) NOT NULL DEFAULT '',
+                "creditos" varchar(160) NOT NULL DEFAULT '',
+                "ordem" smallint NOT NULL DEFAULT 0 CHECK ("ordem" >= 0),
+                "criado_em" timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                "noticia_id" bigint NOT NULL REFERENCES "conteudo_noticia" ("id")
+                    ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
+            );
+            """
+        )
+        cursor.execute(
+            'CREATE INDEX IF NOT EXISTS "conteudo_noticiaimagem_noticia_id_idx" '
+            'ON "conteudo_noticiaimagem" ("noticia_id");'
+        )
+
+
+def _colunas_existentes(connection, tabela):
+    with connection.cursor() as cursor:
+        return {col.name for col in connection.introspection.get_table_description(cursor, tabela)}
+
+
+def _aplicar_sqlite(schema_editor):
+    conn = schema_editor.connection
+    tabelas = set(conn.introspection.table_names())
+
+    cat_cols = _colunas_existentes(conn, 'conteudo_categorianoticia')
+    not_cols = _colunas_existentes(conn, 'conteudo_noticia')
+
+    with conn.cursor() as cursor:
+        for col, ddl in [
+            ('cor', "varchar(20) NOT NULL DEFAULT ''"),
+            ('descricao', "varchar(200) NOT NULL DEFAULT ''"),
+            ('icone', "varchar(40) NOT NULL DEFAULT ''"),
+            ('ordem', "smallint unsigned NOT NULL DEFAULT 0"),
+        ]:
+            if col not in cat_cols:
+                cursor.execute(f'ALTER TABLE "conteudo_categorianoticia" ADD COLUMN "{col}" {ddl}')
+
+        for col, ddl in [
+            ('alt_capa', "varchar(200) NOT NULL DEFAULT ''"),
+            ('atualizado_em', "datetime NOT NULL DEFAULT CURRENT_TIMESTAMP"),
+            ('creditos_capa', "varchar(160) NOT NULL DEFAULT ''"),
+            ('destaque', "bool NOT NULL DEFAULT 0"),
+            ('legenda_capa', "varchar(240) NOT NULL DEFAULT ''"),
+            ('meta_description', "varchar(160) NOT NULL DEFAULT ''"),
+            ('palavras_chave', "varchar(255) NOT NULL DEFAULT ''"),
+            ('resumo', "text NOT NULL DEFAULT ''"),
+            ('slug', "varchar(220) NOT NULL DEFAULT ''"),
+            ('status', "varchar(20) NOT NULL DEFAULT 'publicada'"),
+            ('subtitulo', "varchar(255) NOT NULL DEFAULT ''"),
+        ]:
+            if col not in not_cols:
+                cursor.execute(f'ALTER TABLE "conteudo_noticia" ADD COLUMN "{col}" {ddl}')
+
+        _popular_slugs_sql(cursor)
+
+        cursor.execute(
+            'CREATE UNIQUE INDEX IF NOT EXISTS "conteudo_noticia_slug_uniq" ON "conteudo_noticia" ("slug")'
+        )
+        cursor.execute(
+            'CREATE INDEX IF NOT EXISTS "conteudo_noticia_data_idx" ON "conteudo_noticia" ("data")'
+        )
+        cursor.execute(
+            'CREATE INDEX IF NOT EXISTS "conteudo_noticia_destaque_idx" ON "conteudo_noticia" ("destaque")'
+        )
+        cursor.execute(
+            'CREATE INDEX IF NOT EXISTS "conteudo_noticia_status_idx" ON "conteudo_noticia" ("status")'
+        )
+
+        if 'conteudo_noticiaimagem' not in tabelas:
+            cursor.execute(
+                """
+                CREATE TABLE "conteudo_noticiaimagem" (
+                    "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+                    "imagem" varchar(100) NOT NULL,
+                    "alt" varchar(200) NOT NULL DEFAULT '',
+                    "legenda" varchar(240) NOT NULL DEFAULT '',
+                    "creditos" varchar(160) NOT NULL DEFAULT '',
+                    "ordem" smallint unsigned NOT NULL DEFAULT 0,
+                    "criado_em" datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    "noticia_id" bigint NOT NULL REFERENCES "conteudo_noticia" ("id")
+                        ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
+                )
+                """
+            )
+        cursor.execute(
+            'CREATE INDEX IF NOT EXISTS "conteudo_noticiaimagem_noticia_id_idx" '
+            'ON "conteudo_noticiaimagem" ("noticia_id")'
+        )
+
+
+def aplicar_0004_db(apps, schema_editor):
+    if schema_editor.connection.vendor == 'postgresql':
+        _aplicar_postgresql(schema_editor)
+    else:
+        _aplicar_sqlite(schema_editor)
 
 
 class Migration(migrations.Migration):
-    # Necessário no PostgreSQL (Render): esta migração combina AddField,
-    # RunPython (UPDATE em conteudo_noticia) e AlterField (UNIQUE em slug).
-    # Em uma única transação atômica, o PostgreSQL rejeita o ALTER TABLE com
-    # "cannot ALTER TABLE because it has pending trigger events".
+    # Migração idempotente para PostgreSQL (Render) e SQLite (local/testes):
+    # evita o erro do Django/PostgreSQL ao criar índice _like duplicado quando
+    # AddField(SlugField) e AlterField(SlugField, unique=True) ficam na mesma migração,
+    # e recupera com segurança qualquer estado parcial de tentativas anteriores.
     atomic = False
 
     dependencies = [
@@ -34,132 +215,132 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AlterModelOptions(
-            name='categorianoticia',
-            options={'ordering': ['ordem', 'nome']},
-        ),
-        migrations.AlterModelOptions(
-            name='noticia',
-            options={'ordering': ['-data', '-criado_em']},
-        ),
-        migrations.AddField(
-            model_name='categorianoticia',
-            name='cor',
-            field=models.CharField(blank=True, default='', max_length=20),
-        ),
-        migrations.AddField(
-            model_name='categorianoticia',
-            name='descricao',
-            field=models.CharField(blank=True, default='', max_length=200),
-        ),
-        migrations.AddField(
-            model_name='categorianoticia',
-            name='icone',
-            field=models.CharField(blank=True, default='', max_length=40),
-        ),
-        migrations.AddField(
-            model_name='categorianoticia',
-            name='ordem',
-            field=models.PositiveSmallIntegerField(default=0),
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='alt_capa',
-            field=models.CharField(blank=True, default='', max_length=200),
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='atualizado_em',
-            field=models.DateTimeField(auto_now=True),
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='creditos_capa',
-            field=models.CharField(blank=True, default='', max_length=160),
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='destaque',
-            field=models.BooleanField(db_index=True, default=False),
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='legenda_capa',
-            field=models.CharField(blank=True, default='', max_length=240),
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='meta_description',
-            field=models.CharField(blank=True, default='', max_length=160),
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='palavras_chave',
-            field=models.CharField(blank=True, default='', max_length=255),
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='resumo',
-            field=models.TextField(blank=True, default=''),
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='slug',
-            field=models.SlugField(blank=True, default='', max_length=220),
-            preserve_default=False,
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='status',
-            field=models.CharField(
-                choices=[
-                    ('rascunho', 'Rascunho'),
-                    ('agendada', 'Agendada'),
-                    ('publicada', 'Publicada'),
-                    ('arquivada', 'Arquivada'),
-                ],
-                db_index=True,
-                default='publicada',
-                max_length=20,
-            ),
-        ),
-        migrations.AddField(
-            model_name='noticia',
-            name='subtitulo',
-            field=models.CharField(blank=True, default='', max_length=255),
-        ),
-        migrations.AlterField(
-            model_name='noticia',
-            name='data',
-            field=models.DateField(db_index=True),
-        ),
-        migrations.RunPython(popular_slugs_noticias, reverter_slugs),
-        migrations.AlterField(
-            model_name='noticia',
-            name='slug',
-            field=models.SlugField(blank=True, max_length=220, unique=True),
-        ),
-        migrations.CreateModel(
-            name='NoticiaImagem',
-            fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('imagem', models.ImageField(upload_to='noticias/galeria/')),
-                ('alt', models.CharField(blank=True, default='', max_length=200)),
-                ('legenda', models.CharField(blank=True, default='', max_length=240)),
-                ('creditos', models.CharField(blank=True, default='', max_length=160)),
-                ('ordem', models.PositiveSmallIntegerField(default=0)),
-                ('criado_em', models.DateTimeField(auto_now_add=True)),
-                (
-                    'noticia',
-                    models.ForeignKey(
-                        on_delete=django.db.models.deletion.CASCADE,
-                        related_name='galeria',
-                        to='conteudo.noticia',
+        migrations.SeparateDatabaseAndState(
+            database_operations=[
+                migrations.RunPython(aplicar_0004_db, migrations.RunPython.noop),
+            ],
+            state_operations=[
+                migrations.AlterModelOptions(
+                    name='categorianoticia',
+                    options={'ordering': ['ordem', 'nome']},
+                ),
+                migrations.AlterModelOptions(
+                    name='noticia',
+                    options={'ordering': ['-data', '-criado_em']},
+                ),
+                migrations.AddField(
+                    model_name='categorianoticia',
+                    name='cor',
+                    field=models.CharField(blank=True, default='', max_length=20),
+                ),
+                migrations.AddField(
+                    model_name='categorianoticia',
+                    name='descricao',
+                    field=models.CharField(blank=True, default='', max_length=200),
+                ),
+                migrations.AddField(
+                    model_name='categorianoticia',
+                    name='icone',
+                    field=models.CharField(blank=True, default='', max_length=40),
+                ),
+                migrations.AddField(
+                    model_name='categorianoticia',
+                    name='ordem',
+                    field=models.PositiveSmallIntegerField(default=0),
+                ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='alt_capa',
+                    field=models.CharField(blank=True, default='', max_length=200),
+                ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='atualizado_em',
+                    field=models.DateTimeField(auto_now=True),
+                ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='creditos_capa',
+                    field=models.CharField(blank=True, default='', max_length=160),
+                ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='destaque',
+                    field=models.BooleanField(db_index=True, default=False),
+                ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='legenda_capa',
+                    field=models.CharField(blank=True, default='', max_length=240),
+                ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='meta_description',
+                    field=models.CharField(blank=True, default='', max_length=160),
+                ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='palavras_chave',
+                    field=models.CharField(blank=True, default='', max_length=255),
+                ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='resumo',
+                    field=models.TextField(blank=True, default=''),
+                ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='slug',
+                    field=models.SlugField(blank=True, max_length=220, unique=True),
+                ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='status',
+                    field=models.CharField(
+                        choices=[
+                            ('rascunho', 'Rascunho'),
+                            ('agendada', 'Agendada'),
+                            ('publicada', 'Publicada'),
+                            ('arquivada', 'Arquivada'),
+                        ],
+                        db_index=True,
+                        default='publicada',
+                        max_length=20,
                     ),
                 ),
+                migrations.AddField(
+                    model_name='noticia',
+                    name='subtitulo',
+                    field=models.CharField(blank=True, default='', max_length=255),
+                ),
+                migrations.AlterField(
+                    model_name='noticia',
+                    name='data',
+                    field=models.DateField(db_index=True),
+                ),
+                migrations.CreateModel(
+                    name='NoticiaImagem',
+                    fields=[
+                        ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                        ('imagem', models.ImageField(upload_to='noticias/galeria/')),
+                        ('alt', models.CharField(blank=True, default='', max_length=200)),
+                        ('legenda', models.CharField(blank=True, default='', max_length=240)),
+                        ('creditos', models.CharField(blank=True, default='', max_length=160)),
+                        ('ordem', models.PositiveSmallIntegerField(default=0)),
+                        ('criado_em', models.DateTimeField(auto_now_add=True)),
+                        (
+                            'noticia',
+                            models.ForeignKey(
+                                on_delete=django.db.models.deletion.CASCADE,
+                                related_name='galeria',
+                                to='conteudo.noticia',
+                            ),
+                        ),
+                    ],
+                    options={
+                        'ordering': ['ordem', 'id'],
+                    },
+                ),
             ],
-            options={
-                'ordering': ['ordem', 'id'],
-            },
         ),
     ]
