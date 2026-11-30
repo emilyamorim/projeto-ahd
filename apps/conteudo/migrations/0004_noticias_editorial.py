@@ -7,7 +7,7 @@ def popular_slugs_noticias(apps, schema_editor):
     Noticia = apps.get_model('conteudo', 'Noticia')
     usados = set()
     for noticia in Noticia.objects.all().order_by('id'):
-        base = (slugify(noticia.titulo) or f'noticia-{noticia.id}')[:200]
+        base = (slugify(noticia.titulo or '') or f'noticia-{noticia.id}')[:200]
         candidato = base
         idx = 2
         while candidato in usados or Noticia.objects.filter(slug=candidato).exclude(pk=noticia.pk).exists():
@@ -23,6 +23,11 @@ def reverter_slugs(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
+    # Necessário no PostgreSQL (Render): esta migração combina AddField,
+    # RunPython (UPDATE em conteudo_noticia) e AlterField (UNIQUE em slug).
+    # Em uma única transação atômica, o PostgreSQL rejeita o ALTER TABLE com
+    # "cannot ALTER TABLE because it has pending trigger events".
+    atomic = False
 
     dependencies = [
         ('conteudo', '0003_atividade_aluna'),
