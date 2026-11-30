@@ -565,9 +565,9 @@
 <!-- Álbuns do Projeto -->
 <div class="panel-card">
   <div class="panel-header">
-    <h3>Álbuns do projeto</h3>
-    <button type="button" class="btn-primary-novo" id="btnNovoAlbum">
-      <i class="ti ti-plus"></i> Novo álbum
+    <h3 class="painel-card-title"><i class="ti ti-folders" aria-hidden="true"></i> Álbuns do projeto</h3>
+    <button type="button" class="p-btn p-btn-primary p-btn-sm" id="btnNovoAlbum">
+      <i class="ti ti-plus" aria-hidden="true"></i> Novo álbum
     </button>
   </div>
 
@@ -622,9 +622,11 @@
 <!-- Fotos aguardando aprovação -->
 <div class="panel-card">
   <div class="panel-header">
-    <h3>Fotos enviadas por alunas &mdash; aguardando aprovação</h3>
+    <h3 class="painel-card-title"><i class="ti ti-photo-check" aria-hidden="true"></i> Fotos enviadas por alunas</h3>
     {% if fotos_pendentes %}
-      <span style="font-size: 13px; color: #666; white-space: nowrap;">{{ fotos_pendentes|length }} pendente{{ fotos_pendentes|length|pluralize }}</span>
+      <span class="p-tag">{{ fotos_pendentes|length }} pendente{{ fotos_pendentes|length|pluralize }}</span>
+    {% else %}
+      <span class="p-tag p-tag--ok">Tudo em dia</span>
     {% endif %}
   </div>
 
@@ -701,9 +703,9 @@
 <!-- Fotos publicadas — organizar em álbuns e renomear -->
 <div class="panel-card">
   <div class="panel-header">
-    <h3>Fotos publicadas &mdash; organizar em álbuns</h3>
+    <h3 class="painel-card-title"><i class="ti ti-photo-edit" aria-hidden="true"></i> Fotos publicadas</h3>
     {% if fotos_aprovadas %}
-      <span style="font-size: 13px; color: #666; white-space: nowrap;">{{ fotos_aprovadas|length }} foto{{ fotos_aprovadas|length|pluralize }}</span>
+      <span class="p-tag p-tag--azul">{{ fotos_aprovadas|length }} foto{{ fotos_aprovadas|length|pluralize }}</span>
     {% endif %}
   </div>
 

@@ -648,10 +648,10 @@
 
   <div class="panel-card">
     <div class="panel-header">
-      <h3>{% if noticia_edit %}Editar notícia{% else %}Nova notícia{% endif %}</h3>
+      <h3 class="painel-card-title"><i class="ti ti-pencil-plus" aria-hidden="true"></i> {% if noticia_edit %}Editar notícia{% else %}Nova notícia{% endif %}</h3>
       {% if noticia_edit %}
-        <a href="{% url 'publicar_noticia' %}" class="btn-draft" style="padding: 7px 14px; font-size: 13px;">
-          <i class="ti ti-x"></i> Cancelar edição
+        <a href="{% url 'publicar_noticia' %}" class="p-btn p-btn-outline p-btn-sm">
+          <i class="ti ti-x" aria-hidden="true"></i> Cancelar edição
         </a>
       {% endif %}
     </div>
@@ -875,9 +875,9 @@
 <!-- CATEGORIAS DE NOTÍCIAS -->
 <div class="panel-card">
   <div class="panel-header">
-    <h3>Categorias de notícias</h3>
-    <button type="button" class="btn-nova-cat" id="btnNovaCategoria">
-      <i class="ti ti-plus"></i> Nova categoria
+    <h3 class="painel-card-title"><i class="ti ti-tags" aria-hidden="true"></i> Categorias de notícias</h3>
+    <button type="button" class="p-btn p-btn-primary p-btn-sm" id="btnNovaCategoria">
+      <i class="ti ti-plus" aria-hidden="true"></i> Nova categoria
     </button>
   </div>
 
@@ -914,8 +914,8 @@
 <!-- NOTÍCIAS PUBLICADAS -->
 <div class="panel-card">
   <div class="panel-header">
-    <h3>Notícias publicadas</h3>
-    <span style="font-size: 13px; color: #666;">{{ noticias|length }} notícia{{ noticias|length|pluralize }}</span>
+    <h3 class="painel-card-title"><i class="ti ti-news" aria-hidden="true"></i> Notícias publicadas</h3>
+    <span class="p-tag p-tag--azul">{{ noticias|length }} notícia{{ noticias|length|pluralize }}</span>
   </div>
 
   {% if noticias %}

@@ -8,30 +8,51 @@
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=20">
   <link rel="stylesheet" href="{% static 'css/area_aluna.css' %}?v=3">
-  <link rel="stylesheet" href="{% static 'css/painel_admin.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'css/painel_admin.css' %}?v=12">
   {% block extra_painel_css %}{% endblock %}
 {% endblock %}
 
 {% block content %}
 <div class="painel-area">
 
-  <!-- Barra compacta + menu administrativo acionável no mobile/tablet pequeno (<= 900px) -->
-  <div class="painel-mobile-bar">
-    <div class="painel-mobile-bar-id">
-      <span class="painel-mobile-dot" aria-hidden="true"></span>
-      <span>Painel da Coordenação</span>
-    </div>
-    <button
-      type="button"
-      class="painel-mobile-toggle"
-      id="btnPainelMenuMobile"
-      aria-expanded="false"
-      aria-controls="painelSidebar"
-    >
-      <i class="ti ti-menu-2" aria-hidden="true"></i>
-      <span>Menu do painel</span>
-    </button>
-  </div>
+  <!-- Navegação rápida em abas horizontais no mobile/tablet (<= 900px) — sem segundo menu hambúrguer -->
+  <nav class="painel-mobile-tabs" aria-label="Seções do painel administrativo">
+    {% if user.eh_coordenacao %}
+    <a href="{% url 'painel' %}" class="{% if request.resolver_match.url_name == 'painel' %}is-active{% endif %}">
+      <i class="ti ti-layout-dashboard" aria-hidden="true"></i> Visão geral
+    </a>
+    <a href="{% url 'gerenciar_alunas' %}" class="{% if request.resolver_match.url_name == 'gerenciar_alunas' %}is-active{% endif %}">
+      <i class="ti ti-users" aria-hidden="true"></i> Alunas
+    </a>
+    <a href="{% url 'aprovar_cadastros' %}" class="{% if request.resolver_match.url_name == 'aprovar_cadastros' %}is-active{% endif %}">
+      <i class="ti ti-user-check" aria-hidden="true"></i> Cadastros
+      {% if sidebar_cadastros_pendentes %}
+        <span class="painel-mobile-badge">{{ sidebar_cadastros_pendentes }}</span>
+      {% endif %}
+    </a>
+    <a href="{% url 'gerenciar_fotos' %}" class="{% if request.resolver_match.url_name == 'gerenciar_fotos' %}is-active{% endif %}">
+      <i class="ti ti-photo" aria-hidden="true"></i> Fotos
+      {% if sidebar_fotos_pendentes %}
+        <span class="painel-mobile-badge">{{ sidebar_fotos_pendentes }}</span>
+      {% endif %}
+    </a>
+    <a href="{% url 'publicar_noticia' %}" class="{% if request.resolver_match.url_name == 'publicar_noticia' %}is-active{% endif %}">
+      <i class="ti ti-news" aria-hidden="true"></i> Notícias
+    </a>
+    {% if user.is_superuser or user.tipo == 'admin' %}
+    <a href="{% url 'gerenciar_usuarios' %}" class="{% if request.resolver_match.url_name == 'gerenciar_usuarios' %}is-active{% endif %}">
+      <i class="ti ti-shield" aria-hidden="true"></i> Usuários
+    </a>
+    {% endif %}
+    <a href="{% url 'editar_perfil_professor' %}" class="{% if request.resolver_match.url_name == 'editar_perfil_professor' %}is-active{% endif %}">
+      <i class="ti ti-user-edit" aria-hidden="true"></i> Meu perfil
+    </a>
+    {% else %}
+    <a href="{% url 'meu_perfil' %}"><i class="ti ti-user" aria-hidden="true"></i> Meu perfil</a>
+    <a href="{% url 'gerenciar_fotos' %}" class="{% if request.resolver_match.url_name == 'gerenciar_fotos' %}is-active{% endif %}"><i class="ti ti-photo" aria-hidden="true"></i> Fotos</a>
+    <a href="{% url 'publicar_noticia' %}" class="{% if request.resolver_match.url_name == 'publicar_noticia' %}is-active{% endif %}"><i class="ti ti-news" aria-hidden="true"></i> Notícias</a>
+    {% endif %}
+  </nav>
 
   <div class="painel-shell">
 
@@ -177,13 +198,10 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  var btn = document.getElementById('btnPainelMenuMobile');
-  var sidebar = document.getElementById('painelSidebar');
-  if (!btn || !sidebar) return;
-  btn.addEventListener('click', function() {
-    var aberto = sidebar.classList.toggle('is-open');
-    btn.setAttribute('aria-expanded', aberto ? 'true' : 'false');
-  });
+  var ativo = document.querySelector('.painel-mobile-tabs a.is-active');
+  if (ativo && ativo.scrollIntoView) {
+    ativo.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+  }
 });
 </script>
 {% endblock %}

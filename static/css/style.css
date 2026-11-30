@@ -1198,6 +1198,7 @@ select.form-control   { cursor: pointer; }
 /* ── RESPONSIVO BÁSICO ── */
 .drawer-header,
 .drawer-only,
+.menu-overlay,
 .nav-mobile-icon {
   display: none;
 }
@@ -1276,6 +1277,7 @@ select.form-control   { cursor: pointer; }
   }
 
   .menu-overlay {
+    display: block;
     position: fixed;
     inset: 0;
     background: rgba(20, 14, 34, 0.46);
