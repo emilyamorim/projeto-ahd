@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Política de Privacidade — Ampliando Horizontes Digitais{% endblock %}
+
+{% block extra_css %}
+<style>
+  .legal-wrap {
+    max-width: 820px;
+    margin: 40px auto 72px;
+    padding: 0 24px;
+  }
+  .legal-card {
+    background: #fff;
+    border: 1px solid #e6e6ec;
+    border-radius: 14px;
+    padding: 36px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
+  }
+  .legal-card h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    color: var(--rosa, #981869);
+  }
+  .legal-meta {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #eee;
+  }
+  .legal-card h2 {
+    font-size: 18px;
+    color: var(--azul, #336699);
+    margin: 26px 0 10px;
+  }
+  .legal-card p, .legal-card li {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #333;
+  }
+  .legal-card ul {
+    padding-left: 20px;
+    margin: 8px 0 14px;
+  }
+  @media (max-width: 600px) {
+    .legal-card { padding: 22px; }
+    .legal-card h1 { font-size: 23px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="legal-wrap">
+  <div class="legal-card">
+    <h1>Política de Privacidade e Proteção de Dados (LGPD)</h1>
+    <div class="legal-meta">
+      Projeto Ampliando Horizontes Digitais — IFRN Campus Canguaretama (Edital CNPq Nº 31/2023) · Última atualização: Novembro de 2026
+    </div>
+
+    <p>
+      O projeto <strong>Ampliando Horizontes Digitais (AHD)</strong> respeita a privacidade de suas participantes, professores e visitantes, atuando em conformidade com a <strong>Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD)</strong>.
+    </p>
+
+    <h2>1. Dados coletados e finalidade</h2>
+    <ul>
+      <li><strong>Dados de cadastro da aluna:</strong> nome completo, data de nascimento, cidade, escola, modalidade (bolsista ou cursista), eixos de atuação e e-mail. Usados exclusivamente para identificar a participante, validar o vínculo com o projeto e enviar notificações de aprovação ou redefinição de senha.</li>
+      <li><strong>Conteúdo opcional do perfil:</strong> foto de perfil, biografia, links de redes/portfólio, relatos, cursos/atividades e fotos enviadas para a galeria.</li>
+      <li><strong>Minimização no perfil público:</strong> a data de nascimento e o e-mail de acesso <strong>não são exibidos publicamente</strong>; ficam restritos à própria participante e à coordenação.</li>
+    </ul>
+
+    <h2>2. Participantes menores de 18 anos (LGPD, Art. 14)</h2>
+    <p>
+      Por se tratar de um projeto educacional voltado a meninas e jovens estudantes, o cadastro de participantes menores de 18 anos deve ser realizado com <strong>ciência e autorização do responsável legal</strong>. Todo cadastro passa por aprovação manual da coordenação do projeto antes de ser ativado, e todas as fotos enviadas por alunas passam por moderação antes de aparecerem na galeria pública.
+    </p>
+
+    <h2>3. Cookies</h2>
+    <p>
+      Utilizamos <strong>apenas cookies técnicos essenciais</strong> para manter a sessão de login autenticada e proteger os formulários contra envios indevidos (CSRF). Não utilizamos cookies de publicidade, rastreamento comercial ou venda de dados.
+    </p>
+
+    <h2>4. Armazenamento e operadores</h2>
+    <p>
+      Para manter o site disponível e seguro, os dados são hospedados com criptografia em trânsito (HTTPS/TLS) nos seguintes provedores de infraestrutura: <strong>Render</strong> (hospedagem da aplicação), <strong>Supabase</strong> (banco de dados PostgreSQL e armazenamento de imagens) e <strong>Brevo</strong> (envio de e-mails transacionais de aprovação e redefinição de senha).
+    </p>
+
+    <h2>5. Retenção e segurança</h2>
+    <p>
+      As senhas são armazenadas com hash criptográfico forte (PBKDF2-SHA256) e nunca são legíveis pela equipe. Os dados permanecem armazenados enquanto durarem as atividades de acompanhamento e divulgação histórica do projeto, podendo ser removidos a qualquer momento mediante solicitação. Em caso de incidente de segurança relevante, a coordenação comunicará as pessoas afetadas pelo e-mail institucional.
+    </p>
+
+    <h2>6. Direitos da titular e contato</h2>
+    <p>
+      A participante (ou seu responsável legal) pode, a qualquer momento, editar seus dados e excluir relatos, atividades e fotos diretamente na área restrita, ou solicitar a exclusão completa da conta e de todos os dados associados escrevendo para:
+    </p>
+    <p>
+      <strong>E-mail da Coordenação:</strong>
+      <a href="mailto:ampliandohorizontesdigitais.cang@ifrn.edu.br" style="color: var(--rosa, #981869); font-weight: 600;">
+        ampliandohorizontesdigitais.cang@ifrn.edu.br
+      </a>
+    </p>
+  </div>
+</div>
+{% endblock %}

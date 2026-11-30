@@ -1,127 +1,262 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Fotos do Projeto - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}Galeria de Fotos | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Conheça os registros das atividades, oficinas, eventos e conquistas do Ampliando Horizontes Digitais (IFRN Campus Canguaretama).{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{% url 'fotos' %}">{% endblock %}
+{% block og_title %}Galeria de Fotos — Ampliando Horizontes Digitais{% endblock %}
+{% block og_description %}Cada registro conta uma parte da nossa história. Conheça as experiências, encontros e conquistas do projeto.{% endblock %}
 
 {% block extra_css %}
-<!-- CSS Específico desta página -->
-<link rel="stylesheet" href="{% static 'css/fotos.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'css/fotos.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
-<div class="fotos-header">
-  <div class="fotos-header-inner">
-    <div>
-      <div class="fotos-title-area">
-        <i class="ti ti-photo" aria-hidden="true"></i>
-        <h1>Fotos do Projeto</h1>
-      </div>
-      <p class="fotos-desc">
-        Registros dos momentos, encontros e conquistas<br>
-        das meninas ao longo do projeto.
-      </p>
-    </div>
-    {% if user.is_authenticated and user.tipo == 'aluna' %}
-      <a href="{% url 'minhas_fotos' %}" class="btn-upload"><i class="ti ti-upload"></i> Enviar foto</a>
-    {% elif not user.is_authenticated %}
-      <a href="{% url 'login' %}?next={% url 'minhas_fotos' %}" class="btn-upload"><i class="ti ti-upload"></i> Enviar foto</a>
-    {% endif %}
-  </div>
-</div>
+<div class="galeria-page" id="galeriaApp" data-endpoint="{% url 'fotos' %}" data-modo="{{ modo }}">
 
-<div class="fotos-container">
-  <form method="get" class="fotos-toolbar" style="margin-bottom:16px;">
-    <div class="toolbar-top">
-      <div class="search-input-wrapper">
-        <i class="ti ti-search search-icon"></i>
-        <input type="text" name="q" value="{{ busca }}" placeholder="Buscar por álbum ou foto...">
-      </div>
-      <select class="filter-select" name="ordem" onchange="this.form.submit()">
-        <option value="recentes" {% if ordem != 'antigas' %}selected{% endif %}>Mais recentes</option>
-        <option value="antigas" {% if ordem == 'antigas' %}selected{% endif %}>Mais antigas</option>
-      </select>
+  <!-- 1. BANNER EDITORIAL -->
+  <header class="galeria-banner">
+    <div class="galeria-banner-orbit" aria-hidden="true"></div>
+    <div class="page-header-sparkles" aria-hidden="true">
+      <svg class="page-header-sparkle" style="top:16%; left:6%; width:18px; --dur:6.2s; --delay:0s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      <svg class="page-header-sparkle soft" style="bottom:18%; left:22%; width:12px; --dur:7.5s; --delay:1.4s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      <svg class="page-header-sparkle soft" style="top:18%; left:52%; width:13px; --dur:8s; --delay:2.1s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      <svg class="page-header-sparkle" style="top:20%; right:8%; width:19px; --dur:6.8s; --delay:0.9s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
     </div>
-  </form>
-  <div class="album-count">{{ albuns|length }} álbum{{ albuns|length|pluralize:",ns" }}{% if soltas %} · {{ soltas|length }} foto{{ soltas|length|pluralize }} avulsa{{ soltas|length|pluralize }}{% endif %}</div>
 
-  {% for item in albuns %}{% with album=item.album fotos=item.fotos %}
-  <div class="album-card">
-    <div class="album-header">
-      <div class="album-info-wrapper">
-        <div class="album-icon"><i class="ti ti-photo"></i></div>
-        <div class="album-details">
-          <h2>{{ album.nome }}</h2>
-          <div class="album-meta">
-            <span>{{ fotos|length }} foto{{ fotos|length|pluralize }} &middot; por {{ album.usuario }}</span>
+    <div class="galeria-shell">
+      <div class="galeria-banner-grid">
+        <div class="galeria-banner-copy">
+          <span class="noticias-eyebrow">
+            <i class="ti ti-sparkles" aria-hidden="true"></i>
+            MEMÓRIAS DO PROJETO
+          </span>
+          <h1>Momentos que ampliam horizontes.</h1>
+          <p class="galeria-banner-sub">
+            Cada registro conta uma parte da nossa história. Conheça as experiências, encontros e conquistas das meninas que fazem parte do projeto.
+          </p>
+
+          {% if user.is_authenticated and user.tipo == 'aluna' %}
+            <a href="{% url 'minhas_fotos' %}" class="btn-galeria-upload">
+              <i class="ti ti-upload" aria-hidden="true"></i> Enviar fotografia
+            </a>
+          {% elif user.is_authenticated and user.pode_gerenciar_divulgacao %}
+            <a href="{% url 'gerenciar_fotos' %}" class="btn-galeria-upload">
+              <i class="ti ti-photo-plus" aria-hidden="true"></i> Gerenciar galeria
+            </a>
+          {% elif not user.is_authenticated %}
+            <a href="{% url 'login' %}?next={% url 'minhas_fotos' %}" class="btn-galeria-upload">
+              <i class="ti ti-upload" aria-hidden="true"></i> Enviar fotografia
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- Ilustração vetorial institucional de molduras/memórias -->
+        <div class="galeria-banner-art" aria-hidden="true">
+          <svg viewBox="0 0 240 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="24" y="34" width="136" height="98" rx="16" transform="rotate(-7 24 34)" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+            <rect x="76" y="24" width="142" height="106" rx="16" transform="rotate(4 76 24)" fill="rgba(255,255,255,0.14)" stroke="rgba(243,217,233,0.42)" stroke-width="1.5"/>
+            <circle cx="145" cy="76" r="24" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="145" cy="76" r="9" fill="#F3D9E9"/>
+            <path d="M44 148l3 9 9 3-9 3-3 9-3-9-9-3 9-3 3-9z" fill="#F3D9E9"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% if total_fotos_acervo > 0 %}
+  <!-- 2. ESTAÇÃO DE PESQUISA E FILTROS (exibida somente quando há acervo público) -->
+  <section class="galeria-controls-wrap" aria-label="Busca e filtros da galeria">
+    <div class="galeria-shell">
+      <form method="get" action="{% url 'fotos' %}" class="galeria-controls-card" id="galeriaFilterForm">
+        <input type="hidden" name="modo" id="galeriaModoInput" value="{{ modo }}">
+
+        <div class="galeria-toolbar-top">
+          <div class="galeria-search-box">
+            <i class="ti ti-search galeria-search-icon" aria-hidden="true"></i>
+            <label for="galeriaSearchInput" class="skip-link">Buscar por álbum ou legenda</label>
+            <input
+              type="search"
+              id="galeriaSearchInput"
+              name="q"
+              value="{{ busca }}"
+              class="galeria-search-input"
+              placeholder="Buscar por título do álbum ou legenda da foto..."
+              autocomplete="off"
+            >
+            <button type="button" id="galeriaSearchClear" class="galeria-search-clear" aria-label="Limpar busca" {% if not busca %}hidden{% endif %}>
+              <i class="ti ti-x" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          {% if todos_albuns %}
+          <label for="galeriaAlbumSelect" class="skip-link">Filtrar por álbum</label>
+          <select id="galeriaAlbumSelect" name="album" class="galeria-select" aria-label="Filtrar por álbum">
+            <option value="">Todos os álbuns</option>
+            {% for alb in todos_albuns %}
+              <option value="{{ alb.id }}" {% if album_filtro == alb.id|stringformat:'s' %}selected{% endif %}>{{ alb.nome }}</option>
+            {% endfor %}
+          </select>
+          {% endif %}
+
+          {% if anos_disponiveis|length > 1 %}
+          <label for="galeriaAnoSelect" class="skip-link">Filtrar por ano</label>
+          <select id="galeriaAnoSelect" name="ano" class="galeria-select" aria-label="Filtrar por ano">
+            <option value="">Todos os anos</option>
+            {% for ano in anos_disponiveis %}
+              <option value="{{ ano }}" {% if ano_filtro == ano|stringformat:'s' %}selected{% endif %}>{{ ano }}</option>
+            {% endfor %}
+          </select>
+          {% endif %}
+
+          <label for="galeriaOrdemSelect" class="skip-link">Ordenar galeria</label>
+          <select id="galeriaOrdemSelect" name="ordem" class="galeria-select" aria-label="Ordenar galeria">
+            <option value="recentes" {% if ordem == 'recentes' %}selected{% endif %}>Mais recentes</option>
+            <option value="antigas" {% if ordem == 'antigas' %}selected{% endif %}>Mais antigas</option>
+            <option value="alfabetica" {% if ordem == 'alfabetica' %}selected{% endif %}>Nome (A–Z)</option>
+          </select>
+        </div>
+
+        <div class="galeria-toolbar-bottom">
+          <div class="galeria-segmented" role="group" aria-label="Modo de visualização da galeria">
+            <button type="button" class="galeria-seg-btn {% if modo == 'albuns' %}active{% endif %}" data-galeria-modo="albuns" aria-pressed="{% if modo == 'albuns' %}true{% else %}false{% endif %}">
+              <i class="ti ti-folders" aria-hidden="true"></i> Álbuns
+            </button>
+            <button type="button" class="galeria-seg-btn {% if modo == 'fotos' %}active{% endif %}" data-galeria-modo="fotos" aria-pressed="{% if modo == 'fotos' %}true{% else %}false{% endif %}">
+              <i class="ti ti-layout-grid" aria-hidden="true"></i> Todas as fotografias
+            </button>
+          </div>
+
+          <div class="noticias-results-bar" aria-live="polite">
+            <span id="galeriaCountText">
+              {{ total_fotos_filtradas }} fotografia{{ total_fotos_filtradas|pluralize }}
+              {% if albuns %} em {{ albuns|length }} {% if albuns|length == 1 %}álbum{% else %}álbuns{% endif %}{% endif %}
+            </span>
+            <button type="button" id="galeriaClearAll" class="noticias-btn-limpar" {% if not filtros_ativos %}hidden{% endif %}>
+              <i class="ti ti-filter-off" aria-hidden="true"></i> Limpar filtros
+            </button>
           </div>
         </div>
-      </div>
+      </form>
     </div>
-    <div class="album-grid grid-uniforme">
-      {% for foto in fotos|slice:":4" %}
-        {% if forloop.last and fotos|length > 4 %}
-          <a href="#" class="foto-item more-photos" data-src="{{ foto.imagem.url }}">
-            <img class="foto-item-img" src="{{ foto.imagem.url }}" alt="{{ foto.nome_original|default:album.nome }}" loading="lazy">
-            <div class="foto-item-content"><div class="foto-titulo">+{{ fotos|length|add:"-3" }} fotos</div></div>
+  </section>
+
+  <!-- 3. CONTEÚDO DA GALERIA -->
+  <div class="galeria-shell galeria-content-area">
+    <div id="galeriaSkeleton" class="noticias-skeleton-grid" hidden aria-hidden="true">
+      <div class="noticia-skeleton-card"><div class="sk-media"></div><div class="sk-body"><div class="sk-line w-90"></div><div class="sk-line w-40"></div></div></div>
+      <div class="noticia-skeleton-card"><div class="sk-media"></div><div class="sk-body"><div class="sk-line w-90"></div><div class="sk-line w-40"></div></div></div>
+      <div class="noticia-skeleton-card"><div class="sk-media"></div><div class="sk-body"><div class="sk-line w-90"></div><div class="sk-line w-40"></div></div></div>
+    </div>
+
+    <div id="galeriaErrorState" class="noticias-empty-state" hidden role="alert">
+      <div class="noticias-empty-icon"><i class="ti ti-wifi-off" aria-hidden="true"></i></div>
+      <h3>Não foi possível carregar a galeria</h3>
+      <p>Verifique sua conexão e tente novamente.</p>
+      <button type="button" class="btn-estado-acao" id="galeriaRetryBtn">
+        <i class="ti ti-refresh" aria-hidden="true"></i> Tentar novamente
+      </button>
+    </div>
+
+    <div id="galeriaContainer" {% if total_fotos_filtradas == 0 %}hidden{% endif %}>
+      {% include "publico/galeria_partials/_conteudo_galeria.html" %}
+    </div>
+
+    <div id="galeriaEmptySearch" class="noticias-empty-state" {% if total_fotos_filtradas > 0 %}hidden{% endif %}>
+      <div class="noticias-empty-icon"><i class="ti ti-search-off" aria-hidden="true"></i></div>
+      <h3>Nenhum registro encontrado</h3>
+      <p>Tente utilizar outra palavra-chave ou limpar os filtros selecionados.</p>
+      <button type="button" class="btn-estado-acao" id="galeriaEmptyClearBtn">
+        <i class="ti ti-filter-off" aria-hidden="true"></i> Limpar filtros
+      </button>
+    </div>
+
+    <!-- Chamada para contribuição -->
+    <section class="galeria-contrib-box" aria-label="Contribuir com a galeria">
+      <div>
+        <h2>Faça parte dessa memória coletiva.</h2>
+        <p>Compartilhe os registros das suas experiências e ajude a preservar a história do Ampliando Horizontes Digitais.</p>
+      </div>
+      {% if user.is_authenticated and user.tipo == 'aluna' %}
+        <a href="{% url 'minhas_fotos' %}" class="btn-galeria-upload"><i class="ti ti-upload" aria-hidden="true"></i> Enviar fotografia</a>
+      {% elif user.is_authenticated and user.pode_gerenciar_divulgacao %}
+        <a href="{% url 'gerenciar_fotos' %}" class="btn-galeria-upload"><i class="ti ti-photo-plus" aria-hidden="true"></i> Gerenciar galeria</a>
+      {% else %}
+        <a href="{% url 'login' %}?next={% url 'minhas_fotos' %}" class="btn-galeria-upload"><i class="ti ti-upload" aria-hidden="true"></i> Enviar fotografia</a>
+      {% endif %}
+    </section>
+  </div>
+
+  {% else %}
+  <!-- ESTADO VAZIO ACOLHEDOR (quando não há fotos aprovadas ainda) -->
+  <div class="galeria-shell">
+    <section class="galeria-empty-hero" aria-label="Galeria em construção">
+      <div class="galeria-empty-svg" aria-hidden="true">
+        <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="80" cy="60" r="52" fill="#F3D9E9" fill-opacity="0.55"/>
+          <rect x="36" y="38" width="88" height="60" rx="14" fill="#FFFFFF" stroke="#951568" stroke-width="2.5"/>
+          <path d="M58 38l6-10h32l6 10" stroke="#951568" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="80" cy="68" r="16" fill="#FBF2F8" stroke="#326596" stroke-width="2.5"/>
+          <circle cx="80" cy="68" r="6" fill="#951568"/>
+          <path d="M24 28l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5 2.5-7z" fill="#951568"/>
+          <path d="M138 24l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2 2-5.5z" fill="#326596"/>
+        </svg>
+      </div>
+
+      <h2>Nossa história está sendo construída.</h2>
+      <p>
+        Em breve, você poderá conhecer os registros das experiências, atividades e conquistas do Ampliando Horizontes Digitais.
+      </p>
+      <div class="galeria-empty-note">
+        <i class="ti ti-shield-check" aria-hidden="true"></i>
+        As fotografias são disponibilizadas após a aprovação da coordenação.
+      </div>
+
+      <div class="galeria-empty-actions">
+        {% if user.is_authenticated and user.tipo == 'aluna' %}
+          <a href="{% url 'minhas_fotos' %}" class="btn-galeria-primary">
+            <i class="ti ti-upload" aria-hidden="true"></i> Contribuir com uma fotografia
+          </a>
+        {% elif user.is_authenticated and user.pode_gerenciar_divulgacao %}
+          <a href="{% url 'gerenciar_fotos' %}" class="btn-galeria-primary">
+            <i class="ti ti-photo-plus" aria-hidden="true"></i> Gerenciar galeria
           </a>
         {% else %}
-          <a href="#" class="foto-item bg-grad-{% cycle 1 2 3 4 5 6 %}" data-src="{{ foto.imagem.url }}">
-            <img class="foto-item-img" src="{{ foto.imagem.url }}" alt="{{ foto.nome_original|default:album.nome }}" loading="lazy">
-            <div class="foto-item-content">
-              <div class="foto-titulo">{{ foto.nome_original|default:album.nome|truncatechars:28 }}</div>
-              <div class="foto-data">{{ foto.enviado_em|date:"M Y" }}</div>
-            </div>
+          <a href="{% url 'login' %}?next={% url 'minhas_fotos' %}" class="btn-galeria-primary">
+            <i class="ti ti-upload" aria-hidden="true"></i> Contribuir com uma fotografia
           </a>
         {% endif %}
-      {% endfor %}
-    </div>
-  </div>
-  {% endwith %}{% endfor %}
-
-  {% if soltas %}
-  <div class="album-card">
-    <div class="album-header">
-      <div class="album-info-wrapper">
-        <div class="album-icon blue"><i class="ti ti-photo"></i></div>
-        <div class="album-details"><h2>Outras fotos</h2></div>
+        <a href="{% url 'sobre' %}" class="btn-galeria-outline">
+          Conhecer mais sobre o projeto
+        </a>
       </div>
-    </div>
-    <div class="album-grid grid-uniforme">
-      {% for foto in soltas %}
-      <a href="#" class="foto-item bg-grad-{% cycle 1 2 3 4 5 6 %}" data-src="{{ foto.imagem.url }}">
-        <img class="foto-item-img" src="{{ foto.imagem.url }}" alt="{{ foto.nome_original|default:'Foto do projeto' }}" loading="lazy">
-        <div class="foto-item-content">
-          <div class="foto-titulo">{{ foto.nome_original|default:"Foto"|truncatechars:28 }}</div>
-          <div class="foto-data">{{ foto.enviado_em|date:"M Y" }}</div>
-        </div>
-      </a>
-      {% endfor %}
-    </div>
+    </section>
   </div>
   {% endif %}
 
-  {% if not albuns and not soltas %}{% if busca %}<div style="text-align:center;padding:60px 24px;color:#777;"><h3>Nada encontrado para "{{ busca }}"</h3></div>{% else %}
-  <div style="text-align:center; padding:80px 24px; color:#777;">
-    <i class="ti ti-photo-off" style="font-size:56px; display:block; margin-bottom:12px; color:#ccc;"></i>
-    <h3>Ainda não há fotos publicadas</h3>
-    <p>As fotos enviadas pelas alunas e pela coordenação aparecerão aqui.</p>
-  </div>{% endif %}
-  {% endif %}
+</div>
 
-  <!-- LIGHTBOX MODAL -->
-  <div class="lightbox-modal" id="lightboxModal">
-    <button class="lightbox-close" id="lightboxClose"><i class="ti ti-x"></i></button>
-    <div class="lightbox-content" id="lightboxContent">
-      <div class="lightbox-info">
-        <div class="lightbox-titulo" id="lightboxTitulo">Título</div>
-        <div class="lightbox-data" id="lightboxData">Data</div>
-      </div>
-    </div>
+<!-- Lightbox acessível da Galeria -->
+<div class="noticia-lightbox" id="galeriaLightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da fotografia" hidden>
+  <button type="button" class="noticia-lightbox-close" id="galeriaLbClose" aria-label="Fechar visualização">
+    <i class="ti ti-x" aria-hidden="true"></i>
+  </button>
+  <button type="button" class="noticia-lightbox-nav noticia-lightbox-prev" id="galeriaLbPrev" aria-label="Fotografia anterior">
+    <i class="ti ti-chevron-left" aria-hidden="true"></i>
+  </button>
+  <div class="noticia-lightbox-inner">
+    <img src="" alt="" class="noticia-lightbox-img" id="galeriaLbImg">
+    <div class="noticia-lightbox-caption" id="galeriaLbCaption"></div>
+    <div class="lightbox-counter" id="galeriaLbCounter"></div>
   </div>
-
+  <button type="button" class="noticia-lightbox-nav noticia-lightbox-next" id="galeriaLbNext" aria-label="Próxima fotografia">
+    <i class="ti ti-chevron-right" aria-hidden="true"></i>
+  </button>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/fotos.js' %}"></script>
+<script src="{% static 'js/fotos.js' %}?v=3" defer></script>
 {% endblock %}

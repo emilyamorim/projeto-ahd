@@ -544,6 +544,23 @@
 {% endblock %}
 
 {% block dashboard_content %}
+<header class="painel-page-header">
+  <div>
+    <div class="painel-breadcrumb">
+      <span>Painel</span>
+      <span aria-hidden="true">/</span>
+      <strong>Gerenciar fotos</strong>
+    </div>
+    <h1 class="painel-page-title">Biblioteca de fotos e álbuns</h1>
+    <p class="painel-page-sub">
+      Organize álbuns institucionais, modere registros enviados pelas participantes e gerencie a galeria pública.
+    </p>
+  </div>
+
+  <a href="{% url 'fotos' %}" target="_blank" rel="noopener noreferrer" class="p-btn p-btn-outline">
+    <i class="ti ti-external-link" aria-hidden="true"></i> Ver galeria pública
+  </a>
+</header>
 
 <!-- Álbuns do Projeto -->
 <div class="panel-card">

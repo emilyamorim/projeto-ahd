@@ -1,0 +1,216 @@
+{% load static %}
+<!-- ==========================================
+     ABA 4: IDENTIDADE VISUAL
+     ========================================== -->
+<section
+  id="aba-identidade"
+  class="sobre-panel {% if aba_ativa == 'identidade' %}is-active{% endif %}"
+  role="tabpanel"
+  aria-labelledby="tab-identidade"
+  {% if aba_ativa != 'identidade' %}hidden{% endif %}
+>
+  <div class="sobre-block-header">
+    <span class="sobre-eyebrow">NOSSA IDENTIDADE</span>
+    <h2 class="sobre-section-title">Uma marca que representa possibilidades</h2>
+    <p class="sobre-section-sub">
+      A identidade visual do Ampliando Horizontes Digitais une o acolhimento humano da mentoria
+      à linguagem visual da ciência e da tecnologia.
+    </p>
+  </div>
+
+  <!-- 1. Aplicações oficiais da marca + conceito -->
+  <div class="sobre-marca-grid">
+    <article class="sobre-marca-card">
+      <div class="sobre-marca-preview sobre-marca-preview--claro">
+        <img src="{% static 'img/logo_vertical.webp' %}" alt="Logotipo vertical oficial do Ampliando Horizontes Digitais" loading="lazy">
+      </div>
+      <div class="sobre-marca-meta">
+        <h3>Versão principal</h3>
+        <p>Aplicação preferencial sobre fundos claros e superfícies institucionais neutras.</p>
+      </div>
+    </article>
+
+    <article class="sobre-marca-card">
+      <div class="sobre-marca-preview sobre-marca-preview--escuro">
+        <img src="{% static 'img/logo_vertical_branco.webp' %}" alt="Logotipo vertical branco do Ampliando Horizontes Digitais sobre fundo escuro" loading="lazy">
+      </div>
+      <div class="sobre-marca-meta">
+        <h3>Versão monocromática clara</h3>
+        <p>Utilizada sobre fundos escuros e banners institucionais, garantindo legibilidade e contraste.</p>
+      </div>
+    </article>
+
+    <article class="sobre-marca-card">
+      <div class="sobre-marca-preview sobre-marca-preview--suave">
+        <img src="{% static 'img/logo_simbolo.png' %}" alt="Símbolo oficial do Ampliando Horizontes Digitais: mãos estilizadas com traços de circuito" loading="lazy">
+      </div>
+      <div class="sobre-marca-meta">
+        <h3>Símbolo institucional</h3>
+        <p>Duas mãos estilizadas com traços de circuito digital, unindo acolhimento humano e tecnologia.</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="sobre-conceito-strip">
+    <div class="sobre-conceito-col">
+      <h3>O encontro entre o humano e o digital</h3>
+      <p>
+        O símbolo das duas mãos estilizadas com traços de circuito representa a conexão entre pessoas e
+        tecnologia &mdash; a mentoria como ponte entre o potencial das meninas e o universo digital.
+      </p>
+    </div>
+    <div class="sobre-conceito-col">
+      <h3>Equilíbrio cromático</h3>
+      <p>
+        O rosa institucional (<code>#981869</code>) expressa força, identidade e protagonismo feminino.
+        O azul tecnológico (<code>#336699</code>) remete ao conhecimento, à ciência e à inovação.
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. Paleta de cores oficial + tokens da interface -->
+  <div class="sobre-subblock">
+    <div class="sobre-paleta-header">
+      <div>
+        <h3 class="sobre-sub-title">Paleta de cores oficial</h3>
+        <p class="sobre-paleta-hint">Clique em qualquer cor para copiar o código hexadecimal.</p>
+      </div>
+      <span id="copyColorFeedback" class="sobre-copy-live" aria-live="polite"></span>
+    </div>
+
+    <div class="sobre-paleta-grid">
+      <button type="button" class="sobre-cor-card" data-hex="#981869" aria-label="Copiar cor Rosa Institucional #981869">
+        <span class="sobre-cor-swatch" style="background-color: #981869;"></span>
+        <span class="sobre-cor-info">
+          <strong>Rosa Institucional</strong>
+          <span class="sobre-cor-hex">#981869</span>
+          <span class="sobre-cor-uso">Cor principal da marca</span>
+        </span>
+        <span class="sobre-cor-copied" aria-hidden="true">Copiado!</span>
+      </button>
+
+      <button type="button" class="sobre-cor-card" data-hex="#336699" aria-label="Copiar cor Azul Tecnológico #336699">
+        <span class="sobre-cor-swatch" style="background-color: #336699;"></span>
+        <span class="sobre-cor-info">
+          <strong>Azul Tecnológico</strong>
+          <span class="sobre-cor-hex">#336699</span>
+          <span class="sobre-cor-uso">Ciência, inovação e apoio</span>
+        </span>
+        <span class="sobre-cor-copied" aria-hidden="true">Copiado!</span>
+      </button>
+
+      <button type="button" class="sobre-cor-card" data-hex="#1A1A1A" aria-label="Copiar cor Preto #1A1A1A">
+        <span class="sobre-cor-swatch" style="background-color: #1A1A1A;"></span>
+        <span class="sobre-cor-info">
+          <strong>Preto</strong>
+          <span class="sobre-cor-hex">#1A1A1A</span>
+          <span class="sobre-cor-uso">Textos principais e contraste</span>
+        </span>
+        <span class="sobre-cor-copied" aria-hidden="true">Copiado!</span>
+      </button>
+
+      <button type="button" class="sobre-cor-card" data-hex="#FFFFFF" aria-label="Copiar cor Branco #FFFFFF">
+        <span class="sobre-cor-swatch sobre-cor-swatch--border" style="background-color: #FFFFFF;"></span>
+        <span class="sobre-cor-info">
+          <strong>Branco</strong>
+          <span class="sobre-cor-hex">#FFFFFF</span>
+          <span class="sobre-cor-uso">Respiro, leitura e superfícies</span>
+        </span>
+        <span class="sobre-cor-copied" aria-hidden="true">Copiado!</span>
+      </button>
+    </div>
+
+    <h4 class="sobre-paleta-subtitulo">Tokens de apoio do portal web</h4>
+    <div class="sobre-paleta-grid sobre-paleta-grid--apoio">
+      <button type="button" class="sobre-cor-card sobre-cor-card--compact" data-hex="#281B40" aria-label="Copiar cor Roxo Profundo #281B40">
+        <span class="sobre-cor-swatch" style="background-color: #281B40;"></span>
+        <span class="sobre-cor-info">
+          <strong>Roxo Profundo</strong>
+          <span class="sobre-cor-hex">#281B40</span>
+        </span>
+        <span class="sobre-cor-copied" aria-hidden="true">Copiado!</span>
+      </button>
+
+      <button type="button" class="sobre-cor-card sobre-cor-card--compact" data-hex="#F3D9E9" aria-label="Copiar cor Rosa Suave #F3D9E9">
+        <span class="sobre-cor-swatch sobre-cor-swatch--border" style="background-color: #F3D9E9;"></span>
+        <span class="sobre-cor-info">
+          <strong>Rosa Suave</strong>
+          <span class="sobre-cor-hex">#F3D9E9</span>
+        </span>
+        <span class="sobre-cor-copied" aria-hidden="true">Copiado!</span>
+      </button>
+
+      <button type="button" class="sobre-cor-card sobre-cor-card--compact" data-hex="#F7F5F9" aria-label="Copiar cor Fundo Claro #F7F5F9">
+        <span class="sobre-cor-swatch sobre-cor-swatch--border" style="background-color: #F7F5F9;"></span>
+        <span class="sobre-cor-info">
+          <strong>Fundo Neutro</strong>
+          <span class="sobre-cor-hex">#F7F5F9</span>
+        </span>
+        <span class="sobre-cor-copied" aria-hidden="true">Copiado!</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. Tipografia -->
+  <div class="sobre-subblock">
+    <h3 class="sobre-sub-title">Tipografia</h3>
+    <div class="sobre-tipo-grid">
+      <article class="sobre-tipo-card">
+        <span class="sobre-tipo-badge">Títulos e identidade</span>
+        <div class="sobre-tipo-specimen sobre-tipo-specimen--share">
+          AMPLIANDO<br>
+          <span>HORIZONTES</span><br>
+          DIGITAIS
+        </div>
+        <div class="sobre-tipo-meta">
+          <strong>Share Bold</strong>
+          <p>Fonte display adotada na marca e nos títulos institucionais das páginas do portal.</p>
+        </div>
+      </article>
+
+      <article class="sobre-tipo-card">
+        <span class="sobre-tipo-badge sobre-tipo-badge--azul">Interface e leitura</span>
+        <div class="sobre-tipo-specimen sobre-tipo-specimen--inter">
+          Aa Bb Cc 123
+          <p>
+            Clareza editorial para notícias, relatos, trajetórias e navegação acessível em qualquer tela.
+          </p>
+        </div>
+        <div class="sobre-tipo-meta">
+          <strong>Inter (Regular a Bold)</strong>
+          <p>Fonte geométrica de alta legibilidade utilizada no corpo de texto e nos componentes da interface.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 4. Elementos gráficos do portal -->
+  <div class="sobre-subblock">
+    <h3 class="sobre-sub-title">Elementos gráficos do portal</h3>
+    <div class="sobre-elementos-strip">
+      <div class="sobre-elemento-item">
+        <span class="sobre-elemento-amostra sobre-elemento-amostra--gradiente" aria-hidden="true"></span>
+        <div>
+          <strong>Gradiente institucional</strong>
+          <p>Reservado exclusivamente aos cabeçalhos de destaque para abrir cada seção com identidade.</p>
+        </div>
+      </div>
+      <div class="sobre-elemento-item">
+        <span class="sobre-elemento-amostra sobre-elemento-amostra--grid" aria-hidden="true"></span>
+        <div>
+          <strong>Grade sutil de pontos</strong>
+          <p>Textura leve que remete à precisão técnica sem competir com a leitura dos textos.</p>
+        </div>
+      </div>
+      <div class="sobre-elemento-item">
+        <span class="sobre-elemento-amostra sobre-elemento-amostra--estrelas" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+        </span>
+        <div>
+          <strong>Estrelas minimalistas</strong>
+          <p>Pontos de brilho discretos que reforçam o universo de descoberta, ciência e futuro.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

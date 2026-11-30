@@ -1,0 +1,48 @@
+{% if relatos %}
+<section class="home-band home-band--tint" aria-labelledby="relatos-titulo">
+  <div class="home-shell">
+    <div class="home-sec-head">
+      <div>
+        <span class="home-sec-eyebrow">VOZES QUE INSPIRAM</span>
+        <h2 class="home-sec-title" id="relatos-titulo">Histórias de transformação</h2>
+        <p class="home-sec-desc">
+          Conheça as experiências de quem faz parte do Ampliando Horizontes Digitais.
+        </p>
+      </div>
+      <a href="{% url 'historico' %}" class="home-sec-action">
+        Ver todos os relatos <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="home-relatos-grid {% if relatos|length == 1 %}home-relatos-grid--1{% elif relatos|length == 2 %}home-relatos-grid--2{% endif %}">
+      {% for relato in relatos %}
+      <article class="home-relato-card">
+        <div class="home-relato-quote-mark" aria-hidden="true">“</div>
+        <p class="home-relato-text">{{ relato.conteudo|truncatechars:260 }}</p>
+
+        <footer class="home-relato-author">
+          <div class="home-relato-avatar" aria-hidden="true">
+            {% if relato.autor.foto_perfil %}
+              <img src="{{ relato.autor.foto_perfil.url }}"
+                   alt=""
+                   loading="lazy"
+                   onerror="this.style.display='none'; this.parentElement.textContent='{{ relato.autor.first_name|first|upper }}{{ relato.autor.last_name|first|upper }}';">
+            {% else %}
+              {{ relato.autor.first_name|first|upper }}{{ relato.autor.last_name|first|upper }}
+            {% endif %}
+          </div>
+          <div>
+            <a href="{% url 'perfil_aluna' relato.autor.pk %}" class="home-relato-name">
+              {{ relato.autor.get_full_name|default:relato.autor.username }}
+            </a>
+            <div class="home-relato-meta">
+              {% with eixos=relato.autor.perfil_aluna.eixos.all %}{% if eixos %}{{ eixos.0.nome }} &middot; {% endif %}{% endwith %}{{ relato.criado_em|date:"d/m/Y" }}
+            </div>
+          </div>
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

@@ -1,194 +1,135 @@
 {% extends "painel/base_painel.html" %}
 {% load static %}
 
-{% block title %}Aprovar Cadastros - Ampliando Horizontes Digitais{% endblock %}
-
+{% block title %}Aprovar cadastros | Painel da Coordenação{% endblock %}
 {% block nav_cadastros %}active{% endblock %}
 
-{% block extra_painel_css %}
-<style>
-  .panel-card {
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 32px;
-    margin-bottom: 24px;
-  }
-  
-  .panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 4px solid var(--rosa, #981869);
-    padding-left: 12px;
-    margin-bottom: 32px;
-  }
-  
-  .panel-header h3 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-  }
-
-  .cadastro-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    padding-bottom: 24px;
-    margin-bottom: 24px;
-    border-bottom: 1px solid #eee;
-  }
-
-  .cadastro-item:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-  }
-
-  .cadastro-info {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    flex: 1;
-    min-width: 280px;
-  }
-
-  .cadastro-avatar {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 18px;
-  }
-
-  .avatar-rosa {
-    border: 1px solid var(--rosa, #981869);
-    color: var(--rosa, #981869);
-    background: #fdf5f8;
-  }
-
-  .avatar-azul {
-    border: 1px solid var(--azul, #336699);
-    color: var(--azul, #336699);
-    background: #f4f8fb;
-  }
-
-  .cadastro-text h4 {
-    margin: 0 0 6px 0;
-    font-size: 16px;
-    font-weight: 600;
-  }
-
-  .cadastro-text p {
-    margin: 0 0 4px 0;
-    font-size: 14px;
-    color: #555;
-  }
-
-  .cadastro-text p.meta {
-    font-size: 13px;
-    color: #888;
-  }
-
-  .cadastro-actions {
-    display: flex;
-    gap: 12px;
-  }
-
-  .btn-outline-action {
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 20px;
-    padding: 8px 16px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: 0.2s;
-  }
-
-  .btn-outline-action:hover {
-    background: var(--rosa, #981869);
-    color: white;
-    border-color: var(--rosa, #981869);
-  }
-
-  /* Responsividade para Telas Pequenas */
-  @media (max-width: 900px) {
-    .cadastro-item {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 16px;
-    }
-    .cadastro-actions {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-    .btn-outline-action {
-      justify-content: center;
-    }
-  }
-</style>
-{% endblock %}
-
 {% block dashboard_content %}
-
-<div class="panel-card">
-  <div class="panel-header">
-    <h3>Cadastros aguardando aprovação</h3>
+<header class="painel-page-header">
+  <div>
+    <div class="painel-breadcrumb">
+      <span>Painel</span>
+      <span aria-hidden="true">/</span>
+      <strong>Aprovar cadastros</strong>
+    </div>
+    <h1 class="painel-page-title">Aprovar cadastros</h1>
+    <p class="painel-page-sub">
+      Analise novas solicitações de acesso antes de liberar a conta na plataforma.
+    </p>
   </div>
-  
-  <div class="cadastro-list">
-    
-    {% if pendentes %}
-      {% for perfil in pendentes %}
-      <div class="cadastro-item">
-        <div class="cadastro-info">
-          <!-- Você pode randomizar a cor ou usar a inicial do nome -->
-          <div class="cadastro-avatar avatar-rosa">{{ perfil.usuario.first_name|first|upper }}</div>
-          <div class="cadastro-text">
-            <h4>{{ perfil.usuario.first_name }} {{ perfil.usuario.last_name }}</h4>
-            <p>{{ perfil.get_tipo_participacao_display }} &middot; 
-               {% for eixo in perfil.eixos.all %}{{ eixo.nome }}{% if not forloop.last %}, {% endif %}{% endfor %} &middot; 
-               {{ perfil.cidade }}
-            </p>
-            <p class="meta">
-              {% if perfil.data_nascimento %}Nasc. {{ perfil.data_nascimento|date:"d/m/Y" }} &middot;{% endif %}
-              {{ perfil.escola }} &middot; 
-              Cadastrado {{ perfil.usuario.date_joined|timesince }} atrás
-            </p>
-          </div>
+
+  <span class="p-tag {% if total_pendentes == 0 %}p-tag--ok{% endif %}">
+    {{ total_pendentes }} aguardando análise
+  </span>
+</header>
+
+<section class="painel-card" aria-label="Fila de cadastros pendentes">
+  {% if pendentes %}
+  <div class="p-person-list">
+    {% for perfil in pendentes %}
+    <article class="p-person-row">
+      <div class="p-person-main">
+        <div class="p-avatar {% if forloop.counter|divisibleby:2 %}p-avatar--azul{% endif %}">
+          {{ perfil.usuario.first_name|first|upper }}{{ perfil.usuario.last_name|first|upper }}
         </div>
-        <div class="cadastro-actions">
-          <form method="POST" style="display:inline-block; margin:0;">
-            {% csrf_token %}
-            <input type="hidden" name="perfil_id" value="{{ perfil.id }}">
-            <input type="hidden" name="acao" value="aprovar">
-            <button type="submit" class="btn-outline-action"><i class="ti ti-check"></i> Aprovar</button>
-          </form>
-          
-          <form method="POST" style="display:inline-block; margin:0;">
-            {% csrf_token %}
-            <input type="hidden" name="perfil_id" value="{{ perfil.id }}">
-            <input type="hidden" name="acao" value="recusar">
-            <button type="submit" class="btn-outline-action" onclick="return confirm('Tem certeza que deseja recusar e excluir este cadastro?');"><i class="ti ti-x"></i> Recusar</button>
-          </form>
+        <div class="p-person-info">
+          <div class="p-person-top">
+            <strong>{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</strong>
+            <span class="p-tag">{{ perfil.get_tipo_participacao_display }}</span>
+          </div>
+          <p class="p-person-sub">
+            {{ perfil.usuario.email }}
+            {% if perfil.cidade %} &middot; {{ perfil.cidade }}{% endif %}
+            {% if perfil.escola %} &middot; {{ perfil.escola }}{% endif %}
+          </p>
+          <p class="p-person-sub" style="margin-top:3px;">
+            {% if perfil.data_nascimento %}Nasc.: {{ perfil.data_nascimento|date:"d/m/Y" }} &middot; {% endif %}
+            Solicitado há {{ perfil.usuario.date_joined|timesince }}
+          </p>
+          {% if perfil.eixos.all %}
+          <div class="p-tags-row">
+            {% for eixo in perfil.eixos.all %}
+              <span class="p-tag p-tag--azul">
+                {% if forloop.first %}Principal: {% else %}Secundário: {% endif %}{{ eixo.nome }}
+              </span>
+            {% endfor %}
+          </div>
+          {% endif %}
         </div>
       </div>
-      {% endfor %}
-    {% else %}
-      <p style="color: #666; font-style: italic;">Não há novos cadastros aguardando aprovação.</p>
-    {% endif %}
 
+      <div class="p-row-actions">
+        <form method="post" style="margin:0;">
+          {% csrf_token %}
+          <input type="hidden" name="perfil_id" value="{{ perfil.id }}">
+          <input type="hidden" name="acao" value="aprovar">
+          <button type="submit" class="p-btn p-btn-primary p-btn-sm">
+            <i class="ti ti-check" aria-hidden="true"></i> Aprovar cadastro
+          </button>
+        </form>
+
+        <button
+          type="button"
+          class="p-btn p-btn-danger-outline p-btn-sm"
+          data-recusar-perfil-id="{{ perfil.id }}"
+          data-recusar-nome="{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}"
+        >
+          <i class="ti ti-x" aria-hidden="true"></i> Recusar
+        </button>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="p-empty">
+    <i class="ti ti-circle-check" aria-hidden="true" style="color: var(--p-ok);"></i>
+    <h4>Tudo em dia!</h4>
+    <p>Não existem solicitações aguardando aprovação no momento.</p>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Modal Recusar Cadastro -->
+<div id="modalRecusarCadastro" role="dialog" aria-modal="true" aria-label="Recusar cadastro" style="display:none;position:fixed;inset:0;background:rgba(18,18,24,0.55);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,0.22);">
+    <h3 style="margin:0 0 10px;font-size:18px;color:#1F2937;display:flex;align-items:center;gap:8px;">
+      <i class="ti ti-user-x" style="color:var(--p-error);" aria-hidden="true"></i> Recusar cadastro
+    </h3>
+    <p style="margin:0 0 22px;font-size:14.5px;color:#52525E;line-height:1.55;">
+      Tem certeza que deseja recusar e remover a solicitação de <strong id="recusarCadNome"></strong>?
+    </p>
+    <form method="post" style="margin:0;">
+      {% csrf_token %}
+      <input type="hidden" name="perfil_id" id="inputRecusarPerfilId" value="">
+      <input type="hidden" name="acao" value="recusar">
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" id="btnCancelarRecusarCad" class="p-btn p-btn-outline p-btn-sm">Cancelar</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm">
+          <i class="ti ti-x" aria-hidden="true"></i> Confirmar recusa
+        </button>
+      </div>
+    </form>
   </div>
 </div>
+{% endblock %}
 
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var modal = document.getElementById('modalRecusarCadastro');
+  var nomeEl = document.getElementById('recusarCadNome');
+  var idInput = document.getElementById('inputRecusarPerfilId');
+  function fechar() { modal.style.display = 'none'; }
+  document.querySelectorAll('[data-recusar-perfil-id]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      idInput.value = btn.getAttribute('data-recusar-perfil-id');
+      nomeEl.textContent = btn.getAttribute('data-recusar-nome') || '';
+      modal.style.display = 'flex';
+    });
+  });
+  document.getElementById('btnCancelarRecusarCad').addEventListener('click', fechar);
+  modal.addEventListener('click', function(e) { if (e.target === modal) fechar(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') fechar(); });
+});
+</script>
 {% endblock %}

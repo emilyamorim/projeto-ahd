@@ -1,464 +1,269 @@
-document.addEventListener('DOMContentLoaded', function() {
-  
-  // 1. Toggle visual das categorias (Pills)
-  const catPills = document.querySelectorAll('.cat-pill');
-  catPills.forEach(pill => {
-    pill.addEventListener('click', function() {
-      // Remove 'active' de todos
-      catPills.forEach(p => p.classList.remove('active'));
-      // Adiciona 'active' apenas no clicado
-      this.classList.add('active');
-    
-  // 3. Filtro de Álbuns
-  const albums = document.querySelectorAll('.album-card');
-  // catPills was defined above
-  catPills.forEach(pill => {
-    pill.addEventListener('click', function() {
-      const selectedCat = this.textContent.trim().toLowerCase();
-      
-      albums.forEach(album => {
-        if (selectedCat === 'todas') {
-          album.style.display = 'block';
-          setTimeout(() => { album.style.opacity = '1'; album.style.transform = 'scale(1)'; }, 50);
-          return;
-        }
-        
-        const tags = Array.from(album.querySelectorAll('.tag-pill')).map(t => t.textContent.trim().toLowerCase());
-        
-        if (tags.includes(selectedCat)) {
-          album.style.display = 'block';
-          setTimeout(() => { album.style.opacity = '1'; album.style.transform = 'scale(1)'; }, 50);
-        } else {
-          album.style.opacity = '0'; 
-          album.style.transform = 'scale(0.95)';
-          setTimeout(() => { album.style.display = 'none'; }, 300);
-        }
-      });
-    });
-  });
+/**
+ * Galeria de Fotos e Álbuns:
+ * - Busca com debounce (300ms) e AbortController
+ * - Filtros por álbum, ano, ordenação e alternância Álbuns / Todas as fotografias
+ * - Lightbox acessível com contador, teclado (Esc/←/→) e restauração de foco
+ * - Copiar link do álbum com feedback visual
+ */
+document.addEventListener('DOMContentLoaded', function () {
+  // 1. Lightbox acessível (funciona tanto em /fotos/ quanto em /fotos/album/<id>/ e após AJAX)
+  const lightbox = document.getElementById('galeriaLightbox');
+  const lbImg = document.getElementById('galeriaLbImg');
+  const lbCaption = document.getElementById('galeriaLbCaption');
+  const lbCounter = document.getElementById('galeriaLbCounter');
+  const lbClose = document.getElementById('galeriaLbClose');
+  const lbPrev = document.getElementById('galeriaLbPrev');
+  const lbNext = document.getElementById('galeriaLbNext');
 
-  // 4. Lightbox (Modal de Fotos)
-  const lightboxModal = document.getElementById('lightboxModal');
-  const lightboxClose = document.getElementById('lightboxClose');
-  const lightboxContent = document.getElementById('lightboxContent');
-  const lightboxTitulo = document.getElementById('lightboxTitulo');
-  const lightboxData = document.getElementById('lightboxData');
-  
-  document.querySelectorAll('.foto-item:not(.more-photos)').forEach(item => {
-    item.addEventListener('click', function(e) {
+  let lbItems = [];
+  let lbIndex = 0;
+  let lastTrigger = null;
+
+  function showLightboxSlide(idx) {
+    if (!lbItems.length) return;
+    lbIndex = (idx + lbItems.length) % lbItems.length;
+    const el = lbItems[lbIndex];
+    lbImg.src = el.dataset.src || '';
+    lbImg.alt = el.dataset.caption || 'Fotografia do projeto';
+    lbCaption.textContent = el.dataset.caption || '';
+    if (lbCounter) lbCounter.textContent = `${lbIndex + 1} / ${lbItems.length}`;
+    const multi = lbItems.length > 1;
+    if (lbPrev) lbPrev.hidden = !multi;
+    if (lbNext) lbNext.hidden = !multi;
+  }
+
+  function openLightbox(trigger) {
+    if (!lightbox) return;
+    lbItems = Array.from(document.querySelectorAll('[data-galeria-lightbox]'));
+    const idx = lbItems.indexOf(trigger);
+    if (idx < 0) return;
+    lastTrigger = trigger;
+    showLightboxSlide(idx);
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (lbClose) lbClose.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+    if (lastTrigger) lastTrigger.focus();
+  }
+
+  document.addEventListener('click', function (e) {
+    const trigger = e.target.closest('[data-galeria-lightbox]');
+    if (trigger) {
       e.preventDefault();
-      
-      // Pegar cor de fundo
-      const bgClass = Array.from(this.classList).find(c => c.startsWith('bg-grad-'));
-      
-      // Pegar textos
-      const tituloElement = this.querySelector('.foto-titulo');
-      const dataElement = this.querySelector('.foto-data');
-      const titulo = tituloElement ? tituloElement.textContent : '';
-      const data = dataElement ? dataElement.textContent : '';
-      
-      // Configurar Modal
-      lightboxContent.className = 'lightbox-content ' + (bgClass || 'bg-grad-1');
-      const src = this.dataset.src;
-      if (src) {
-        lightboxContent.style.backgroundImage = "url('" + src + "')";
-        lightboxContent.style.backgroundSize = 'contain';
-        lightboxContent.style.backgroundRepeat = 'no-repeat';
-        lightboxContent.style.backgroundPosition = 'center';
-      } else {
-        lightboxContent.style.backgroundImage = '';
+      openLightbox(trigger);
+    }
+  });
+
+  if (lbClose) lbClose.addEventListener('click', closeLightbox);
+  if (lbPrev) lbPrev.addEventListener('click', function () { showLightboxSlide(lbIndex - 1); });
+  if (lbNext) lbNext.addEventListener('click', function () { showLightboxSlide(lbIndex + 1); });
+  if (lightbox) {
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+    let touchStartX = 0;
+    lightbox.addEventListener('touchstart', function (e) {
+      if (e.changedTouches && e.changedTouches[0]) touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', function (e) {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 45) {
+        showLightboxSlide(dx < 0 ? lbIndex + 1 : lbIndex - 1);
       }
-      lightboxTitulo.textContent = titulo;
-      lightboxData.textContent = data;
-      
-      // Mostrar Modal
-      lightboxModal.classList.add('active');
+    }, { passive: true });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!lightbox || lightbox.hidden) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') showLightboxSlide(lbIndex - 1);
+    else if (e.key === 'ArrowRight') showLightboxSlide(lbIndex + 1);
+  });
+
+  // 2. Copiar link do álbum
+  document.querySelectorAll('[data-copy-album]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      const url = btn.dataset.copyAlbum || window.location.href;
+      const span = btn.querySelector('span');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+        }
+        btn.classList.add('copied');
+        if (span) span.textContent = 'Link copiado!';
+        window.setTimeout(function () {
+          btn.classList.remove('copied');
+          if (span) span.textContent = 'Copiar link';
+        }, 2200);
+      } catch (_) {}
     });
   });
-  
-  if (lightboxClose) {
-    lightboxClose.addEventListener('click', () => {
-      lightboxModal.classList.remove('active');
-    });
-  }
-  if (lightboxModal) {
-    lightboxModal.addEventListener('click', (e) => {
-      if(e.target === lightboxModal) {
-        lightboxModal.classList.remove('active');
-      }
-    });
+
+  // 3. Filtros dinâmicos na página principal /fotos/
+  const app = document.getElementById('galeriaApp');
+  const form = document.getElementById('galeriaFilterForm');
+  if (!app || !form) return;
+
+  const endpoint = app.dataset.endpoint || window.location.pathname;
+  const searchInput = document.getElementById('galeriaSearchInput');
+  const searchClear = document.getElementById('galeriaSearchClear');
+  const albumSelect = document.getElementById('galeriaAlbumSelect');
+  const anoSelect = document.getElementById('galeriaAnoSelect');
+  const ordemSelect = document.getElementById('galeriaOrdemSelect');
+  const modoInput = document.getElementById('galeriaModoInput');
+  const modoBtns = Array.from(app.querySelectorAll('[data-galeria-modo]'));
+  const countText = document.getElementById('galeriaCountText');
+  const clearAllBtn = document.getElementById('galeriaClearAll');
+  const emptyClearBtn = document.getElementById('galeriaEmptyClearBtn');
+  const retryBtn = document.getElementById('galeriaRetryBtn');
+
+  const skeleton = document.getElementById('galeriaSkeleton');
+  const errorState = document.getElementById('galeriaErrorState');
+  const container = document.getElementById('galeriaContainer');
+  const emptySearch = document.getElementById('galeriaEmptySearch');
+
+  const state = {
+    q: (searchInput?.value || '').trim(),
+    album: albumSelect?.value || '',
+    ano: anoSelect?.value || '',
+    ordem: ordemSelect?.value || 'recentes',
+    modo: app.dataset.modo || 'albuns',
+  };
+
+  let abortCtrl = null;
+  let debounceTimer = null;
+
+  function buildUrl(includeJson) {
+    const params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.album) params.set('album', state.album);
+    if (state.ano) params.set('ano', state.ano);
+    if (state.ordem && state.ordem !== 'recentes') params.set('ordem', state.ordem);
+    if (state.modo && state.modo !== 'albuns') params.set('modo', state.modo);
+    if (includeJson) params.set('formato', 'json');
+    const qs = params.toString();
+    return qs ? `${endpoint}?${qs}` : endpoint;
   }
 
-  // 5. Relato Form Animation
-  const btnPublicar = document.querySelector('.btn-publicar');
-  if (btnPublicar) {
-    btnPublicar.addEventListener('click', function() {
-      if(textarea && textarea.value.trim() === '') return;
-      
-      this.innerHTML = '<i class="ti ti-loader" style="animation: spin 1s linear infinite;"></i> Enviando...';
-      this.style.pointerEvents = 'none';
-      this.style.opacity = '0.8';
-      
-      setTimeout(() => {
-        const relatoBox = document.querySelector('.relato-box');
-        if(relatoBox) {
-          relatoBox.innerHTML = `
-            <div style="text-align: center; padding: 40px 20px;">
-              <div style="width: 64px; height: 64px; background: #e8f5e9; color: #4caf50; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 16px auto;">
-                <i class="ti ti-check"></i>
-              </div>
-              <h3 style="color: #2e7d32; margin-bottom: 8px;">Relato publicado!</h3>
-              <p style="color: var(--cinza-texto);">Muito obrigado por compartilhar sua história com o projeto Ampliando Horizontes Digitais.</p>
-            </div>
-          `;
-        }
-      }, 1500);
-    });
+  function syncUrl() {
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', buildUrl(false));
+    }
   }
 
-});
-  
-  // 3. Filtro de Álbuns
-  const albums = document.querySelectorAll('.album-card');
-  // catPills was defined above
-  catPills.forEach(pill => {
-    pill.addEventListener('click', function() {
-      const selectedCat = this.textContent.trim().toLowerCase();
-      
-      albums.forEach(album => {
-        if (selectedCat === 'todas') {
-          album.style.display = 'block';
-          setTimeout(() => { album.style.opacity = '1'; album.style.transform = 'scale(1)'; }, 50);
-          return;
-        }
-        
-        const tags = Array.from(album.querySelectorAll('.tag-pill')).map(t => t.textContent.trim().toLowerCase());
-        
-        if (tags.includes(selectedCat)) {
-          album.style.display = 'block';
-          setTimeout(() => { album.style.opacity = '1'; album.style.transform = 'scale(1)'; }, 50);
-        } else {
-          album.style.opacity = '0'; 
-          album.style.transform = 'scale(0.95)';
-          setTimeout(() => { album.style.display = 'none'; }, 300);
-        }
+  function updateUI() {
+    if (searchClear) searchClear.hidden = !state.q;
+    const hasFilters = Boolean(state.q || state.album || state.ano || state.ordem !== 'recentes');
+    if (clearAllBtn) clearAllBtn.hidden = !hasFilters;
+    modoBtns.forEach(function (btn) {
+      const active = btn.dataset.galeriaModo === state.modo;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    if (modoInput) modoInput.value = state.modo;
+  }
+
+  async function fetchGaleria() {
+    if (abortCtrl) abortCtrl.abort();
+    abortCtrl = new AbortController();
+
+    errorState.hidden = true;
+    emptySearch.hidden = true;
+    container.hidden = true;
+    skeleton.hidden = false;
+
+    try {
+      const resp = await fetch(buildUrl(true), {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        signal: abortCtrl.signal,
       });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+
+      skeleton.hidden = true;
+      updateUI();
+      syncUrl();
+
+      const totalFotos = data.total_fotos || 0;
+      const totalAlbuns = data.total_albuns || 0;
+      if (countText) {
+        let txt = totalFotos === 1 ? '1 fotografia' : `${totalFotos} fotografias`;
+        if (totalAlbuns > 0) {
+          txt += totalAlbuns === 1 ? ' em 1 álbum' : ` em ${totalAlbuns} álbuns`;
+        }
+        countText.textContent = txt;
+      }
+
+      container.innerHTML = data.conteudo_html || '';
+      container.hidden = totalFotos === 0;
+      emptySearch.hidden = totalFotos > 0;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      skeleton.hidden = true;
+      errorState.hidden = false;
+    }
+  }
+
+  function resetAll() {
+    state.q = '';
+    state.album = '';
+    state.ano = '';
+    state.ordem = 'recentes';
+    if (searchInput) searchInput.value = '';
+    if (albumSelect) albumSelect.value = '';
+    if (anoSelect) anoSelect.value = '';
+    if (ordemSelect) ordemSelect.value = 'recentes';
+    updateUI();
+    fetchGaleria();
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearTimeout(debounceTimer);
+    state.q = (searchInput?.value || '').trim();
+    fetchGaleria();
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      state.q = searchInput.value.trim();
+      updateUI();
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(fetchGaleria, 300);
+    });
+  }
+
+  if (searchClear) {
+    searchClear.addEventListener('click', function () {
+      searchInput.value = '';
+      state.q = '';
+      updateUI();
+      searchInput.focus();
+      fetchGaleria();
+    });
+  }
+
+  if (albumSelect) albumSelect.addEventListener('change', function () { state.album = albumSelect.value; fetchGaleria(); });
+  if (anoSelect) anoSelect.addEventListener('change', function () { state.ano = anoSelect.value; fetchGaleria(); });
+  if (ordemSelect) ordemSelect.addEventListener('change', function () { state.ordem = ordemSelect.value; fetchGaleria(); });
+
+  modoBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const m = btn.dataset.galeriaModo || 'albuns';
+      if (m === state.modo) return;
+      state.modo = m;
+      updateUI();
+      fetchGaleria();
     });
   });
 
-  // 4. Lightbox (Modal de Fotos)
-  const lightboxModal = document.getElementById('lightboxModal');
-  const lightboxClose = document.getElementById('lightboxClose');
-  const lightboxContent = document.getElementById('lightboxContent');
-  const lightboxTitulo = document.getElementById('lightboxTitulo');
-  const lightboxData = document.getElementById('lightboxData');
-  
-  document.querySelectorAll('.foto-item:not(.more-photos)').forEach(item => {
-    item.addEventListener('click', function(e) {
-      e.preventDefault();
-      
-      // Pegar cor de fundo
-      const bgClass = Array.from(this.classList).find(c => c.startsWith('bg-grad-'));
-      
-      // Pegar textos
-      const tituloElement = this.querySelector('.foto-titulo');
-      const dataElement = this.querySelector('.foto-data');
-      const titulo = tituloElement ? tituloElement.textContent : '';
-      const data = dataElement ? dataElement.textContent : '';
-      
-      // Configurar Modal
-      lightboxContent.className = 'lightbox-content ' + (bgClass || 'bg-grad-1');
-      const src = this.dataset.src;
-      if (src) {
-        lightboxContent.style.backgroundImage = "url('" + src + "')";
-        lightboxContent.style.backgroundSize = 'contain';
-        lightboxContent.style.backgroundRepeat = 'no-repeat';
-        lightboxContent.style.backgroundPosition = 'center';
-      } else {
-        lightboxContent.style.backgroundImage = '';
-      }
-      lightboxTitulo.textContent = titulo;
-      lightboxData.textContent = data;
-      
-      // Mostrar Modal
-      lightboxModal.classList.add('active');
-    });
-  });
-  
-  if (lightboxClose) {
-    lightboxClose.addEventListener('click', () => {
-      lightboxModal.classList.remove('active');
-    });
-  }
-  if (lightboxModal) {
-    lightboxModal.addEventListener('click', (e) => {
-      if(e.target === lightboxModal) {
-        lightboxModal.classList.remove('active');
-      }
-    });
-  }
-
-  // 5. Relato Form Animation
-  const btnPublicar = document.querySelector('.btn-publicar');
-  if (btnPublicar) {
-    btnPublicar.addEventListener('click', function() {
-      if(textarea && textarea.value.trim() === '') return;
-      
-      this.innerHTML = '<i class="ti ti-loader" style="animation: spin 1s linear infinite;"></i> Enviando...';
-      this.style.pointerEvents = 'none';
-      this.style.opacity = '0.8';
-      
-      setTimeout(() => {
-        const relatoBox = document.querySelector('.relato-box');
-        if(relatoBox) {
-          relatoBox.innerHTML = `
-            <div style="text-align: center; padding: 40px 20px;">
-              <div style="width: 64px; height: 64px; background: #e8f5e9; color: #4caf50; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 16px auto;">
-                <i class="ti ti-check"></i>
-              </div>
-              <h3 style="color: #2e7d32; margin-bottom: 8px;">Relato publicado!</h3>
-              <p style="color: var(--cinza-texto);">Muito obrigado por compartilhar sua história com o projeto Ampliando Horizontes Digitais.</p>
-            </div>
-          `;
-        }
-      }, 1500);
-    });
-  }
-
-});
-
-  // 2. Contador de caracteres do Relato
-  const textarea = document.getElementById('relatoInput');
-  const charCount = document.getElementById('charCount');
-
-  if (textarea && charCount) {
-    textarea.addEventListener('input', function() {
-      const currentLength = this.value.length;
-      charCount.textContent = currentLength;
-      
-      // Opcional: mudar cor se chegar perto do limite
-      if (currentLength >= 500) {
-        charCount.style.color = '#ffcccb'; // aviso visual de limite atingido
-      } else {
-        charCount.style.color = 'var(--branco)';
-      }
-    
-  // 3. Filtro de Álbuns
-  const albums = document.querySelectorAll('.album-card');
-  // catPills was defined above
-  catPills.forEach(pill => {
-    pill.addEventListener('click', function() {
-      const selectedCat = this.textContent.trim().toLowerCase();
-      
-      albums.forEach(album => {
-        if (selectedCat === 'todas') {
-          album.style.display = 'block';
-          setTimeout(() => { album.style.opacity = '1'; album.style.transform = 'scale(1)'; }, 50);
-          return;
-        }
-        
-        const tags = Array.from(album.querySelectorAll('.tag-pill')).map(t => t.textContent.trim().toLowerCase());
-        
-        if (tags.includes(selectedCat)) {
-          album.style.display = 'block';
-          setTimeout(() => { album.style.opacity = '1'; album.style.transform = 'scale(1)'; }, 50);
-        } else {
-          album.style.opacity = '0'; 
-          album.style.transform = 'scale(0.95)';
-          setTimeout(() => { album.style.display = 'none'; }, 300);
-        }
-      });
-    });
-  });
-
-  // 4. Lightbox (Modal de Fotos)
-  const lightboxModal = document.getElementById('lightboxModal');
-  const lightboxClose = document.getElementById('lightboxClose');
-  const lightboxContent = document.getElementById('lightboxContent');
-  const lightboxTitulo = document.getElementById('lightboxTitulo');
-  const lightboxData = document.getElementById('lightboxData');
-  
-  document.querySelectorAll('.foto-item:not(.more-photos)').forEach(item => {
-    item.addEventListener('click', function(e) {
-      e.preventDefault();
-      
-      // Pegar cor de fundo
-      const bgClass = Array.from(this.classList).find(c => c.startsWith('bg-grad-'));
-      
-      // Pegar textos
-      const tituloElement = this.querySelector('.foto-titulo');
-      const dataElement = this.querySelector('.foto-data');
-      const titulo = tituloElement ? tituloElement.textContent : '';
-      const data = dataElement ? dataElement.textContent : '';
-      
-      // Configurar Modal
-      lightboxContent.className = 'lightbox-content ' + (bgClass || 'bg-grad-1');
-      const src = this.dataset.src;
-      if (src) {
-        lightboxContent.style.backgroundImage = "url('" + src + "')";
-        lightboxContent.style.backgroundSize = 'contain';
-        lightboxContent.style.backgroundRepeat = 'no-repeat';
-        lightboxContent.style.backgroundPosition = 'center';
-      } else {
-        lightboxContent.style.backgroundImage = '';
-      }
-      lightboxTitulo.textContent = titulo;
-      lightboxData.textContent = data;
-      
-      // Mostrar Modal
-      lightboxModal.classList.add('active');
-    });
-  });
-  
-  if (lightboxClose) {
-    lightboxClose.addEventListener('click', () => {
-      lightboxModal.classList.remove('active');
-    });
-  }
-  if (lightboxModal) {
-    lightboxModal.addEventListener('click', (e) => {
-      if(e.target === lightboxModal) {
-        lightboxModal.classList.remove('active');
-      }
-    });
-  }
-
-  // 5. Relato Form Animation
-  const btnPublicar = document.querySelector('.btn-publicar');
-  if (btnPublicar) {
-    btnPublicar.addEventListener('click', function() {
-      if(textarea && textarea.value.trim() === '') return;
-      
-      this.innerHTML = '<i class="ti ti-loader" style="animation: spin 1s linear infinite;"></i> Enviando...';
-      this.style.pointerEvents = 'none';
-      this.style.opacity = '0.8';
-      
-      setTimeout(() => {
-        const relatoBox = document.querySelector('.relato-box');
-        if(relatoBox) {
-          relatoBox.innerHTML = `
-            <div style="text-align: center; padding: 40px 20px;">
-              <div style="width: 64px; height: 64px; background: #e8f5e9; color: #4caf50; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 16px auto;">
-                <i class="ti ti-check"></i>
-              </div>
-              <h3 style="color: #2e7d32; margin-bottom: 8px;">Relato publicado!</h3>
-              <p style="color: var(--cinza-texto);">Muito obrigado por compartilhar sua história com o projeto Ampliando Horizontes Digitais.</p>
-            </div>
-          `;
-        }
-      }, 1500);
-    });
-  }
-
-});
-  }
-
-
-  // 3. Filtro de Álbuns
-  const albums = document.querySelectorAll('.album-card');
-  // catPills was defined above
-  catPills.forEach(pill => {
-    pill.addEventListener('click', function() {
-      const selectedCat = this.textContent.trim().toLowerCase();
-      
-      albums.forEach(album => {
-        if (selectedCat === 'todas') {
-          album.style.display = 'block';
-          setTimeout(() => { album.style.opacity = '1'; album.style.transform = 'scale(1)'; }, 50);
-          return;
-        }
-        
-        const tags = Array.from(album.querySelectorAll('.tag-pill')).map(t => t.textContent.trim().toLowerCase());
-        
-        if (tags.includes(selectedCat)) {
-          album.style.display = 'block';
-          setTimeout(() => { album.style.opacity = '1'; album.style.transform = 'scale(1)'; }, 50);
-        } else {
-          album.style.opacity = '0'; 
-          album.style.transform = 'scale(0.95)';
-          setTimeout(() => { album.style.display = 'none'; }, 300);
-        }
-      });
-    });
-  });
-
-  // 4. Lightbox (Modal de Fotos)
-  const lightboxModal = document.getElementById('lightboxModal');
-  const lightboxClose = document.getElementById('lightboxClose');
-  const lightboxContent = document.getElementById('lightboxContent');
-  const lightboxTitulo = document.getElementById('lightboxTitulo');
-  const lightboxData = document.getElementById('lightboxData');
-  
-  document.querySelectorAll('.foto-item:not(.more-photos)').forEach(item => {
-    item.addEventListener('click', function(e) {
-      e.preventDefault();
-      
-      // Pegar cor de fundo
-      const bgClass = Array.from(this.classList).find(c => c.startsWith('bg-grad-'));
-      
-      // Pegar textos
-      const tituloElement = this.querySelector('.foto-titulo');
-      const dataElement = this.querySelector('.foto-data');
-      const titulo = tituloElement ? tituloElement.textContent : '';
-      const data = dataElement ? dataElement.textContent : '';
-      
-      // Configurar Modal
-      lightboxContent.className = 'lightbox-content ' + (bgClass || 'bg-grad-1');
-      const src = this.dataset.src;
-      if (src) {
-        lightboxContent.style.backgroundImage = "url('" + src + "')";
-        lightboxContent.style.backgroundSize = 'contain';
-        lightboxContent.style.backgroundRepeat = 'no-repeat';
-        lightboxContent.style.backgroundPosition = 'center';
-      } else {
-        lightboxContent.style.backgroundImage = '';
-      }
-      lightboxTitulo.textContent = titulo;
-      lightboxData.textContent = data;
-      
-      // Mostrar Modal
-      lightboxModal.classList.add('active');
-    });
-  });
-  
-  if (lightboxClose) {
-    lightboxClose.addEventListener('click', () => {
-      lightboxModal.classList.remove('active');
-    });
-  }
-  if (lightboxModal) {
-    lightboxModal.addEventListener('click', (e) => {
-      if(e.target === lightboxModal) {
-        lightboxModal.classList.remove('active');
-      }
-    });
-  }
-
-  // 5. Relato Form Animation
-  const btnPublicar = document.querySelector('.btn-publicar');
-  if (btnPublicar) {
-    btnPublicar.addEventListener('click', function() {
-      if(textarea && textarea.value.trim() === '') return;
-      
-      this.innerHTML = '<i class="ti ti-loader" style="animation: spin 1s linear infinite;"></i> Enviando...';
-      this.style.pointerEvents = 'none';
-      this.style.opacity = '0.8';
-      
-      setTimeout(() => {
-        const relatoBox = document.querySelector('.relato-box');
-        if(relatoBox) {
-          relatoBox.innerHTML = `
-            <div style="text-align: center; padding: 40px 20px;">
-              <div style="width: 64px; height: 64px; background: #e8f5e9; color: #4caf50; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 16px auto;">
-                <i class="ti ti-check"></i>
-              </div>
-              <h3 style="color: #2e7d32; margin-bottom: 8px;">Relato publicado!</h3>
-              <p style="color: var(--cinza-texto);">Muito obrigado por compartilhar sua história com o projeto Ampliando Horizontes Digitais.</p>
-            </div>
-          `;
-        }
-      }, 1500);
-    });
-  }
-
+  if (clearAllBtn) clearAllBtn.addEventListener('click', resetAll);
+  if (emptyClearBtn) emptyClearBtn.addEventListener('click', resetAll);
+  if (retryBtn) retryBtn.addEventListener('click', fetchGaleria);
 });

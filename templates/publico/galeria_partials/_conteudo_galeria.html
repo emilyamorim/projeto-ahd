@@ -1,0 +1,114 @@
+{% if modo == 'fotos' %}
+  {% if todas_fotos %}
+  <div class="fotos-mosaico-grid">
+    {% for foto in todas_fotos %}
+    <figure class="foto-tile-card">
+      <button type="button"
+              class="foto-tile-btn"
+              data-galeria-lightbox
+              data-src="{{ foto.imagem.url }}"
+              data-caption="{{ foto.nome_original|default:'Registro do projeto' }}{% if foto.album %} — {{ foto.album.nome }}{% endif %}"
+              aria-label="Ampliar fotografia: {{ foto.nome_original|default:'Registro do projeto' }}">
+        <img src="{{ foto.imagem.url }}"
+             alt="{{ foto.nome_original|default:'Registro de atividade do projeto' }}"
+             loading="lazy"
+             decoding="async">
+        <span class="foto-tile-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+      </button>
+      <figcaption>
+        <span class="foto-tile-title">{{ foto.nome_original|default:"Registro do projeto" }}</span>
+        <span class="foto-tile-date">
+          {% if foto.album %}{{ foto.album.nome }} &middot; {% endif %}{{ foto.enviado_em|date:"d/m/Y" }}
+        </span>
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% else %}
+  {% if album_destaque %}
+  <section aria-label="Álbum em destaque">
+    <div class="noticias-section-head">
+      <h2 class="noticias-section-title">Em destaque</h2>
+    </div>
+    <article class="galeria-destaque-card">
+      <a href="{% url 'album_detalhe' album_destaque.album.id %}{% if voltar_query %}?{{ voltar_query }}{% endif %}" class="galeria-destaque-link">
+        <div class="galeria-destaque-media">
+          <img src="{{ album_destaque.capa.imagem.url }}" alt="{{ album_destaque.album.nome }}" loading="eager" decoding="async">
+          <span class="destaque-pill-topo"><i class="ti ti-sparkles" aria-hidden="true"></i> Em destaque</span>
+        </div>
+        <div class="galeria-destaque-body">
+          <span class="noticia-badge" style="align-self:flex-start;">Álbum fotográfico</span>
+          <h3 class="galeria-destaque-title">{{ album_destaque.album.nome }}</h3>
+          <div class="galeria-destaque-meta">
+            <span><i class="ti ti-photo" aria-hidden="true"></i> {{ album_destaque.total_fotos }} fotografia{{ album_destaque.total_fotos|pluralize }}</span>
+            <span><i class="ti ti-calendar" aria-hidden="true"></i> {{ album_destaque.ultima_data|date:"F \d\e Y" }}</span>
+          </div>
+          <span class="noticia-destaque-cta" style="align-self:flex-start;">
+            Explorar álbum <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          </span>
+        </div>
+      </a>
+    </article>
+  </section>
+  {% endif %}
+
+  {% if albuns_grade %}
+  <section aria-label="Álbuns publicados">
+    <div class="noticias-section-head">
+      <h2 class="noticias-section-title">{% if album_destaque %}Outros álbuns{% else %}Álbuns do projeto{% endif %}</h2>
+    </div>
+    <div class="albuns-grid {% if albuns_grade|length == 1 %}albuns-grid--few-1{% elif albuns_grade|length == 2 %}albuns-grid--few-2{% endif %}">
+      {% for item in albuns_grade %}
+      <a href="{% url 'album_detalhe' item.album.id %}{% if voltar_query %}?{{ voltar_query }}{% endif %}" class="album-editorial-card">
+        <div class="album-card-media">
+          <img src="{{ item.capa.imagem.url }}" alt="{{ item.album.nome }}" loading="lazy" decoding="async">
+          <span class="album-count-pill">
+            <i class="ti ti-photo" aria-hidden="true"></i> {{ item.total_fotos }}
+          </span>
+        </div>
+        <div class="album-card-body">
+          <h3 class="album-card-title">{{ item.album.nome }}</h3>
+          <div class="album-card-meta">
+            <i class="ti ti-calendar" aria-hidden="true"></i> {{ item.ultima_data|date:"d/m/Y" }}
+          </div>
+          <span class="album-card-cta">
+            Explorar álbum <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          </span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if soltas %}
+  <section aria-label="Registros avulsos">
+    <div class="noticias-section-head">
+      <h2 class="noticias-section-title">Registros individuais</h2>
+    </div>
+    <div class="fotos-mosaico-grid">
+      {% for foto in soltas %}
+      <figure class="foto-tile-card">
+        <button type="button"
+                class="foto-tile-btn"
+                data-galeria-lightbox
+                data-src="{{ foto.imagem.url }}"
+                data-caption="{{ foto.nome_original|default:'Registro do projeto' }}"
+                aria-label="Ampliar fotografia: {{ foto.nome_original|default:'Registro do projeto' }}">
+          <img src="{{ foto.imagem.url }}"
+               alt="{{ foto.nome_original|default:'Registro de atividade do projeto' }}"
+               loading="lazy"
+               decoding="async">
+          <span class="foto-tile-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+        </button>
+        <figcaption>
+          <span class="foto-tile-title">{{ foto.nome_original|default:"Registro do projeto" }}</span>
+          <span class="foto-tile-date">{{ foto.enviado_em|date:"d/m/Y" }}</span>
+        </figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endif %}

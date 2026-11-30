@@ -1,68 +1,223 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Notícias do Projeto - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}Notícias do Projeto — Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Acompanhe notícias, eventos, oficinas, olimpíadas e conquistas do Ampliando Horizontes Digitais (IFRN Campus Canguaretama).{% endblock %}
+{% block og_title %}Notícias — Ampliando Horizontes Digitais{% endblock %}
+{% block og_description %}Histórias que ampliam horizontes: acompanhe nossas descobertas, experiências e conquistas na ciência e tecnologia.{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{% url 'noticias' %}">{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/noticias.css' %}">
+<link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
-<div class="noticias-header">
-  <h1>Notícias do projeto</h1>
-  <p>Fique por dentro das novidades, eventos e conquistas do Ampliando Horizontes Digitais.</p>
-</div>
+<div class="noticias-page" id="noticiasApp" data-endpoint="{% url 'noticias' %}">
 
-<div class="noticias-filtros">
-  <a href="{% url 'noticias' %}" class="filtro-btn {% if not categoria_atual %}active{% endif %}">Todas</a>
-  {% for valor, nome in categorias %}
-    <a href="{% url 'noticias' %}?categoria={{ valor }}" class="filtro-btn {% if categoria_atual == valor %}active{% endif %}">{{ nome }}</a>
-  {% endfor %}
-</div>
+  <!-- 1. BANNER EDITORIAL -->
+  <header class="noticias-banner">
+    <div class="noticias-banner-decor" aria-hidden="true">
+      <div class="noticias-banner-orbit"></div>
+      <div class="noticias-banner-glow"></div>
+      <svg class="noticias-banner-constellation" viewBox="0 0 240 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 116 L88 64 L152 86 L214 32" stroke="rgba(243,217,233,0.45)" stroke-width="1.5" stroke-dasharray="4 5"/>
+        <circle cx="24" cy="116" r="4" fill="#F3D9E9"/>
+        <circle cx="88" cy="64" r="5" fill="#FFFFFF"/>
+        <circle cx="152" cy="86" r="4" fill="#F3D9E9"/>
+        <path d="M214 18l3 10 10 3-10 3-3 10-3-10-10-3 10-3 3-10z" fill="#FFFFFF"/>
+        <path d="M56 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6z" fill="rgba(255,255,255,0.75)"/>
+      </svg>
+    </div>
 
-<div class="noticias-container">
-  {% if page.object_list %}
-  <div class="noticias-grid">
-    {% for n in page.object_list %}
-    <a href="{% url 'noticia_detalhe' n.pk %}" class="noticias-card-grande">
-      <div class="card-top {% cycle 'bg-rosa' 'bg-azul' %}">
-        {% if n.imagem_capa %}
-          <img src="{{ n.imagem_capa.url }}" alt="{{ n.titulo }}" style="width:100%;height:100%;object-fit:cover;">
-        {% else %}
-          <i class="ti ti-photo"></i>
+    <div class="noticias-shell">
+      <div class="noticias-banner-inner">
+        <span class="noticias-eyebrow">
+          <i class="ti ti-sparkles" aria-hidden="true"></i>
+          NOTÍCIAS DO PROJETO
+        </span>
+        <h1>Histórias que ampliam horizontes.</h1>
+        <p class="noticias-banner-sub">
+          Acompanhe nossas descobertas, experiências e conquistas na ciência e tecnologia.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. BUSCA, ORDENAÇÃO E FILTROS POR CATEGORIA -->
+  <section class="noticias-controls-wrap" aria-label="Busca e filtros de notícias">
+    <div class="noticias-shell">
+      <form class="noticias-controls-card" id="noticiasFilterForm" method="get" action="{% url 'noticias' %}">
+        <div class="noticias-toolbar-row">
+          <div class="noticias-search-box">
+            <i class="ti ti-search noticias-search-icon" aria-hidden="true"></i>
+            <label for="noticiasSearchInput" class="skip-link">Buscar notícias</label>
+            <input
+              type="search"
+              id="noticiasSearchInput"
+              name="busca"
+              value="{{ busca_atual }}"
+              class="noticias-search-input"
+              placeholder="Buscar por título, tema, palavra-chave ou autora..."
+              autocomplete="off"
+            >
+            <button
+              type="button"
+              id="noticiasSearchClear"
+              class="noticias-search-clear"
+              aria-label="Limpar busca"
+              {% if not busca_atual %}hidden{% endif %}
+            >
+              <i class="ti ti-x" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="noticias-sort-wrap">
+            <label for="noticiasSortSelect" class="noticias-sort-label">Ordenar:</label>
+            <select id="noticiasSortSelect" name="ordem" class="noticias-sort-select">
+              <option value="recentes" {% if ordem_atual == 'recentes' %}selected{% endif %}>Mais recentes</option>
+              <option value="antigas" {% if ordem_atual == 'antigas' %}selected{% endif %}>Mais antigas</option>
+              <option value="alfabetica" {% if ordem_atual == 'alfabetica' %}selected{% endif %}>Ordem alfabética</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="noticias-chips-row">
+          <div class="noticias-chips-scroll" role="tablist" aria-label="Filtrar por categoria">
+            <a
+              href="{% url 'noticias' %}"
+              class="noticia-chip {% if not categoria_atual %}active{% endif %}"
+              data-categoria=""
+              role="tab"
+              aria-selected="{% if not categoria_atual %}true{% else %}false{% endif %}"
+            >
+              Todas <span class="noticia-chip-count">{{ total_geral }}</span>
+            </a>
+            {% for cat in categorias %}
+              <a
+                href="{% url 'noticias' %}?categoria={{ cat.slug }}"
+                class="noticia-chip {% if categoria_atual == cat.slug %}active{% endif %}"
+                data-categoria="{{ cat.slug }}"
+                role="tab"
+                aria-selected="{% if categoria_atual == cat.slug %}true{% else %}false{% endif %}"
+              >
+                {{ cat.nome }} <span class="noticia-chip-count">{{ cat.total_noticias }}</span>
+              </a>
+            {% endfor %}
+          </div>
+
+          <div class="noticias-results-bar" aria-live="polite">
+            <span id="noticiasResultsCount">
+              {{ total_resultados }} notícia{{ total_resultados|pluralize }} encontrada{{ total_resultados|pluralize }}
+            </span>
+            <button
+              type="button"
+              id="noticiasClearAll"
+              class="noticias-btn-limpar"
+              {% if not filtros_ativos and ordem_atual == 'recentes' %}hidden{% endif %}
+            >
+              <i class="ti ti-filter-off" aria-hidden="true"></i> Limpar filtros
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. ÁREA DE CONTEÚDO -->
+  <div class="noticias-shell noticias-content-area">
+
+    <!-- Skeleton de carregamento (oculto por padrão) -->
+    <div id="noticiasSkeleton" class="noticias-skeleton-grid" hidden aria-hidden="true">
+      <div class="noticia-skeleton-card"><div class="sk-media"></div><div class="sk-body"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div></div></div>
+      <div class="noticia-skeleton-card"><div class="sk-media"></div><div class="sk-body"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div></div></div>
+      <div class="noticia-skeleton-card"><div class="sk-media"></div><div class="sk-body"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div></div></div>
+    </div>
+
+    <!-- Estado de erro de rede (oculto por padrão) -->
+    <div id="noticiasErrorState" class="noticias-empty-state" hidden role="alert">
+      <div class="noticias-empty-icon"><i class="ti ti-wifi-off" aria-hidden="true"></i></div>
+      <h3>Não foi possível carregar as notícias</h3>
+      <p>Verifique sua conexão com a internet e tente novamente.</p>
+      <button type="button" class="btn-estado-acao" id="noticiasRetryBtn">
+        <i class="ti ti-refresh" aria-hidden="true"></i> Tentar novamente
+      </button>
+    </div>
+
+    <!-- Seção Em Destaque -->
+    <section
+      id="noticiasDestaqueSection"
+      class="noticias-destaque-section"
+      aria-label="Notícia em destaque"
+      {% if not noticia_destaque %}hidden{% endif %}
+    >
+      <div class="noticias-section-head">
+        <h2 class="noticias-section-title">Em destaque</h2>
+      </div>
+      <div id="noticiasDestaqueContainer">
+        {% if noticia_destaque %}
+          {% include "publico/noticias_partials/_featured_noticia.html" with noticia=noticia_destaque voltar_query=voltar_query %}
         {% endif %}
       </div>
-      <div class="card-body">
-        <div class="card-data">{{ n.data|date:"d b Y" }}</div>
-        <h2 class="card-titulo">{{ n.titulo }}</h2>
-        <p class="card-texto">{{ n.conteudo|truncatewords:30 }}</p>
-        <div class="card-footer">
-          <span class="card-tag {% cycle 'tag-rosa' 'tag-azul-claro' as tagcor %}">{{ n.get_categoria_display }}</span>
-          <div class="ler-mais">Ler notícia <i class="ti ti-arrow-right"></i></div>
-        </div>
+    </section>
+
+    <!-- Seção Últimas Notícias / Resultados -->
+    <section
+      id="noticiasGridSection"
+      aria-label="Lista de notícias"
+      {% if not page.object_list %}hidden{% endif %}
+    >
+      <div class="noticias-section-head">
+        <h2 class="noticias-section-title" id="noticiasGridHeading">
+          {% if filtros_ativos %}Resultados encontrados{% else %}Últimas notícias{% endif %}
+        </h2>
       </div>
-    </a>
-    {% endfor %}
-  </div>
 
-  {% if page.has_other_pages %}
-  <div class="carregar-mais-container" style="display:flex; gap:12px; justify-content:center; align-items:center;">
-    {% if page.has_previous %}
-      <a class="btn-carregar" href="?{% if categoria_atual %}categoria={{ categoria_atual }}&{% endif %}pagina={{ page.previous_page_number }}"><i class="ti ti-arrow-left"></i> Mais recentes</a>
-    {% endif %}
-    <span style="color: var(--cinza-texto);">Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
-    {% if page.has_next %}
-      <a class="btn-carregar" href="?{% if categoria_atual %}categoria={{ categoria_atual }}&{% endif %}pagina={{ page.next_page_number }}">Mais antigas <i class="ti ti-arrow-right"></i></a>
-    {% endif %}
-  </div>
-  {% endif %}
+      <div class="noticias-grid-editorial" id="noticiasGrid">
+        {% for n in page.object_list %}
+          {% include "publico/noticias_partials/_card_noticia.html" with n=n voltar_query=voltar_query %}
+        {% endfor %}
+      </div>
 
-  {% else %}
-  <div style="text-align:center; padding:80px 24px; color:#777;">
-    <i class="ti ti-news-off" style="font-size:56px; display:block; margin-bottom:12px; color:#ccc;"></i>
-    <h3>Nenhuma notícia por aqui ainda</h3>
-    <p>Volte em breve para acompanhar as novidades do projeto.</p>
+      <div class="noticias-loadmore-wrap" id="noticiasLoadMoreWrap" {% if not page.has_next %}hidden{% endif %}>
+        <button
+          type="button"
+          class="btn-carregar-mais"
+          id="btnCarregarMais"
+          data-next-page="{% if page.has_next %}{{ page.next_page_number }}{% endif %}"
+        >
+          <i class="ti ti-plus" aria-hidden="true"></i>
+          <span>Carregar mais notícias</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Estado Vazio -->
+    <div id="noticiasEmptyState" class="noticias-empty-state" {% if total_resultados > 0 %}hidden{% endif %}>
+      <div class="noticias-empty-icon"><i class="ti ti-news-off" aria-hidden="true"></i></div>
+      <h3 id="noticiasEmptyTitle">
+        {% if filtros_ativos %}Nenhuma notícia encontrada para essa busca{% else %}Nenhuma notícia publicada ainda{% endif %}
+      </h3>
+      <p id="noticiasEmptyText">
+        {% if filtros_ativos %}
+          Tente usar outros termos ou limpar os filtros selecionados para ver todas as publicações.
+        {% else %}
+          Em breve compartilharemos novidades, eventos e conquistas do projeto por aqui.
+        {% endif %}
+      </p>
+      <button
+        type="button"
+        class="btn-estado-acao"
+        id="noticiasEmptyClearBtn"
+        {% if not filtros_ativos %}hidden{% endif %}
+      >
+        <i class="ti ti-filter-off" aria-hidden="true"></i> Ver todas as notícias
+      </button>
+    </div>
+
   </div>
-  {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/noticias.js' %}?v=3" defer></script>
 {% endblock %}

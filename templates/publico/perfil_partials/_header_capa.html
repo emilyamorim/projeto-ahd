@@ -1,0 +1,116 @@
+<section class="perfil-hero-card" aria-label="Identificação da participante">
+  <div class="perfil-cover">
+    <div class="perfil-cover-orbit" aria-hidden="true"></div>
+    <div class="page-header-sparkles" aria-hidden="true">
+      <svg class="page-header-sparkle" style="top:18%; left:6%; width:16px; --dur:6.2s; --delay:0s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      <svg class="page-header-sparkle soft" style="bottom:20%; left:38%; width:13px; --dur:7.5s; --delay:1.3s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      <svg class="page-header-sparkle" style="top:24%; right:14%; width:15px; --dur:6.9s; --delay:0.8s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+    </div>
+    <span class="perfil-cover-badge">
+      <i class="ti ti-sparkles" aria-hidden="true"></i>
+      Ampliando Horizontes Digitais
+    </span>
+  </div>
+
+  <div class="perfil-identity-row">
+    <div class="perfil-identity-left">
+      {% if eh_dona %}
+      <a href="{% url 'meu_perfil' %}" class="perfil-avatar-box" title="Alterar foto de perfil">
+      {% else %}
+      <div class="perfil-avatar-box">
+      {% endif %}
+        <div class="perfil-avatar-inner">
+          {% if aluna.foto_perfil %}
+            <img src="{{ aluna.foto_perfil.url }}"
+                 alt="Foto de {{ aluna.get_full_name|default:aluna.username }}"
+                 fetchpriority="high"
+                 onerror="this.style.display='none'; this.parentElement.textContent='{{ aluna.first_name|first|upper }}{{ aluna.last_name|first|upper }}';">
+          {% else %}
+            {{ aluna.first_name|first|upper }}{{ aluna.last_name|first|upper }}
+          {% endif %}
+        </div>
+        {% if eh_dona %}
+          <span class="perfil-avatar-edit-pill" aria-hidden="true"><i class="ti ti-camera"></i></span>
+        {% endif %}
+      {% if eh_dona %}
+      </a>
+      {% else %}
+      </div>
+      {% endif %}
+
+      <div class="perfil-identity-copy">
+        <div class="perfil-name-line">
+          <h1>{{ aluna.get_full_name|default:aluna.username }}</h1>
+          {% if perfil %}
+          <span class="perfil-modalidade-pill">
+            <i class="ti {% if perfil.tipo_participacao == 'bolsista' %}ti-sparkles{% else %}ti-school{% endif %}" aria-hidden="true"></i>
+            {{ perfil.get_tipo_participacao_display }}
+          </span>
+          {% endif %}
+        </div>
+
+        {% if eixos_detalhes %}
+        <div class="perfil-eixos-tags">
+          {% for eixo in eixos_detalhes %}
+            <a href="{% url 'historico' %}?eixo={{ eixo.id }}" class="perfil-eixo-tag">{{ eixo.nome }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="perfil-quick-meta">
+          {% if perfil.escola %}
+            <span><i class="ti ti-school" aria-hidden="true"></i> {{ perfil.escola }}</span>
+          {% endif %}
+          {% if perfil.cidade or aluna.cidade %}
+            <span><i class="ti ti-map-pin" aria-hidden="true"></i> {{ perfil.cidade|default:aluna.cidade }}</span>
+          {% endif %}
+          <span><i class="ti ti-calendar" aria-hidden="true"></i> No projeto desde {{ ano_ingresso_exibicao }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% if eh_dona %}
+    <div class="perfil-owner-actions">
+      <a href="{% url 'meu_perfil' %}" class="btn-perfil-editar">
+        <i class="ti ti-pencil" aria-hidden="true"></i> Editar meu perfil
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Faixa integrada de métricas reais da trajetória (sem caixotes extras) -->
+  <div class="perfil-hero-metrics" aria-label="Resumo da participação">
+    <div class="perfil-hm-item">
+      <span class="perfil-hm-val">{{ ano_ingresso_exibicao }}</span>
+      <span class="perfil-hm-lbl">Ano de ingresso</span>
+    </div>
+    <div class="perfil-hm-item">
+      <span class="perfil-hm-val">{{ atividades|length }}</span>
+      <span class="perfil-hm-lbl">Atividade{{ atividades|length|pluralize }}</span>
+    </div>
+    <div class="perfil-hm-item">
+      <span class="perfil-hm-val">{{ relatos|length }}</span>
+      <span class="perfil-hm-lbl">Relato{{ relatos|length|pluralize }}</span>
+    </div>
+    <div class="perfil-hm-item">
+      <span class="perfil-hm-val">{{ fotos_aprovadas|length }}</span>
+      <span class="perfil-hm-lbl">Fotografia{{ fotos_aprovadas|length|pluralize }}</span>
+    </div>
+  </div>
+
+  <!-- Navegação interna contextual (exibida apenas quando há 2+ seções reais) -->
+  {% if aluna.bio or relatos or fotos_aprovadas or eh_dona %}
+  <nav class="perfil-subnav" aria-label="Seções do perfil">
+    {% if aluna.bio or eh_dona %}
+      <a href="#apresentacao" class="perfil-subnav-link"><i class="ti ti-user" aria-hidden="true"></i> Apresentação</a>
+    {% endif %}
+    {% if relatos or eh_dona %}
+      <a href="#experiencias" class="perfil-subnav-link"><i class="ti ti-quote" aria-hidden="true"></i> Experiências ({{ relatos|length }})</a>
+    {% endif %}
+    <a href="#trajetoria" class="perfil-subnav-link"><i class="ti ti-history" aria-hidden="true"></i> Trajetória</a>
+    {% if fotos_aprovadas or eh_dona %}
+      <a href="#registros" class="perfil-subnav-link"><i class="ti ti-photo" aria-hidden="true"></i> Fotografias ({{ fotos_aprovadas|length }})</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</section>

@@ -1,24 +1,65 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}E-mail enviado - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}Confira seu e-mail | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Solicitação de recuperação de senha recebida pelo Ampliando Horizontes Digitais.{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/login.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
-<div class="auth-container">
-  <div class="auth-card">
-    <div class="auth-header">
-      <h2><i class="ti ti-mail-check"></i> Confira seu e-mail</h2>
-      <p>Se existir uma conta com o e-mail informado, enviamos um link para criar uma nova senha. Ele vale por 3 horas.</p>
+<div class="login-page">
+  <section class="login-status-card" aria-labelledby="reset-sent-title">
+    <div class="login-status-icon" aria-hidden="true">
+      <i class="ti ti-mail-check"></i>
     </div>
-    <div class="auth-body">
-      <p style="font-size:14px;color:#666;margin-bottom:20px;">Não chegou? Veja a caixa de spam ou tente novamente em alguns minutos.</p>
-      <a href="{% url 'redefinir_senha' %}" class="btn-auth-outline" style="text-align:center;text-decoration:none;display:block;margin-bottom:12px;">Tentar outro e-mail</a>
-      <a href="{% url 'login' %}" class="link-criar-cadastro">Voltar para Login</a>
+
+    <h1 id="reset-sent-title" class="login-card-title">Confira seu e-mail.</h1>
+    <p class="login-card-subtitle">
+      Se houver uma conta elegível associada ao endereço informado, você receberá um link para
+      redefinir sua senha. O link é de uso único e vale por <strong>3 horas</strong>.
+    </p>
+
+    <div class="login-tips-box">
+      <h2>Não encontrou a mensagem?</h2>
+      <ul>
+        <li>Confira a caixa de spam ou lixo eletrônico.</li>
+        <li>Verifique se o endereço de e-mail informado está correto.</li>
+        <li>Aguarde alguns instantes antes de solicitar um novo envio.</li>
+      </ul>
     </div>
-  </div>
+
+    <div class="login-btn-stack">
+      {% if tem_email_sessao %}
+      <form id="resendResetForm" action="{% url 'redefinir_senha' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="reenviar" value="1">
+        <button type="submit" id="resendResetBtn" class="login-submit-btn">
+          <span class="login-btn-label">Solicitar novo link</span>
+          <span class="login-btn-spinner" aria-hidden="true" hidden></span>
+        </button>
+      </form>
+      <a href="{% url 'redefinir_senha' %}?editar=1" class="login-register-btn">
+        Alterar e-mail informado
+      </a>
+      {% else %}
+      <a href="{% url 'redefinir_senha' %}" class="login-submit-btn">
+        Solicitar novo link
+      </a>
+      {% endif %}
+
+      <a href="{% url 'login' %}" class="login-back-link login-back-link--center">
+        <i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar para o login
+      </a>
+    </div>
+
+    <p class="login-status-footnote">Ampliando Horizontes Digitais &middot; IFRN Campus Canguaretama</p>
+  </section>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/recuperar_senha.js' %}?v=1"></script>
 {% endblock %}

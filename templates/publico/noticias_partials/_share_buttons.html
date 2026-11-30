@@ -1,0 +1,57 @@
+<div class="noticia-share-bar" aria-label="Compartilhar notícia">
+  <span class="noticia-share-label">Compartilhar</span>
+  <div class="noticia-share-actions">
+    <a
+      href="https://wa.me/?text={{ noticia.titulo|urlencode }}%20—%20{{ url_absoluta|urlencode }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="share-btn share-btn--whatsapp"
+      aria-label="Compartilhar no WhatsApp"
+      title="Compartilhar no WhatsApp"
+    >
+      <i class="ti ti-brand-whatsapp" aria-hidden="true"></i>
+    </a>
+    <a
+      href="https://www.linkedin.com/sharing/share-offsite/?url={{ url_absoluta|urlencode }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="share-btn share-btn--linkedin"
+      aria-label="Compartilhar no LinkedIn"
+      title="Compartilhar no LinkedIn"
+    >
+      <i class="ti ti-brand-linkedin" aria-hidden="true"></i>
+    </a>
+    <a
+      href="https://www.facebook.com/sharer/sharer.php?u={{ url_absoluta|urlencode }}"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="share-btn share-btn--facebook"
+      aria-label="Compartilhar no Facebook"
+      title="Compartilhar no Facebook"
+    >
+      <i class="ti ti-brand-facebook" aria-hidden="true"></i>
+    </a>
+    <button
+      type="button"
+      class="share-btn share-btn--copy"
+      data-copy-url="{{ url_absoluta }}"
+      aria-label="Copiar link da notícia"
+      title="Copiar link"
+    >
+      <i class="ti ti-link" aria-hidden="true"></i>
+      <span class="share-copy-text">Copiar link</span>
+    </button>
+    <button
+      type="button"
+      class="share-btn share-btn--native"
+      data-native-share-title="{{ noticia.titulo }}"
+      data-native-share-text="{{ noticia.resumo_exibicao }}"
+      data-native-share-url="{{ url_absoluta }}"
+      aria-label="Mais opções de compartilhamento"
+      title="Mais opções"
+      hidden
+    >
+      <i class="ti ti-share" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>

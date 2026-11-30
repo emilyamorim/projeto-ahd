@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Termos de Uso — Ampliando Horizontes Digitais{% endblock %}
+
+{% block extra_css %}
+<style>
+  .legal-wrap {
+    max-width: 820px;
+    margin: 40px auto 72px;
+    padding: 0 24px;
+  }
+  .legal-card {
+    background: #fff;
+    border: 1px solid #e6e6ec;
+    border-radius: 14px;
+    padding: 36px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
+  }
+  .legal-card h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    color: var(--rosa, #981869);
+  }
+  .legal-meta {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #eee;
+  }
+  .legal-card h2 {
+    font-size: 18px;
+    color: var(--azul, #336699);
+    margin: 26px 0 10px;
+  }
+  .legal-card p, .legal-card li {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #333;
+  }
+  .legal-card ul {
+    padding-left: 20px;
+    margin: 8px 0 14px;
+  }
+  @media (max-width: 600px) {
+    .legal-card { padding: 22px; }
+    .legal-card h1 { font-size: 23px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="legal-wrap">
+  <div class="legal-card">
+    <h1>Termos de Uso</h1>
+    <div class="legal-meta">
+      Projeto Ampliando Horizontes Digitais — IFRN Campus Canguaretama · Acesso 100% gratuito e educacional
+    </div>
+
+    <h2>1. Finalidade da plataforma</h2>
+    <p>
+      Esta plataforma é um espaço educacional e institucional, totalmente gratuito, criado para divulgar as ações do projeto <strong>Ampliando Horizontes Digitais</strong>, acompanhar a trajetória das alunas bolsistas e cursistas e compartilhar registros de oficinas, eventos, pesquisas e conquistas.
+    </p>
+
+    <h2>2. Cadastro e aprovação</h2>
+    <ul>
+      <li>O cadastro na área restrita é destinado às participantes vinculadas ao projeto e depende de aprovação da coordenação.</li>
+      <li>A usuária é responsável pela veracidade das informações preenchidas e pela confidencialidade da sua senha.</li>
+      <li>Para menores de 18 anos, o uso da plataforma pressupõe ciência e autorização do responsável legal.</li>
+    </ul>
+
+    <h2>3. Fotos, relatos e moderação</h2>
+    <ul>
+      <li>Ao enviar fotos ou publicar relatos, a participante declara que o conteúdo é relacionado ao projeto e respeita a imagem e a dignidade de terceiros.</li>
+      <li>Todas as fotos enviadas por alunas passam por moderação da coordenação/equipe de divulgação antes de ficarem públicas.</li>
+      <li>A coordenação pode recusar ou remover conteúdos inadequados, fora do escopo do projeto ou sem autorização de imagem.</li>
+    </ul>
+
+    <h2>4. Uso institucional do conteúdo</h2>
+    <p>
+      Os relatos e fotos publicados na plataforma poderão ser exibidos nas páginas públicas do projeto para fins estritamente educacionais, científicos e de prestação de contas institucionais (IFRN e CNPq), sem qualquer finalidade comercial.
+    </p>
+
+    <h2>5. Contato</h2>
+    <p>
+      Dúvidas, solicitações de remoção de conteúdo ou sugestões podem ser enviadas para
+      <a href="mailto:ampliandohorizontesdigitais.cang@ifrn.edu.br" style="color: var(--rosa, #981869); font-weight: 600;">
+        ampliandohorizontesdigitais.cang@ifrn.edu.br
+      </a>.
+    </p>
+  </div>
+</div>
+{% endblock %}

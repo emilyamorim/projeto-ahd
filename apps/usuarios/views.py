@@ -4,12 +4,16 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model, logout
+from django.core.cache import cache
 from django.db import transaction
+from django.db.models import Case, Count, IntegerField, Q, When
 from django.utils import timezone
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, PasswordResetConfirmView, PasswordResetView
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.urls import reverse
+from config.media_utils import otimizar_imagem_upload, validar_imagem_real
+from config.ratelimit import excedeu_limite
 from .models import AlunaPerfil, Eixo
 
 logger = logging.getLogger(__name__)
@@ -27,6 +31,168 @@ EIXOS_OFICIAIS = {
     '07': ('Divulgação das Atividades', 'Eixo 07'),
 }
 
+# Resumo curto de cada eixo (Home e cadastro): (id, nome, frase, ícone)
+EIXOS_INFO = [
+    ('01', 'Letramento Digital', 'Use computador e internet com segurança e criatividade.', 'ti-device-laptop'),
+    ('02', 'Robótica Educacional', 'Monte e programe robôs de verdade.', 'ti-robot'),
+    ('03', 'Olimpíadas do Conhecimento', 'Prepare-se para olimpíadas de matemática, ciências e robótica.', 'ti-medal'),
+    ('04', 'Eventos para Formação Integral', 'Palestras, visitas e encontros com mulheres inspiradoras.', 'ti-users'),
+    ('05', 'Pesquisa Científica', 'Faça sua primeira pesquisa com orientação de professores.', 'ti-microscope'),
+    ('06', 'Acompanhamento das Egressas', 'Continue conectada ao projeto depois de concluir.', 'ti-school'),
+    ('07', 'Divulgação das Atividades', 'Produza fotos, notícias e posts sobre o projeto.', 'ti-speakerphone'),
+]
+
+# Descrições institucionais completas dos 7 eixos para a página Sobre
+EIXOS_SOBRE_DETALHES = {
+    '01': {
+        'descricao': (
+            'Capacitação das alunas no uso consciente, seguro e criativo das tecnologias digitais '
+            '— computadores, internet, aplicativos e ferramentas essenciais para os estudos, o cotidiano e o mundo do trabalho.'
+        ),
+        'foco': 'Autonomia digital e ferramentas práticas',
+    },
+    '02': {
+        'descricao': (
+            'Introdução prática à montagem, eletrônica básica e programação de robôs, despertando o raciocínio lógico, '
+            'a resolução de problemas e o interesse pelas engenharias e pela computação.'
+        ),
+        'foco': 'Lógica, montagem e programação',
+    },
+    '03': {
+        'descricao': (
+            'Estudo orientado e preparação para olimpíadas científicas — como OBR (Olimpíada Brasileira de Robótica), '
+            'OBMEP (Matemática) e outras competições que ampliam o horizonte acadêmico das estudantes.'
+        ),
+        'foco': 'OBR, OBMEP e desafios científicos',
+    },
+    '04': {
+        'descricao': (
+            'Realização de palestras, rodas de conversa, visitas técnicas e encontros formativos com mulheres da ciência '
+            'e tecnologia, fortalecendo a cidadania, o protagonismo e a autoconfiança.'
+        ),
+        'foco': 'Cidadania, encontros e protagonismo',
+    },
+    '05': {
+        'descricao': (
+            'Iniciação científica orientada por docentes, envolvendo o desenvolvimento de projetos de pesquisa, '
+            'participação em eventos acadêmicos como a SECITEX e incentivo à produção científica.'
+        ),
+        'foco': 'Iniciação científica e eventos acadêmicos',
+    },
+    '06': {
+        'descricao': (
+            'Continuidade do vínculo com as participantes após o encerramento do ciclo de atividades, oferecendo orientação '
+            'para a permanência escolar, o ingresso no ensino técnico ou superior e novas oportunidades.'
+        ),
+        'foco': 'Permanência e continuidade da trajetória',
+    },
+    '07': {
+        'descricao': (
+            'Registro e comunicação das ações do projeto no site institucional, nas redes sociais e em eventos — com '
+            'produção de notícias, fotografias, vídeos e materiais de divulgação científica.'
+        ),
+        'foco': 'Comunicação, memória e divulgação',
+    },
+}
+
+# Lista institucional de bolsistas 2026 organizada por eixo (sem duplicidades)
+BOLSISTAS_2026_POR_EIXO = [
+    {
+        'codigo': '01',
+        'titulo': 'Letramento Digital',
+        'icone': 'ti-device-laptop',
+        'tom': 'magenta',
+        'nomes': [
+            'Ana Carolina da Silva Bezerril',
+            'Ana Letícia Cirilo de Lima',
+            'Carolina Oliveira Nogueira',
+            'Dayana Vitória Freire da Silva',
+            'Ester Eloiza Da Silva',
+            'Ingrid Samara Torres Dias',
+            'Jamilly Costa Silva',
+            'Leticce Marianne Maximino',
+            'Lilianny da Silva Fernandes',
+            'Manuele Silva de Oliveira',
+            'Maria Eduarda Cavalcante',
+            'Maria Eloiza de Lima Nascimento',
+            'Maria Gabrielle da Rocha Freire',
+            'Maria Luiza Nascimento Galdino',
+            'Maria Luiza Pessoa Freire',
+            'Maria Rita Azevedo de Carvalho',
+            'Mariana Cristina Nascimento',
+            'Samira Oliveira da Cruz',
+            'Sônia Maria Martins de Lima',
+            'Sthefanny Karoline Bezerra',
+            'Welyda Evelly Soares da Silva',
+        ],
+    },
+    {
+        'codigo': '02',
+        'titulo': 'Robótica Educacional',
+        'icone': 'ti-robot',
+        'tom': 'azul',
+        'nomes': [
+            'Adi Hillary Soares de Oliveira',
+            'Adriely Da Silva Martins',
+            'Ághatta Sophya Soares da Silva',
+            'Aíla Ludmila Gonçalves Silva',
+            'Alice Jacielly Silva da Costa',
+            'Ana Clara da Silva Pimentel',
+            'Anna Clara Dias Da Cunha',
+            'Cassiane do Nascimento Silva',
+            'Emanuela Guedes de Macedo',
+            'Evelly Isabelle Bernardo',
+            'Evellyn Da Silva Santos',
+            'Priscila Bianca Soares',
+        ],
+    },
+    {
+        'codigo': '03',
+        'titulo': 'Olimpíadas do Conhecimento',
+        'icone': 'ti-medal',
+        'tom': 'magenta',
+        'nomes': [
+            'Laura Vitória Silva de Medeiros',
+            'Maria Clara Dias de Souza',
+        ],
+    },
+    {
+        'codigo': '04',
+        'titulo': 'Eventos para Formação Integral',
+        'icone': 'ti-users',
+        'tom': 'azul',
+        'nomes': [
+            'Emilly Thayna da Silva Galdino',
+            'Fabiana dos Santos Bezerra',
+            'Fernanda Clara Paulino da Silva',
+        ],
+    },
+    {
+        'codigo': '06',
+        'titulo': 'Acompanhamento das Egressas',
+        'icone': 'ti-school',
+        'tom': 'magenta',
+        'nomes': [
+            'Emily Amorim do Nascimento',
+            'Giseliane da Silva Lima',
+            'Iasmim Dias de Oliveira Galdino',
+        ],
+    },
+    {
+        'codigo': '07',
+        'titulo': 'Divulgação das Atividades',
+        'icone': 'ti-speakerphone',
+        'tom': 'azul',
+        'nomes': [
+            'Alicia Sophia Pegado de Lima',
+            'Gabrielly da Silva Nascimento',
+            'Kemili Soares de Oliveira',
+        ],
+    },
+]
+
+ANO_INICIO_PROJETO = 2025
+
 
 # Equipe exibida na aba "Nosso time" da página Sobre (ordem de exibição).
 # Se existir uma conta com o mesmo e-mail, a foto e o link do perfil vêm do banco.
@@ -40,29 +206,233 @@ EQUIPE_PROJETO = [
 ]
 
 
+CARROSSEL_PADRAO = [
+    ('img/carrossel_1.webp', 'Reunião das Bolsistas'),
+    ('img/carrossel_2.webp', 'Visita e Confraternização'),
+    ('img/carrossel_3.webp', 'Segunda Entrega dos Certificados'),
+    ('img/carrossel_4.webp', 'Primeira Entrega dos Certificados'),
+]
+
+
+def _carregar_dados_home():
+    """Agrega todos os dados públicos da Home com o mínimo de queries (cacheável)."""
+    from apps.conteudo.models import Noticia, Relato
+    from apps.galeria.models import Foto
+
+    # 1. Contadores reais em queries enxutas
+    from apps.conteudo.models import AtividadeAluna
+    contagens = AlunaPerfil.objects.filter(is_aprovada=True).aggregate(
+        bolsistas=Count('id', filter=Q(tipo_participacao='bolsista')),
+        cursistas=Count('id', filter=Q(tipo_participacao='cursista')),
+    )
+    total_bolsistas = contagens['bolsistas'] or 0
+    total_cursistas = contagens['cursistas'] or 0
+    total_participantes = total_bolsistas + total_cursistas
+    total_atividades = AtividadeAluna.objects.count()
+    total_fotos_aprovadas = Foto.objects.filter(aprovada=True).exclude(imagem='').count()
+    total_noticias_pub = Noticia.objects.publicadas().count()
+
+    # 2. Relatos recentes apenas de alunas aprovadas (até 3 para grade equilibrada)
+    relatos = list(
+        Relato.objects
+        .filter(autor__perfil_aluna__is_aprovada=True)
+        .exclude(conteudo='')
+        .select_related('autor', 'autor__perfil_aluna')
+        .prefetch_related('autor__perfil_aluna__eixos')
+        .order_by('-criado_em')[:3]
+    )
+    relato_destaque = relatos[0] if relatos else None
+
+    # 3. Bolsistas aprovadas (priorizando quem já tem foto real; limite de 6 na Home)
+    bolsistas = list(
+        AlunaPerfil.objects
+        .filter(is_aprovada=True, tipo_participacao='bolsista')
+        .select_related('usuario')
+        .prefetch_related('eixos')
+        .annotate(
+            sem_foto=Case(
+                When(Q(usuario__foto_perfil='') | Q(usuario__foto_perfil__isnull=True), then=1),
+                default=0,
+                output_field=IntegerField(),
+            )
+        )
+        .order_by('sem_foto', 'usuario__first_name', 'usuario__last_name')[:6]
+    )
+    bolsistas_restantes = max(0, total_bolsistas - len(bolsistas))
+
+    # 4. Últimas notícias publicadas (até 3, ordenadas pelas mais recentes)
+    noticias = list(
+        Noticia.objects.publicadas()
+        .select_related('autor', 'categoria_obj')
+        .order_by('-data', '-criado_em')[:3]
+    )
+
+    # 5. Galeria editorial + imagens reais para Hero e Apresentação Institucional
+    fotos_reais = list(
+        Foto.objects.filter(aprovada=True)
+        .exclude(imagem='')
+        .select_related('album')
+        .order_by('-enviado_em')[:4]
+    )
+    carrossel = [
+        {
+            'url': f.imagem.url,
+            'legenda': f.nome_original or (f.album.nome if f.album else 'Registro do projeto'),
+            'album': f.album.nome if f.album else '',
+            'estatico': False,
+        }
+        for f in fotos_reais
+    ]
+    if len(carrossel) < 4:
+        for caminho, legenda in CARROSSEL_PADRAO[: 4 - len(carrossel)]:
+            carrossel.append({'url': caminho, 'legenda': legenda, 'album': '', 'estatico': True})
+
+    hero_foto = carrossel[0] if carrossel else {'url': 'img/carrossel_1.webp', 'legenda': 'Reunião das Bolsistas', 'estatico': True}
+    sobre_foto = carrossel[2] if len(carrossel) > 2 else {'url': 'img/carrossel_3.webp', 'legenda': 'Segunda Entrega dos Certificados', 'estatico': True}
+
+    # 6. Os 7 Eixos ligados aos IDs reais e contagem de participantes no banco
+    eixos_db = {
+        e.nome.lower(): e
+        for e in Eixo.objects.annotate(
+            total_alunas=Count('alunaperfil', filter=Q(alunaperfil__is_aprovada=True))
+        )
+    }
+    eixos_cards = []
+    for eid, enome, efrase, eicone in EIXOS_INFO:
+        eixo_obj = eixos_db.get(enome.lower())
+        eixos_cards.append({
+            'codigo': eid,
+            'nome': enome,
+            'frase': efrase,
+            'icone': eicone,
+            'id': eixo_obj.id if eixo_obj else None,
+            'total_alunas': eixo_obj.total_alunas if eixo_obj else 0,
+        })
+
+    return {
+        'relatos': relatos,
+        'relato_destaque': relato_destaque,
+        'bolsistas': bolsistas,
+        'bolsistas_restantes': bolsistas_restantes,
+        'noticias': noticias,
+        'carrossel': carrossel,
+        'hero_foto': hero_foto,
+        'sobre_foto': sobre_foto,
+        'total_bolsistas': total_bolsistas,
+        'total_cursistas': total_cursistas,
+        'total_participantes': total_participantes,
+        'total_atividades': total_atividades,
+        'total_fotos_aprovadas': total_fotos_aprovadas,
+        'total_noticias_pub': total_noticias_pub,
+        'anos_projeto': max(1, timezone.localdate().year - ANO_INICIO_PROJETO + 1),
+        'ano_inicio': ANO_INICIO_PROJETO,
+        'eixos_cards': eixos_cards,
+    }
+
+
+def home_view(request):
+    """Página inicial com dados reais do banco, carrossel dinâmico e cache de 3 min."""
+    dados = cache.get_or_set('home_dados_publicos', _carregar_dados_home, 180)
+    return render(request, 'publico/home.html', dados)
+
+
 def sobre_view(request):
+    """Página institucional Sobre o Projeto com 4 abas estruturadas e dados reais."""
+    aba_param = (request.GET.get('aba') or 'projeto').strip().lower()
+    if aba_param not in ('projeto', 'eixos', 'time', 'identidade'):
+        aba_param = 'projeto'
+
+    # 1. Equipe de coordenação e docentes colaboradores
     emails = [email for _, _, email in EQUIPE_PROJETO]
     contas = {
         u.email.lower(): u
         for u in Usuario.objects.filter(email__in=emails, tipo__in=['professor', 'admin'])
     }
     equipe = []
-    for nome, cargo, email in EQUIPE_PROJETO:
+    for idx, (nome, cargo, email) in enumerate(EQUIPE_PROJETO):
         conta = contas.get(email.lower())
+        nome_exibicao = (conta.get_full_name() if conta else '') or nome
         equipe.append({
-            'nome': (conta.get_full_name() if conta else '') or nome,
+            'nome': nome_exibicao,
             'cargo': cargo,
             'email': email,
             'conta': conta,
-            'iniciais': ''.join(p[0] for p in nome.split()[:2]).upper(),
+            'iniciais': ''.join(p[0] for p in nome_exibicao.split()[:2]).upper(),
+            'destaque': idx == 0,
         })
-    return render(request, 'publico/sobre.html', {'equipe': equipe})
+
+    # 2. Os 7 eixos temáticos com descrições completas e vínculo aos IDs reais do banco
+    eixos_db = {
+        e.nome.lower(): e
+        for e in Eixo.objects.annotate(
+            total_alunas=Count('alunaperfil', filter=Q(alunaperfil__is_aprovada=True))
+        )
+    }
+    eixos_sobre = []
+    for eid, enome, efrase, eicone in EIXOS_INFO:
+        eixo_obj = eixos_db.get(enome.lower())
+        det = EIXOS_SOBRE_DETALHES.get(eid, {})
+        eixos_sobre.append({
+            'codigo': eid,
+            'nome': enome,
+            'frase': efrase,
+            'descricao': det.get('descricao', efrase),
+            'foco': det.get('foco', ''),
+            'icone': eicone,
+            'id': eixo_obj.id if eixo_obj else None,
+            'total_alunas': eixo_obj.total_alunas if eixo_obj else 0,
+        })
+
+    # 3. Bolsistas 2026 vinculadas dinamicamente a perfis públicos aprovados (sem ID hardcoded)
+    alunas_aprovadas_map = {}
+    for perfil in AlunaPerfil.objects.filter(is_aprovada=True).select_related('usuario'):
+        nome_completo = perfil.usuario.get_full_name().strip().lower()
+        if nome_completo:
+            alunas_aprovadas_map[nome_completo] = perfil.usuario.pk
+
+    bolsistas_grupos = []
+    total_bolsistas_lista = 0
+    for grupo in BOLSISTAS_2026_POR_EIXO:
+        itens = []
+        for nome_bolsista in grupo['nomes']:
+            pk_perfil = alunas_aprovadas_map.get(nome_bolsista.strip().lower())
+            itens.append({
+                'nome': nome_bolsista,
+                'perfil_pk': pk_perfil,
+            })
+        total_bolsistas_lista += len(itens)
+        bolsistas_grupos.append({
+            'codigo': grupo['codigo'],
+            'titulo': grupo['titulo'],
+            'icone': grupo['icone'],
+            'tom': grupo['tom'],
+            'alunas': itens,
+            'total': len(itens),
+        })
+
+    contexto = {
+        'aba_ativa': aba_param,
+        'equipe': equipe,
+        'coordenadora': equipe[0] if equipe else None,
+        'equipe_demais': equipe[1:] if len(equipe) > 1 else [],
+        'eixos_sobre': eixos_sobre,
+        'bolsistas_grupos': bolsistas_grupos,
+        'total_bolsistas_lista': total_bolsistas_lista,
+        'ano_inicio': ANO_INICIO_PROJETO,
+    }
+    return render(request, 'publico/sobre.html', contexto)
 
 
 class CustomLoginView(LoginView):
     """Login que redireciona cada usuário para a sua área conforme o tipo."""
     template_name = "auth/login.html"
     redirect_authenticated_user = True
+
+    def post(self, request, *args, **kwargs):
+        if excedeu_limite(request, "login", limite=10, janela_segundos=900):
+            messages.error(request, "Muitas tentativas de login. Aguarde alguns minutos e tente novamente.")
+            return redirect("login")
+        return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
         user = form.get_user()
@@ -88,121 +458,280 @@ class CustomLoginView(LoginView):
             return reverse("meu_perfil")
         return reverse("home")
 
+
+class CustomPasswordResetView(PasswordResetView):
+    """Redefinição de senha com rate limit e suporte a reenvio/correção sem expor contas."""
+
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.request.GET.get("editar") == "1":
+            email_sessao = self.request.session.get("reset_email_solicitado", "")
+            if email_sessao:
+                initial["email"] = email_sessao
+        return initial
+
+    def post(self, request, *args, **kwargs):
+        if excedeu_limite(request, "reset", limite=5, janela_segundos=900):
+            messages.error(request, "Muitas solicitações de recuperação em sequência. Aguarde alguns minutos e tente novamente.")
+            return redirect("redefinir_senha")
+        # Permite reenvio direto a partir da tela de confirmação usando o e-mail da sessão
+        if request.POST.get("reenviar") == "1" and not request.POST.get("email"):
+            email_sessao = request.session.get("reset_email_solicitado", "")
+            if email_sessao:
+                dados_post = request.POST.copy()
+                dados_post["email"] = email_sessao
+                request.POST = dados_post
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        email = (form.cleaned_data.get("email") or "").strip().lower()
+        if email:
+            self.request.session["reset_email_solicitado"] = email
+        return super().form_valid(form)
+
+
+def redefinir_senha_enviado_view(request):
+    """Tela de confirmação genérica (nunca revela se o e-mail existe no sistema)."""
+    tem_email_sessao = bool(request.session.get("reset_email_solicitado"))
+    return render(
+        request,
+        "auth/redefinir_senha_enviado.html",
+        {"tem_email_sessao": tem_email_sessao},
+    )
+
+
+class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+    """Definição de nova senha com proteção de cabeçalhos e notificação de segurança."""
+
+    def dispatch(self, *args, **kwargs):
+        response = super().dispatch(*args, **kwargs)
+        response["Referrer-Policy"] = "no-referrer"
+        response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        return response
+
+    def form_valid(self, form):
+        user = form.user
+        response = super().form_valid(form)
+        self.request.session.pop("reset_email_solicitado", None)
+        if user and user.email:
+            try:
+                corpo = render_to_string(
+                    "auth/email_senha_alterada.txt",
+                    {"nome": user.first_name or user.username},
+                )
+                send_mail(
+                    subject="Sua senha foi alterada — Ampliando Horizontes Digitais",
+                    message=corpo,
+                    from_email=None,
+                    recipient_list=[user.email],
+                    fail_silently=True,
+                )
+            except Exception:
+                logger.warning("Não foi possível enviar notificação de senha alterada.", exc_info=True)
+        return response
+
+def _calcular_idade(data_nasc, hoje):
+    """Calcula a idade em anos completos a partir da data de nascimento."""
+    return hoje.year - data_nasc.year - ((hoje.month, hoje.day) < (data_nasc.month, data_nasc.day))
+
+
+SENHAS_COMUNS_BLOQUEADAS = {
+    '12345678', '123456789', '1234567890', 'password', 'senha123',
+    'senha1234', 'qwerty123', 'abc12345', '00000000', '11111111',
+}
+
+
 def cadastro_view(request):
     if request.user.is_authenticated:
         return redirect('home')
-        
+
+    from datetime import date as date_cls
+    from django.core.exceptions import ValidationError
+    from django.core.validators import validate_email
+    from django.db import IntegrityError
+
+    hoje = timezone.localdate()
+    hoje_iso = hoje.isoformat()
+
+    def _erro(msg, dados, passo_erro=None):
+        messages.error(request, msg)
+        return render(
+            request,
+            'auth/cadastro.html',
+            {
+                'dados': dados,
+                'eixos_info': EIXOS_INFO,
+                'hoje_iso': hoje_iso,
+                'passo_inicial': passo_erro or 1,
+            },
+        )
+
     if request.method == 'POST':
-        # Captura os dados do Wizard (nomes usados no HTML)
-        nome_completo = request.POST.get('nome', '').strip()
-        data_nascimento = request.POST.get('data_nascimento')
-        cidade = request.POST.get('cidade')
-        escola = request.POST.get('escola')
-        tipo_participacao = request.POST.get('tipo_participacao') # 'bolsista' ou 'cursista'
-        eixos_selecionados = request.POST.getlist('eixos') # Lista com IDs selecionados ('01', '02', etc.)
-        
-        email = request.POST.get('email', '').strip()
-        confirm_email = request.POST.get('confirm_email', '').strip()
-        password = request.POST.get('password')
-        confirm_password = request.POST.get('confirm_password')
+        if excedeu_limite(request, "cadastro", limite=5, janela_segundos=900):
+            messages.error(request, "Muitas tentativas de cadastro em sequência. Aguarde alguns minutos e tente novamente.")
+            return redirect('cadastro')
 
-        # Validações Básicas
-        if email != confirm_email:
-            messages.error(request, 'Os e-mails não conferem.')
-            return render(request, 'auth/cadastro.html')
-            
-        if password != confirm_password:
-            messages.error(request, 'As senhas não conferem.')
-            return render(request, 'auth/cadastro.html')
+        nome_completo = ' '.join(request.POST.get('nome', '').split())
+        data_nascimento_str = request.POST.get('data_nascimento', '').strip()
+        cidade = ' '.join(request.POST.get('cidade', '').split())
+        escola = ' '.join(request.POST.get('escola', '').split())
+        tipo_participacao = request.POST.get('tipo_participacao', '').strip()
 
-        if Usuario.objects.filter(email=email).exists() or Usuario.objects.filter(username=email).exists():
-            messages.error(request, 'Já existe um cadastro com este e-mail.')
-            return render(request, 'auth/cadastro.html')
+        # Preserva a ordem exata de prioridade (principal -> secundário) sem duplicatas
+        ordem_raw = [x.strip() for x in request.POST.get('eixos_ordem', '').split(',') if x.strip()]
+        brutos = ordem_raw if ordem_raw else request.POST.getlist('eixos')
+        eixos_selecionados = []
+        for eid in brutos:
+            if eid in EIXOS_OFICIAIS and eid not in eixos_selecionados:
+                eixos_selecionados.append(eid)
+            if len(eixos_selecionados) == 2:
+                break
 
-        # Divide o nome completo em first_name e last_name
+        email = request.POST.get('email', '').strip().lower()
+        password = request.POST.get('password', '')
+        aceite_lgpd = request.POST.get('aceite_lgpd') == '1'
+        aceite_responsavel = request.POST.get('aceite_responsavel') == '1'
+
+        dados = {
+            'nome': nome_completo,
+            'data_nascimento': data_nascimento_str,
+            'cidade': cidade,
+            'escola': escola,
+            'tipo_participacao': tipo_participacao,
+            'eixos': eixos_selecionados,
+            'eixos_ordem': ','.join(eixos_selecionados),
+            'email': email,
+            'aceite_lgpd': aceite_lgpd,
+            'aceite_responsavel': aceite_responsavel,
+        }
+
+        # Validação da Etapa 1 — Dados pessoais
+        if not all([nome_completo, data_nascimento_str, cidade, escola]):
+            return _erro('Preencha todos os campos obrigatórios de dados pessoais.', dados, passo_erro=1)
+        try:
+            data_nasc_obj = date_cls.fromisoformat(data_nascimento_str)
+        except ValueError:
+            return _erro('Informe uma data de nascimento válida.', dados, passo_erro=1)
+        if data_nasc_obj > hoje or data_nasc_obj.year < 1900:
+            return _erro('Informe uma data de nascimento válida (não pode ser futura).', dados, passo_erro=1)
+
+        eh_menor = _calcular_idade(data_nasc_obj, hoje) < 18
+
+        # Validação da Etapa 2 — Participação
+        if tipo_participacao not in ('bolsista', 'cursista'):
+            return _erro('Selecione sua modalidade de participação (Bolsista ou Cursista).', dados, passo_erro=2)
+        if not eixos_selecionados:
+            return _erro('Selecione pelo menos um eixo de atuação.', dados, passo_erro=2)
+
+        # Validação da Etapa 3 — Acesso e autorizações
+        if not email:
+            return _erro('Informe um endereço de e-mail válido.', dados, passo_erro=3)
+        try:
+            validate_email(email)
+        except ValidationError:
+            return _erro('Informe um endereço de e-mail válido.', dados, passo_erro=3)
+
+        if len(password) < 8:
+            return _erro('A senha deve ter pelo menos 8 caracteres.', dados, passo_erro=3)
+        if password.lower() in SENHAS_COMUNS_BLOQUEADAS or password.isdigit() and len(set(password)) <= 2:
+            return _erro('Escolha uma senha mais segura, evitando sequências ou senhas muito comuns.', dados, passo_erro=3)
+        if not aceite_lgpd:
+            return _erro('É necessário concordar com os Termos de Uso e registrar ciência da Política de Privacidade.', dados, passo_erro=3)
+        if eh_menor and not aceite_responsavel:
+            return _erro('Para participantes menores de 18 anos, confirme a ciência e autorização do responsável legal.', dados, passo_erro=3)
+
+        if Usuario.objects.filter(email__iexact=email).exists() or Usuario.objects.filter(username__iexact=email).exists():
+            return _erro('Não foi possível concluir com este e-mail. Se você já possui cadastro, tente entrar ou recuperar sua senha.', dados, passo_erro=3)
+
         partes_nome = nome_completo.split(' ', 1)
         first_name = partes_nome[0]
         last_name = partes_nome[1] if len(partes_nome) > 1 else ''
 
         try:
             with transaction.atomic():
-                # 1. Cria o Usuário base
                 user = Usuario.objects.create_user(
-                    username=email, # O login será o e-mail
+                    username=email,
                     email=email,
                     password=password,
                     first_name=first_name,
                     last_name=last_name,
-                    tipo='aluna'
+                    cidade=cidade,
+                    tipo='aluna',
                 )
-
-                # 2. Cria o perfil conectado ao usuário
                 perfil = AlunaPerfil.objects.create(
                     usuario=user,
-                    data_nascimento=data_nascimento or None,
+                    data_nascimento=data_nasc_obj,
                     cidade=cidade,
                     escola=escola,
-                    tipo_participacao=tipo_participacao or 'cursista',
-                    ano_ingresso=timezone.now().year,
-                    is_aprovada=False
+                    tipo_participacao=tipo_participacao,
+                    ano_ingresso=hoje.year,
+                    is_aprovada=False,
                 )
-
-                # 3. Associa os eixos usando os nomes oficiais do projeto
                 for eixo_str_id in eixos_selecionados:
-                    nome_eixo, desc_eixo = EIXOS_OFICIAIS.get(
-                        eixo_str_id,
-                        (f"Eixo {eixo_str_id}", "Eixo temático do projeto"),
-                    )
+                    nome_eixo, desc_eixo = EIXOS_OFICIAIS[eixo_str_id]
                     eixo_obj, _ = Eixo.objects.get_or_create(
                         nome=nome_eixo,
                         defaults={'descricao': desc_eixo},
                     )
                     perfil.eixos.add(eixo_obj)
+        except IntegrityError:
+            return _erro('Não foi possível concluir com este e-mail. Se você já possui cadastro, tente entrar ou recuperar sua senha.', dados, passo_erro=3)
+        except Exception:
+            logger.error('Erro ao realizar cadastro de %s', email, exc_info=True)
+            return _erro('Não foi possível concluir o cadastro agora. Tente novamente em instantes.', dados, passo_erro=3)
 
-            messages.success(request, f'Cadastro realizado com sucesso, {first_name}! Sua conta ficará em análise pela coordenação.')
-            return redirect('login')
+        return render(
+            request,
+            'auth/cadastro_enviado.html',
+            {'nome': first_name, 'email': email},
+        )
 
-        except Exception as e:
-            messages.error(request, f'Erro ao realizar o cadastro: {str(e)}')
-            return render(request, 'auth/cadastro.html')
-
-    # GET request
-    return render(request, 'auth/cadastro.html')
-
-def perfil_aluna_view(request, pk):
-    aluna = get_object_or_404(Usuario, pk=pk, tipo='aluna')
-    try:
-        perfil = aluna.perfil_aluna
-    except AlunaPerfil.DoesNotExist:
-        perfil = None
-        
-    context = {
-        'aluna': aluna,
-        'perfil': perfil,
-    }
-    return render(request, 'publico/perfil_aluna.html', context)
+    return render(
+        request,
+        'auth/cadastro.html',
+        {'dados': {}, 'eixos_info': EIXOS_INFO, 'hoje_iso': hoje_iso, 'passo_inicial': 1},
+    )
 
 
 @login_required
 def aprovar_cadastros_view(request):
-    if request.user.tipo == 'aluna':
+    if not request.user.eh_coordenacao():
         messages.error(request, 'Acesso restrito à coordenação.')
         return redirect('home')
 
     if request.method == 'POST':
         acao = request.POST.get('acao')
         perfil_id = request.POST.get('perfil_id')
-        
+
         if acao and perfil_id:
-            perfil = get_object_or_404(AlunaPerfil, id=perfil_id)
-            
+            with transaction.atomic():
+                perfil = get_object_or_404(
+                    AlunaPerfil.objects.select_related('usuario'),
+                    id=perfil_id,
+                )
+
+                if acao == 'aprovar':
+                    if perfil.is_aprovada:
+                        messages.info(request, f'O cadastro de {perfil.usuario.first_name} já havia sido aprovado.')
+                        return redirect('aprovar_cadastros')
+                    perfil.is_aprovada = True
+                    perfil.save(update_fields=['is_aprovada'])
+                    cache.delete('home_dados_publicos')
+                    email_destino = perfil.usuario.email
+                    nome_destino = perfil.usuario.first_name or perfil.usuario.username
+                elif acao == 'recusar':
+                    perfil.usuario.delete()
+                    cache.delete('home_dados_publicos')
+                    messages.success(request, 'Cadastro recusado e removido do sistema.')
+                    return redirect('aprovar_cadastros')
+                else:
+                    return redirect('aprovar_cadastros')
+
             if acao == 'aprovar':
-                perfil.is_aprovada = True
-                perfil.save()
-                if perfil.usuario.email:
+                if email_destino:
                     login_url = request.build_absolute_uri(reverse('login'))
                     corpo = render_to_string('auth/email_cadastro_aprovado.txt', {
-                        'nome': perfil.usuario.first_name or perfil.usuario.username,
+                        'nome': nome_destino,
                         'login_url': login_url,
                     })
                     try:
@@ -210,71 +739,228 @@ def aprovar_cadastros_view(request):
                             subject='Cadastro aprovado! Bem-vinda ao Ampliando Horizontes Digitais',
                             message=corpo,
                             from_email=None,
-                            recipient_list=[perfil.usuario.email],
+                            recipient_list=[email_destino],
                             fail_silently=False,
                         )
                         messages.success(
                             request,
-                            f'Cadastro de {perfil.usuario.first_name} aprovado com sucesso! E-mail de confirmação enviado.',
+                            f'Cadastro de {nome_destino} aprovado com sucesso! E-mail de confirmação enviado.',
                         )
                     except Exception:
                         logger.error(
                             'Erro ao enviar e-mail de aprovação para %s',
-                            perfil.usuario.email,
+                            email_destino,
                             exc_info=True,
                         )
-                        messages.success(request, f'Cadastro de {perfil.usuario.first_name} aprovado com sucesso!')
+                        messages.success(request, f'Cadastro de {nome_destino} aprovado com sucesso!')
                         messages.warning(request, 'Não foi possível enviar o e-mail de aviso automático.')
                 else:
-                    messages.success(request, f'Cadastro de {perfil.usuario.first_name} aprovado com sucesso!')
-            elif acao == 'recusar':
-                user = perfil.usuario
-                user.delete()
-                messages.success(request, 'Cadastro recusado e excluído do sistema.')
-                
+                    messages.success(request, f'Cadastro de {nome_destino} aprovado com sucesso!')
+
         return redirect('aprovar_cadastros')
 
-    pendentes = AlunaPerfil.objects.filter(is_aprovada=False).order_by('-usuario__date_joined')
-    
-    return render(request, 'painel/aprovar_cadastros.html', {'pendentes': pendentes})
+    pendentes = (
+        AlunaPerfil.objects
+        .filter(is_aprovada=False)
+        .select_related('usuario')
+        .prefetch_related('eixos')
+        .order_by('-usuario__date_joined')
+    )
+
+    response = render(request, 'painel/aprovar_cadastros.html', {
+        'pendentes': pendentes,
+        'total_pendentes': pendentes.count(),
+    })
+    response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
 
 
 @login_required
 def dashboard_view(request):
-    if request.user.tipo not in ['professor', 'admin']:
+    if not request.user.eh_coordenacao():
         messages.error(request, 'Acesso restrito à coordenação.')
         return redirect('home')
-        
-    total_bolsistas = AlunaPerfil.objects.filter(is_aprovada=True, tipo_participacao='bolsista').count()
-    total_cursistas = AlunaPerfil.objects.filter(is_aprovada=True, tipo_participacao='cursista').count()
-    total_pendentes = AlunaPerfil.objects.filter(is_aprovada=False).count()
-    total_relatos = 0 # Placeholder for future implementation
-    
-    pendentes_recentes = AlunaPerfil.objects.filter(is_aprovada=False).order_by('-usuario__date_joined')[:3]
-    alunas_recentes = AlunaPerfil.objects.filter(is_aprovada=True).order_by('-usuario__date_joined')[:3]
-    
+
+    from apps.conteudo.models import AtividadeAluna, Noticia, Relato
+    from apps.galeria.models import Foto
+
+    contagens = AlunaPerfil.objects.aggregate(
+        bolsistas=Count('id', filter=Q(is_aprovada=True, tipo_participacao='bolsista')),
+        cursistas=Count('id', filter=Q(is_aprovada=True, tipo_participacao='cursista')),
+        pendentes=Count('id', filter=Q(is_aprovada=False)),
+    )
+    total_bolsistas = contagens['bolsistas'] or 0
+    total_cursistas = contagens['cursistas'] or 0
+    total_pendentes = contagens['pendentes'] or 0
+    total_relatos = Relato.objects.count()
+    total_atividades = AtividadeAluna.objects.count()
+    total_fotos_pendentes = Foto.objects.filter(aprovada=False, recusada=False).count()
+    total_fotos_publicadas = Foto.objects.filter(aprovada=True).count()
+    total_noticias_pub = Noticia.objects.publicadas().count()
+    total_noticias_rascunho = Noticia.objects.filter(status='rascunho').count()
+
+    pendentes_recentes = (
+        AlunaPerfil.objects
+        .filter(is_aprovada=False)
+        .select_related('usuario')
+        .prefetch_related('eixos')
+        .order_by('-usuario__date_joined')[:4]
+    )
+    alunas_recentes = (
+        AlunaPerfil.objects
+        .filter(is_aprovada=True)
+        .select_related('usuario')
+        .prefetch_related('eixos')
+        .order_by('-usuario__date_joined')[:5]
+    )
+
     context = {
         'total_bolsistas': total_bolsistas,
         'total_cursistas': total_cursistas,
+        'total_participantes': total_bolsistas + total_cursistas,
         'total_pendentes': total_pendentes,
         'total_relatos': total_relatos,
+        'total_atividades': total_atividades,
+        'total_fotos_pendentes': total_fotos_pendentes,
+        'total_fotos_publicadas': total_fotos_publicadas,
+        'total_noticias_pub': total_noticias_pub,
+        'total_noticias_rascunho': total_noticias_rascunho,
+        'total_pendencias_geral': total_pendentes + total_fotos_pendentes,
         'pendentes_recentes': pendentes_recentes,
         'alunas_recentes': alunas_recentes,
     }
-    
-    return render(request, 'painel/dashboard.html', context)
+
+    response = render(request, 'painel/dashboard.html', context)
+    response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
+
 
 @login_required
 def gerenciar_alunas_view(request):
-    if request.user.tipo not in ['professor', 'admin']:
+    if not request.user.eh_coordenacao():
         messages.error(request, 'Acesso restrito à coordenação.')
         return redirect('home')
-        
-    alunas = AlunaPerfil.objects.filter(is_aprovada=True).order_by('usuario__first_name')
-    return render(request, 'painel/gerenciar_alunas.html', {'alunas': alunas})
+
+    if request.method == 'POST':
+        acao = request.POST.get('acao', '').strip()
+        perfil_id = request.POST.get('perfil_id', '').strip()
+        perfil = AlunaPerfil.objects.select_related('usuario').filter(id=perfil_id).first()
+
+        if not perfil:
+            return redirect('gerenciar_alunas')
+
+        if acao == 'editar':
+            tipo_part = request.POST.get('tipo_participacao', perfil.tipo_participacao).strip()
+            if tipo_part in ('bolsista', 'cursista'):
+                perfil.tipo_participacao = tipo_part
+
+            ano = request.POST.get('ano_ingresso', '').strip()
+            if ano.isdigit():
+                ano_int = int(ano)
+                if 2020 <= ano_int <= 2035:
+                    perfil.ano_ingresso = ano_int
+            elif ano == '':
+                perfil.ano_ingresso = None
+
+            perfil.escola = ' '.join(request.POST.get('escola', '').split())
+            cidade = ' '.join(request.POST.get('cidade', '').split())
+            perfil.cidade = cidade
+            perfil.usuario.cidade = cidade
+            perfil.usuario.is_active = request.POST.get('is_active') == '1'
+            perfil.usuario.save(update_fields=['cidade', 'is_active'])
+            perfil.save()
+
+            eixo_ids = [int(eid) for eid in request.POST.getlist('eixos') if eid.isdigit()]
+            perfil.eixos.set(Eixo.objects.filter(id__in=eixo_ids))
+            cache.delete('home_dados_publicos')
+
+            messages.success(request, f'Dados de "{perfil.usuario.get_full_name() or perfil.usuario.username}" atualizados!')
+            return redirect('gerenciar_alunas')
+
+        if acao == 'excluir':
+            nome = perfil.usuario.get_full_name() or perfil.usuario.username
+            perfil.usuario.delete()
+            cache.delete('home_dados_publicos')
+            messages.success(request, f'Aluna "{nome}" excluída.')
+            return redirect('gerenciar_alunas')
+
+    from django.core.paginator import Paginator
+    from apps.conteudo.formatting import normalizar_busca
+    from apps.conteudo.models import AtividadeAluna
+
+    busca = request.GET.get('q', '').strip()
+    tipo_filtro = request.GET.get('tipo', 'todas').strip()
+    if tipo_filtro not in ('todas', 'bolsista', 'cursista'):
+        tipo_filtro = 'todas'
+    eixo_filtro = request.GET.get('eixo', '').strip()
+    status_filtro = request.GET.get('status', 'todas').strip()
+    if status_filtro not in ('todas', 'ativas', 'inativas'):
+        status_filtro = 'todas'
+
+    qs = (
+        AlunaPerfil.objects
+        .filter(is_aprovada=True)
+        .select_related('usuario')
+        .prefetch_related('eixos')
+        .order_by('usuario__first_name', 'usuario__last_name', 'id')
+    )
+    total_geral = qs.count()
+
+    if tipo_filtro in ('bolsista', 'cursista'):
+        qs = qs.filter(tipo_participacao=tipo_filtro)
+    if eixo_filtro.isdigit():
+        qs = qs.filter(eixos__id=int(eixo_filtro)).distinct()
+    if status_filtro == 'ativas':
+        qs = qs.filter(usuario__is_active=True)
+    elif status_filtro == 'inativas':
+        qs = qs.filter(usuario__is_active=False)
+
+    perfis = list(qs)
+    termo_norm = normalizar_busca(busca)
+    if termo_norm:
+        termos = [t for t in termo_norm.split() if t]
+        perfis = [
+            p for p in perfis
+            if all(
+                t in normalizar_busca(' '.join(filter(None, [
+                    p.usuario.get_full_name(),
+                    p.usuario.email,
+                    p.escola,
+                    p.cidade or p.usuario.cidade,
+                    ' '.join(e.nome for e in p.eixos.all()),
+                ])))
+                for t in termos
+            )
+        ]
+
+    total_filtradas = len(perfis)
+    paginator = Paginator(perfis, 20)
+    page = paginator.get_page(request.GET.get('pagina', 1))
+
+    eixos = Eixo.objects.order_by('descricao', 'id')
+    response = render(request, 'painel/gerenciar_alunas.html', {
+        'alunas': page.object_list,
+        'page': page,
+        'eixos': eixos,
+        'busca': busca,
+        'tipo_filtro': tipo_filtro,
+        'eixo_filtro': eixo_filtro,
+        'status_filtro': status_filtro,
+        'filtros_ativos': bool(busca or tipo_filtro != 'todas' or eixo_filtro or status_filtro != 'todas'),
+        'total_geral': total_geral,
+        'total_filtradas': total_filtradas,
+        'tipos_atividade': AtividadeAluna.TIPOS,
+        'data_hoje': timezone.localdate().isoformat(),
+    })
+    response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
+
 
 @login_required
 def gerenciar_usuarios_view(request):
+    from django.core.exceptions import ValidationError
+    from django.core.validators import validate_email
+
     if not (request.user.is_superuser or request.user.tipo == 'admin'):
         messages.error(request, 'Acesso restrito aos administradores.')
         return redirect('home')
@@ -283,10 +969,10 @@ def gerenciar_usuarios_view(request):
         acao = request.POST.get('acao', '').strip()
 
         if acao == 'criar':
-            nome = request.POST.get('nome', '').strip()
+            nome = ' '.join(request.POST.get('nome', '').split())
             email = request.POST.get('email', '').strip().lower()
             tipo = request.POST.get('tipo', 'professor').strip()
-            cargo = request.POST.get('cargo', '').strip()
+            cargo = ' '.join(request.POST.get('cargo', '').split())
             senha = request.POST.get('senha', '')
 
             if tipo not in ('professor', 'admin'):
@@ -295,8 +981,13 @@ def gerenciar_usuarios_view(request):
             if not nome or not email or not senha:
                 messages.error(request, 'Preencha nome, e-mail e senha para criar o usuário.')
                 return redirect('gerenciar_usuarios')
-            if len(senha) < 6:
-                messages.error(request, 'A senha deve ter pelo menos 6 caracteres.')
+            try:
+                validate_email(email)
+            except ValidationError:
+                messages.error(request, 'Informe um endereço de e-mail válido.')
+                return redirect('gerenciar_usuarios')
+            if len(senha) < 8:
+                messages.error(request, 'A senha inicial deve ter pelo menos 8 caracteres.')
                 return redirect('gerenciar_usuarios')
             if Usuario.objects.filter(email__iexact=email).exists() or Usuario.objects.filter(username__iexact=email).exists():
                 messages.error(request, 'Já existe uma conta cadastrada com este e-mail.')
@@ -340,84 +1031,143 @@ def gerenciar_usuarios_view(request):
 
         if acao == 'editar':
             uid = request.POST.get('usuario_id', '').strip()
-            alvo = Usuario.objects.filter(id=uid, tipo__in=['professor', 'admin']).first()
-            if not alvo:
-                return redirect('gerenciar_usuarios')
+            with transaction.atomic():
+                alvo = Usuario.objects.filter(id=uid, tipo__in=['professor', 'admin']).first()
+                if not alvo:
+                    return redirect('gerenciar_usuarios')
 
-            nome = request.POST.get('nome', '').strip()
-            email = request.POST.get('email', '').strip().lower()
-            tipo = request.POST.get('tipo', alvo.tipo).strip()
-            cargo = request.POST.get('cargo', '').strip()
-            nova_senha = request.POST.get('senha', '')
+                nome = ' '.join(request.POST.get('nome', '').split())
+                email = request.POST.get('email', '').strip().lower()
+                tipo = request.POST.get('tipo', alvo.tipo).strip()
+                cargo = ' '.join(request.POST.get('cargo', '').split())
+                nova_senha = request.POST.get('senha', '')
 
-            if tipo not in ('professor', 'admin'):
-                tipo = alvo.tipo
-            if not nome or not email:
-                messages.error(request, 'Nome e e-mail são obrigatórios.')
-                return redirect('gerenciar_usuarios')
-            if Usuario.objects.filter(email__iexact=email).exclude(id=alvo.id).exists():
-                messages.error(request, 'Outro usuário já utiliza este e-mail.')
-                return redirect('gerenciar_usuarios')
-            if nova_senha and len(nova_senha) < 6:
-                messages.error(request, 'A nova senha deve ter pelo menos 6 caracteres.')
-                return redirect('gerenciar_usuarios')
+                if tipo not in ('professor', 'admin'):
+                    tipo = alvo.tipo
+                if not nome or not email:
+                    messages.error(request, 'Nome e e-mail são obrigatórios.')
+                    return redirect('gerenciar_usuarios')
+                if Usuario.objects.filter(email__iexact=email).exclude(id=alvo.id).exists():
+                    messages.error(request, 'Outro usuário já utiliza este e-mail.')
+                    return redirect('gerenciar_usuarios')
+                if nova_senha and len(nova_senha) < 8:
+                    messages.error(request, 'A nova senha deve ter pelo menos 8 caracteres.')
+                    return redirect('gerenciar_usuarios')
 
-            partes = nome.split(' ', 1)
-            alvo.first_name = partes[0]
-            alvo.last_name = partes[1] if len(partes) > 1 else ''
-            alvo.email = email
-            alvo.cargo = cargo or alvo.cargo
-            if alvo.id != request.user.id:
-                alvo.tipo = tipo
-                alvo.is_staff = (tipo == 'admin')
-            if nova_senha:
-                alvo.set_password(nova_senha)
-            alvo.save()
+                # Proteção do último administrador ativo
+                if alvo.tipo == 'admin' and tipo != 'admin':
+                    outros_admins = Usuario.objects.filter(
+                        Q(is_superuser=True) | Q(tipo='admin'),
+                        is_active=True,
+                    ).exclude(id=alvo.id).exists()
+                    if not outros_admins:
+                        messages.error(request, 'Não é possível remover o perfil de administrador do último administrador ativo.')
+                        return redirect('gerenciar_usuarios')
+
+                partes = nome.split(' ', 1)
+                alvo.first_name = partes[0]
+                alvo.last_name = partes[1] if len(partes) > 1 else ''
+                alvo.email = email
+                alvo.cargo = cargo or alvo.cargo
+                if alvo.id != request.user.id:
+                    alvo.tipo = tipo
+                    alvo.is_staff = (tipo == 'admin')
+                if nova_senha:
+                    alvo.set_password(nova_senha)
+                alvo.save()
             messages.success(request, f'Usuário "{nome}" atualizado com sucesso!')
             return redirect('gerenciar_usuarios')
 
         if acao == 'excluir':
             uid = request.POST.get('usuario_id', '').strip()
-            alvo = Usuario.objects.filter(id=uid, tipo__in=['professor', 'admin']).first()
-            if not alvo:
-                return redirect('gerenciar_usuarios')
-            if alvo.id == request.user.id:
-                messages.error(request, 'Você não pode excluir a sua própria conta.')
-                return redirect('gerenciar_usuarios')
-            nome_alvo = alvo.get_full_name() or alvo.email
-            alvo.delete()
+            with transaction.atomic():
+                alvo = Usuario.objects.filter(id=uid, tipo__in=['professor', 'admin']).first()
+                if not alvo:
+                    return redirect('gerenciar_usuarios')
+                if alvo.id == request.user.id:
+                    messages.error(request, 'Você não pode excluir a sua própria conta.')
+                    return redirect('gerenciar_usuarios')
+                if alvo.tipo == 'admin' or alvo.is_superuser:
+                    outros_admins = Usuario.objects.filter(
+                        Q(is_superuser=True) | Q(tipo='admin'),
+                        is_active=True,
+                    ).exclude(id=alvo.id).exists()
+                    if not outros_admins:
+                        messages.error(request, 'Não é possível excluir o último administrador ativo do sistema.')
+                        return redirect('gerenciar_usuarios')
+                nome_alvo = alvo.get_full_name() or alvo.email
+                alvo.delete()
             messages.success(request, f'Usuário "{nome_alvo}" excluído.')
             return redirect('gerenciar_usuarios')
 
-    usuarios = Usuario.objects.filter(tipo__in=['professor', 'admin']).order_by('first_name', 'last_name')
-    return render(request, 'painel/gerenciar_usuarios.html', {'usuarios': usuarios})
+    busca = request.GET.get('q', '').strip()
+    qs_usr = Usuario.objects.filter(tipo__in=['professor', 'admin']).order_by('first_name', 'last_name')
+    if busca:
+        qs_usr = qs_usr.filter(
+            Q(first_name__icontains=busca)
+            | Q(last_name__icontains=busca)
+            | Q(email__icontains=busca)
+            | Q(cargo__icontains=busca)
+        )
+    response = render(request, 'painel/gerenciar_usuarios.html', {
+        'usuarios': qs_usr,
+        'busca': busca,
+        'total_usuarios': qs_usr.count(),
+    })
+    response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
+
+def _validar_url_social(url_str):
+    """Valida URL opcional de rede social/portfólio aceitando apenas http(s)."""
+    from urllib.parse import urlparse
+    from django.core.exceptions import ValidationError
+    from django.core.validators import URLValidator
+
+    url = (url_str or '').strip()
+    if not url:
+        return ''
+    parsed = urlparse(url)
+    if parsed.scheme not in ('http', 'https') or not parsed.netloc:
+        return None
+    validador = URLValidator(schemes=['http', 'https'])
+    try:
+        validador(url)
+    except ValidationError:
+        return None
+    return url
+
 
 def _atualizar_foto_usuario(request, user):
     foto = request.FILES.get('foto_perfil')
     if foto:
-        if not foto.content_type.startswith('image/'):
-            messages.error(request, 'Envie um arquivo de imagem (JPG, PNG ou WEBP).')
-            return False
         if foto.size > 5 * 1024 * 1024:
             messages.error(request, 'A foto deve ter no máximo 5 MB.')
+            return False
+        ok_img, erro_img = validar_imagem_real(foto)
+        if not ok_img:
+            messages.error(request, erro_img or 'Envie uma imagem válida nos formatos JPG, PNG ou WEBP.')
             return False
         if user.foto_perfil:
             try:
                 user.foto_perfil.delete(save=False)
             except Exception:
                 logger.warning("Não foi possível remover a foto anterior do storage.", exc_info=True)
-        user.foto_perfil = foto
+        user.foto_perfil = otimizar_imagem_upload(foto, max_lado=480, qualidade=84)
+        cache.delete('home_dados_publicos')
     elif request.POST.get('remover_foto') == '1' and user.foto_perfil:
         try:
             user.foto_perfil.delete(save=False)
         except Exception:
             logger.warning("Não foi possível remover a foto anterior do storage.", exc_info=True)
         user.foto_perfil = None
+        cache.delete('home_dados_publicos')
     return True
 
 
 @login_required
 def meu_perfil_aluna_view(request):
+    from datetime import date as date_cls
+
     if request.user.tipo != 'aluna':
         messages.error(request, 'Página restrita para alunas.')
         return redirect('home')
@@ -428,27 +1178,64 @@ def meu_perfil_aluna_view(request):
 
     user = request.user
     perfil, _ = AlunaPerfil.objects.get_or_create(usuario=user)
+    hoje = timezone.localdate()
 
     if request.method == 'POST':
-        first_name = request.POST.get('first_name', '').strip()
+        first_name = ' '.join(request.POST.get('first_name', '').split())
         if not first_name:
             messages.error(request, 'O nome não pode ficar vazio.')
             return redirect('meu_perfil')
 
+        data_nasc_str = request.POST.get('data_nascimento', '').strip()
+        if data_nasc_str:
+            try:
+                data_nasc_obj = date_cls.fromisoformat(data_nasc_str)
+            except ValueError:
+                messages.error(request, 'Informe uma data de nascimento válida.')
+                return redirect('meu_perfil')
+            if data_nasc_obj > hoje or data_nasc_obj.year < 1900:
+                messages.error(request, 'A data de nascimento não pode ser futura.')
+                return redirect('meu_perfil')
+            perfil.data_nascimento = data_nasc_obj
+        else:
+            perfil.data_nascimento = None
+
+        bio = request.POST.get('bio', '').strip()
+        if len(bio) > 1000:
+            messages.error(request, 'Sua apresentação deve ter no máximo 1.000 caracteres.')
+            return redirect('meu_perfil')
+
+        links_validados = {}
+        for campo_link, rotulo in (
+            ('link_github', 'GitHub'),
+            ('link_lattes', 'Currículo Lattes'),
+            ('link_instagram', 'Instagram'),
+        ):
+            val = _validar_url_social(request.POST.get(campo_link, ''))
+            if val is None:
+                messages.error(request, f'Informe um endereço válido (começando com https://) para {rotulo}.')
+                return redirect('meu_perfil')
+            links_validados[campo_link] = val
+
         user.first_name = first_name
-        user.last_name = request.POST.get('last_name', '').strip()
-        cidade = request.POST.get('cidade', '').strip()
+        user.last_name = ' '.join(request.POST.get('last_name', '').split())
+        cidade = ' '.join(request.POST.get('cidade', '').split())
         user.cidade = cidade
         perfil.cidade = cidade
-        perfil.escola = request.POST.get('escola', '').strip()
+        perfil.escola = ' '.join(request.POST.get('escola', '').split())
 
-        data_nasc = request.POST.get('data_nascimento', '').strip()
-        perfil.data_nascimento = data_nasc if data_nasc else None
+        ano_ingresso = request.POST.get('ano_ingresso', '').strip()
+        if ano_ingresso.isdigit():
+            ano_int = int(ano_ingresso)
+            if 2020 <= ano_int <= 2035:
+                perfil.ano_ingresso = ano_int
+        elif ano_ingresso == '':
+            perfil.ano_ingresso = None
 
-        user.bio = request.POST.get('bio', '').strip()
-        user.link_github = request.POST.get('link_github', '').strip()
-        user.link_lattes = request.POST.get('link_lattes', '').strip()
-        user.link_instagram = request.POST.get('link_instagram', '').strip()
+        user.bio = bio
+        user.link_github = links_validados['link_github']
+        user.link_lattes = links_validados['link_lattes']
+        user.link_instagram = links_validados['link_instagram']
 
         if not _atualizar_foto_usuario(request, user):
             return redirect('meu_perfil')
@@ -461,32 +1248,103 @@ def meu_perfil_aluna_view(request):
     context = {
         'user': user,
         'perfil': perfil,
+        'hoje_iso': hoje.isoformat(),
+        'total_fotos_aprovadas': user.fotos.filter(aprovada=True).count(),
+        'total_fotos_enviadas': user.fotos.count(),
+        'total_atividades': user.atividades.count(),
     }
-    return render(request, 'aluna/meu_perfil.html', context)
+    response = render(request, 'aluna/meu_perfil.html', context)
+    response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
 
 
 def perfil_aluna_view(request, pk):
-    aluna = get_object_or_404(Usuario, pk=pk, tipo='aluna')
+    from urllib.parse import urlencode
+    from django.http import Http404
+
+    aluna = get_object_or_404(
+        Usuario.objects.select_related('perfil_aluna').prefetch_related('perfil_aluna__eixos'),
+        pk=pk,
+        tipo='aluna',
+    )
     try:
         perfil = aluna.perfil_aluna
     except AlunaPerfil.DoesNotExist:
         perfil = None
 
-    relatos = aluna.relatos.all().order_by('-criado_em')
-    fotos_aprovadas = aluna.fotos.filter(aprovada=True).order_by('-enviado_em')
-    outras_alunas = (
+    # Segurança: perfis não aprovados ficam restritos à própria aluna e à coordenação
+    eh_publico = bool(perfil and perfil.is_aprovada)
+    eh_dona = bool(request.user.is_authenticated and request.user.pk == aluna.pk)
+    eh_autorizado = eh_dona or bool(request.user.is_authenticated and request.user.eh_coordenacao())
+    if not eh_publico and not eh_autorizado:
+        raise Http404('Perfil não encontrado.')
+
+    relatos = list(aluna.relatos.all().order_by('-criado_em'))
+    atividades = list(aluna.atividades.all().order_by('-data', '-criado_em'))
+    fotos_aprovadas = list(aluna.fotos.filter(aprovada=True).order_by('-enviado_em'))
+
+    # Enriquecer eixos com ícones e descrições oficiais
+    eixos_info_map = {nome.lower(): (eid, frase, icone) for eid, nome, frase, icone in EIXOS_INFO}
+    eixos_perfil = list(perfil.eixos.all()) if perfil else []
+    eixos_detalhes = []
+    for eixo in eixos_perfil:
+        codigo, frase, icone = eixos_info_map.get(eixo.nome.lower(), ('', eixo.descricao or 'Área de atuação no projeto.', 'ti-compass'))
+        eixos_detalhes.append({
+            'id': eixo.id,
+            'nome': eixo.nome,
+            'codigo': codigo,
+            'descricao': frase,
+            'icone': icone,
+        })
+
+    # Recomendações: prioriza participantes dos mesmos eixos, sem rankings
+    eixos_ids = [e.id for e in eixos_perfil]
+    qs_outras = (
         Usuario.objects
         .filter(tipo='aluna', perfil_aluna__is_aprovada=True)
         .exclude(pk=pk)
-        .select_related('perfil_aluna')[:3]
+        .select_related('perfil_aluna')
+        .prefetch_related('perfil_aluna__eixos')
     )
+    outras_alunas = []
+    ids_usados = {pk}
+    if eixos_ids:
+        for u in qs_outras.filter(perfil_aluna__eixos__id__in=eixos_ids).distinct().order_by('first_name', 'last_name')[:3]:
+            outras_alunas.append(u)
+            ids_usados.add(u.pk)
+    if len(outras_alunas) < 3:
+        for u in qs_outras.exclude(pk__in=ids_usados).order_by('first_name', 'last_name')[: 3 - len(outras_alunas)]:
+            outras_alunas.append(u)
+
+    # Tipos distintos de atividades para filtro discreto quando houver variedade
+    tipos_atividades = []
+    vistos = set()
+    for ativ in atividades:
+        if ativ.tipo not in vistos:
+            vistos.add(ativ.tipo)
+            tipos_atividades.append((ativ.tipo, ativ.get_tipo_display()))
+
+    params_volta = {}
+    for k in ('q', 'eixo', 'tipo', 'ordem', 'modo'):
+        v = request.GET.get(k, '').strip()
+        if v and not (k == 'tipo' and v == 'todas') and not (k == 'ordem' and v == 'nome') and not (k == 'modo' and v == 'cards'):
+            params_volta[k] = v
+    voltar_url = reverse('historico')
+    if params_volta:
+        voltar_url = f"{voltar_url}?{urlencode(params_volta)}"
 
     context = {
         'aluna': aluna,
         'perfil': perfil,
+        'eh_dona': eh_dona,
         'relatos': relatos,
+        'atividades': atividades,
         'fotos_aprovadas': fotos_aprovadas,
+        'eixos_detalhes': eixos_detalhes,
         'outras_alunas': outras_alunas,
+        'tipos_atividades': tipos_atividades,
+        'ano_ingresso_exibicao': (perfil.ano_ingresso if perfil and perfil.ano_ingresso else aluna.date_joined.year),
+        'voltar_url': voltar_url,
     }
     return render(request, 'publico/perfil_aluna.html', context)
 
@@ -508,20 +1366,37 @@ def editar_perfil_professor_view(request):
         return redirect('home')
 
     if request.method == 'POST':
-        first_name = request.POST.get('first_name', '').strip()
+        first_name = ' '.join(request.POST.get('first_name', '').split())
         if not first_name:
             messages.error(request, 'O nome não pode ficar vazio.')
             return redirect('editar_perfil_professor')
 
+        bio = request.POST.get('bio', '').strip()
+        if len(bio) > 1000:
+            messages.error(request, 'A apresentação deve ter no máximo 1.000 caracteres.')
+            return redirect('editar_perfil_professor')
+
+        links_validados = {}
+        for campo_link, rotulo in (
+            ('link_lattes', 'Currículo Lattes'),
+            ('link_github', 'GitHub'),
+            ('link_instagram', 'Instagram'),
+        ):
+            val = _validar_url_social(request.POST.get(campo_link, ''))
+            if val is None:
+                messages.error(request, f'Informe um endereço válido (começando com https://) para {rotulo}.')
+                return redirect('editar_perfil_professor')
+            links_validados[campo_link] = val
+
         user.first_name = first_name
-        user.last_name = request.POST.get('last_name', '').strip()
-        user.cidade = request.POST.get('cidade', '').strip()
-        user.cargo = request.POST.get('cargo', '').strip()
-        user.instituicao = request.POST.get('instituicao', '').strip()
-        user.bio = request.POST.get('bio', '').strip()
-        user.link_lattes = request.POST.get('link_lattes', '').strip()
-        user.link_github = request.POST.get('link_github', '').strip()
-        user.link_instagram = request.POST.get('link_instagram', '').strip()
+        user.last_name = ' '.join(request.POST.get('last_name', '').split())
+        user.cidade = ' '.join(request.POST.get('cidade', '').split())
+        user.cargo = ' '.join(request.POST.get('cargo', '').split())
+        user.instituicao = ' '.join(request.POST.get('instituicao', '').split())
+        user.bio = bio
+        user.link_lattes = links_validados['link_lattes']
+        user.link_github = links_validados['link_github']
+        user.link_instagram = links_validados['link_instagram']
 
         if not _atualizar_foto_usuario(request, user):
             return redirect('editar_perfil_professor')
@@ -530,41 +1405,138 @@ def editar_perfil_professor_view(request):
         messages.success(request, 'Perfil atualizado com sucesso!')
         return redirect('editar_perfil_professor')
 
-    return render(request, 'painel/editar_perfil.html')
+    response = render(request, 'painel/editar_perfil.html')
+    response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
 
 
 
 
 def historico_view(request):
-    """Histórico público das alunas aprovadas (filtros por tipo, eixo e nome)."""
-    from django.db.models import Prefetch, Q
-    from apps.conteudo.models import Relato
+    """Vitrine pública de Alunas e Trajetórias com busca sem acento, filtros, ordenação, paginação e API JSON."""
+    from urllib.parse import urlencode
+    from django.core.paginator import Paginator
+    from django.db.models import Count, Prefetch, Q
+    from django.http import JsonResponse
+    from apps.conteudo.formatting import normalizar_busca
+    from apps.conteudo.models import AtividadeAluna, Relato
 
-    tipo = request.GET.get('tipo', 'bolsista')
-    if tipo not in ('bolsista', 'cursista'):
-        tipo = 'bolsista'
-    eixo = request.GET.get('eixo', '')
-    busca = request.GET.get('q', '').strip()
+    tipo = request.GET.get('tipo', 'todas').strip()
+    if tipo not in ('todas', 'bolsista', 'cursista'):
+        tipo = 'todas'
+    eixo = request.GET.get('eixo', '').strip()
+    busca = (request.GET.get('q') or request.GET.get('busca') or '').strip()
+    ordem = request.GET.get('ordem', 'nome').strip()
+    if ordem not in ('nome', 'nome_desc', 'ingresso_recente', 'ingresso_antigo'):
+        ordem = 'nome'
+    modo = request.GET.get('modo', 'cards').strip()
+    if modo not in ('cards', 'lista'):
+        modo = 'cards'
 
     qs = (
         AlunaPerfil.objects
-        .filter(is_aprovada=True, tipo_participacao=tipo)
+        .filter(is_aprovada=True)
         .select_related('usuario')
         .prefetch_related(
             'eixos',
             Prefetch('usuario__relatos', queryset=Relato.objects.order_by('-criado_em')),
+            Prefetch('usuario__atividades', queryset=AtividadeAluna.objects.order_by('-data', '-criado_em')),
         )
-        .order_by('usuario__first_name', 'usuario__last_name')
+        .annotate(
+            total_atividades=Count('usuario__atividades', distinct=True),
+            total_relatos=Count('usuario__relatos', distinct=True),
+            total_fotos=Count('usuario__fotos', filter=Q(usuario__fotos__aprovada=True), distinct=True),
+        )
     )
+    if tipo in ('bolsista', 'cursista'):
+        qs = qs.filter(tipo_participacao=tipo)
     if eixo.isdigit():
         qs = qs.filter(eixos__id=int(eixo))
+
+    # Ordenação estável (sem rankings de atividades/relatos)
+    if ordem == 'nome_desc':
+        qs = qs.order_by('-usuario__first_name', '-usuario__last_name', 'id')
+    elif ordem == 'ingresso_recente':
+        qs = qs.order_by('-ano_ingresso', 'usuario__first_name', 'usuario__last_name', 'id')
+    elif ordem == 'ingresso_antigo':
+        qs = qs.order_by('ano_ingresso', 'usuario__first_name', 'usuario__last_name', 'id')
+    else:
+        qs = qs.order_by('usuario__first_name', 'usuario__last_name', 'id')
+
+    perfis = list(qs.distinct())
+
+    # Busca tolerante a acentos apenas em campos públicos (nome, eixos, município, instituição)
+    termo_norm = normalizar_busca(busca)
+    if termo_norm:
+        termos = [t for t in termo_norm.split() if t]
+        filtrados = []
+        for p in perfis:
+            nomes_eixos = ' '.join(e.nome for e in p.eixos.all())
+            alvo = normalizar_busca(' '.join(filter(None, [
+                p.usuario.get_full_name(),
+                p.cidade or p.usuario.cidade,
+                p.escola,
+                nomes_eixos,
+            ])))
+            if all(t in alvo for t in termos):
+                filtrados.append(p)
+        perfis = filtrados
+
+    total_resultados = len(perfis)
+    paginator = Paginator(perfis, 12)
+    page = paginator.get_page(request.GET.get('pagina', 1))
+
+    params_volta = {}
     if busca:
-        qs = qs.filter(Q(usuario__first_name__icontains=busca) | Q(usuario__last_name__icontains=busca))
+        params_volta['q'] = busca
+    if eixo:
+        params_volta['eixo'] = eixo
+    if tipo != 'todas':
+        params_volta['tipo'] = tipo
+    if ordem != 'nome':
+        params_volta['ordem'] = ordem
+    if modo != 'cards':
+        params_volta['modo'] = modo
+    voltar_query = urlencode(params_volta)
+
+    is_json = (
+        request.GET.get('formato') == 'json'
+        or request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    )
+    if is_json:
+        cards_html = ''.join(
+            render_to_string(
+                'publico/alunas_partials/_card_aluna.html',
+                {'p': p, 'voltar_query': voltar_query},
+                request=request,
+            )
+            for p in page.object_list
+        )
+        return JsonResponse({
+            'cards_html': cards_html,
+            'total_resultados': total_resultados,
+            'exibidas': len(page.object_list),
+            'pagina': page.number,
+            'total_paginas': paginator.num_pages,
+            'tem_proxima': page.has_next(),
+            'proxima_pagina': page.next_page_number() if page.has_next() else None,
+            'tipo': tipo,
+            'eixo': eixo,
+            'busca': busca,
+            'ordem': ordem,
+            'modo': modo,
+        })
 
     return render(request, 'publico/historico.html', {
-        'perfis': qs.distinct(),
+        'perfis': page.object_list,
+        'page': page,
+        'total_resultados': total_resultados,
         'eixos': Eixo.objects.order_by('descricao', 'id'),
         'tipo': tipo,
         'eixo': eixo,
         'busca': busca,
+        'ordem': ordem,
+        'modo': modo,
+        'voltar_query': voltar_query,
+        'filtros_ativos': bool(busca or eixo or tipo != 'todas' or ordem != 'nome'),
     })

@@ -1,0 +1,65 @@
+{% load static %}
+<section class="home-hero" aria-label="Apresentação principal">
+  <div class="home-hero-orbit" aria-hidden="true"></div>
+  <div class="page-header-sparkles" aria-hidden="true">
+    <svg class="page-header-sparkle" style="top:14%; left:5%; width:18px; --dur:6.2s; --delay:0s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+    <svg class="page-header-sparkle soft" style="bottom:20%; left:10%; width:13px; --dur:7.5s; --delay:1.2s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+    <svg class="page-header-sparkle soft" style="top:18%; left:46%; width:15px; --dur:8s; --delay:2s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+    <svg class="page-header-sparkle" style="bottom:16%; left:49%; width:16px; --dur:6.8s; --delay:0.7s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+    <svg class="page-header-sparkle" style="top:14%; right:5%; width:19px; --dur:7s; --delay:1.5s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+    <svg class="page-header-sparkle soft" style="bottom:22%; right:4%; width:13px; --dur:7.6s; --delay:2.4s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+  </div>
+  <div class="home-shell">
+    <div class="home-hero-grid">
+      <div class="home-hero-copy">
+        <span class="home-hero-badge">
+          <i class="ti ti-sparkles" aria-hidden="true"></i>
+          IFRN Campus Canguaretama &middot; Apoio CNPq
+        </span>
+
+        <h1 class="home-hero-title">
+          Meninas que <span class="hero-highlight">transformam o futuro</span> com tecnologia.
+        </h1>
+
+        <p class="home-hero-desc">
+          Mentoria, oficinas de robótica, programação e ciência para jovens do Litoral Sul Potiguar descobrirem seu espaço, desenvolverem habilidades e construírem novas trajetórias.
+        </p>
+
+        <div class="home-hero-actions">
+          {% if user.is_authenticated %}
+            {% if user.eh_coordenacao %}
+              <a href="{% url 'painel' %}" class="home-btn-primary">
+                Ir para o painel <i class="ti ti-arrow-right" aria-hidden="true"></i>
+              </a>
+            {% else %}
+              <a href="{% url 'meu_perfil' %}" class="home-btn-primary">
+                Ir para minha área <i class="ti ti-arrow-right" aria-hidden="true"></i>
+              </a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'cadastro' %}" class="home-btn-primary">
+              Quero participar
+            </a>
+          {% endif %}
+          <a href="{% url 'sobre' %}" class="home-btn-secondary">
+            Conhecer o projeto
+          </a>
+        </div>
+      </div>
+
+      <div class="home-hero-visual">
+        <figure class="home-hero-photo-frame">
+          {% if hero_foto.estatico %}
+            <img src="{% static hero_foto.url %}" alt="{{ hero_foto.legenda }}" fetchpriority="high" decoding="async">
+          {% else %}
+            <img src="{{ hero_foto.url }}" alt="{{ hero_foto.legenda }}" fetchpriority="high" decoding="async">
+          {% endif %}
+          <figcaption class="home-hero-photo-caption">
+            <i class="ti ti-camera" aria-hidden="true"></i>
+            <span>{{ hero_foto.legenda }}</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>

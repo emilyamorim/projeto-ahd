@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Cadastro enviado | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Sua solicitação de cadastro no Ampliando Horizontes Digitais foi recebida e aguarda análise da coordenação.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cadastro.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="cad-page" style="align-items: center;">
+  <section class="cad-success-card" aria-labelledby="cad-ok-title">
+    <div class="cad-success-icon" aria-hidden="true">
+      <i class="ti ti-circle-check"></i>
+    </div>
+
+    <span class="cad-success-pill">
+      <i class="ti ti-clock" aria-hidden="true"></i>
+      Aguardando análise
+    </span>
+
+    <h1 id="cad-ok-title" class="cad-success-title">
+      Cadastro enviado com sucesso{% if nome %}, {{ nome }}{% endif %}!
+    </h1>
+
+    <p class="cad-success-desc">
+      Sua solicitação de acesso foi recebida e será analisada pela coordenação do
+      <strong>Ampliando Horizontes Digitais</strong>. O envio não libera o acesso automaticamente.
+    </p>
+
+    <ol class="cad-success-steps">
+      <li class="is-done">
+        <span class="cad-success-num"><i class="ti ti-check" aria-hidden="true"></i></span>
+        <span><strong>Solicitação registrada.</strong> Seus dados foram encaminhados com segurança para a equipe.</span>
+      </li>
+      <li>
+        <span class="cad-success-num">2</span>
+        <span><strong>Análise pela coordenação.</strong> Verificamos seus dados e a modalidade informada (prazo estimado de até 2 dias úteis).</span>
+      </li>
+      <li>
+        <span class="cad-success-num">3</span>
+        <span><strong>Comunicação por e-mail.</strong> Acompanhe o endereço <strong>{{ email }}</strong> para receber a confirmação.</span>
+      </li>
+      <li>
+        <span class="cad-success-num">4</span>
+        <span><strong>Primeiro acesso.</strong> Assim que aprovada, utilize seu e-mail e senha na página de login.</span>
+      </li>
+    </ol>
+
+    <div class="cad-success-actions">
+      <a href="{% url 'login' %}" class="cad-btn cad-btn-primary">
+        Ir para a página de login <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+      <a href="{% url 'home' %}" class="cad-btn cad-btn-secondary">
+        Voltar para o início
+      </a>
+    </div>
+  </section>
+</div>
+{% endblock %}

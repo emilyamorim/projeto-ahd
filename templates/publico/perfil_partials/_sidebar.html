@@ -1,0 +1,95 @@
+<aside class="perfil-sidebar-col" aria-label="Informações complementares">
+
+  <!-- Bloco coeso: Áreas de atuação + Links + Dados privados (apenas para dona/coordenação) -->
+  {% if eixos_detalhes or aluna.link_github or aluna.link_lattes or aluna.link_linkedin or aluna.link_instagram or eh_dona or user.is_authenticated and user.eh_coordenacao %}
+  <section class="perfil-side-card">
+    {% if eixos_detalhes %}
+      <h2 class="perfil-side-title"><i class="ti ti-compass" aria-hidden="true"></i> Áreas de atuação</h2>
+      <div class="perfil-eixos-side-list">
+        {% for eixo in eixos_detalhes %}
+        <a href="{% url 'historico' %}?eixo={{ eixo.id }}" class="perfil-eixo-side-item">
+          <span class="perfil-eixo-side-icon" aria-hidden="true"><i class="ti {{ eixo.icone }}"></i></span>
+          <div>
+            <span class="perfil-eixo-side-name">{{ eixo.nome }}</span>
+            <span class="perfil-eixo-side-desc">{{ eixo.descricao }}</span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if aluna.link_github or aluna.link_lattes or aluna.link_linkedin or aluna.link_instagram %}
+      <div class="perfil-side-divider"></div>
+      <h2 class="perfil-side-title"><i class="ti ti-link" aria-hidden="true"></i> Links acadêmicos e redes</h2>
+      {% if aluna.link_github %}
+        <a href="{{ aluna.link_github }}" target="_blank" rel="noopener noreferrer" class="perfil-social-btn">
+          <span><i class="ti ti-brand-github" aria-hidden="true"></i> GitHub</span>
+          <i class="ti ti-external-link" aria-hidden="true"></i>
+        </a>
+      {% endif %}
+      {% if aluna.link_lattes %}
+        <a href="{{ aluna.link_lattes }}" target="_blank" rel="noopener noreferrer" class="perfil-social-btn">
+          <span><i class="ti ti-file-certificate" aria-hidden="true"></i> Currículo Lattes</span>
+          <i class="ti ti-external-link" aria-hidden="true"></i>
+        </a>
+      {% endif %}
+      {% if aluna.link_linkedin %}
+        <a href="{{ aluna.link_linkedin }}" target="_blank" rel="noopener noreferrer" class="perfil-social-btn">
+          <span><i class="ti ti-brand-linkedin" aria-hidden="true"></i> LinkedIn</span>
+          <i class="ti ti-external-link" aria-hidden="true"></i>
+        </a>
+      {% endif %}
+      {% if aluna.link_instagram %}
+        <a href="{{ aluna.link_instagram }}" target="_blank" rel="noopener noreferrer" class="perfil-social-btn">
+          <span><i class="ti ti-brand-instagram" aria-hidden="true"></i> Instagram</span>
+          <i class="ti ti-external-link" aria-hidden="true"></i>
+        </a>
+      {% endif %}
+    {% endif %}
+
+    {% if perfil.data_nascimento and user.is_authenticated %}
+      {% if eh_dona or user.eh_coordenacao %}
+        <div class="perfil-side-divider"></div>
+        <div class="perfil-private-row">
+          <i class="ti ti-lock" aria-hidden="true"></i>
+          <div>
+            <span class="perfil-info-lbl">Nascimento (visível só para você e coordenação)</span>
+            <span class="perfil-info-val">{{ perfil.data_nascimento|date:"d/m/Y" }}</span>
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <!-- Outras participantes -->
+  {% if outras_alunas %}
+  <section class="perfil-side-card">
+    <h2 class="perfil-side-title"><i class="ti ti-users" aria-hidden="true"></i> Conheça outras trajetórias</h2>
+    {% for outra in outras_alunas %}
+    <a href="{% url 'perfil_aluna' outra.pk %}" class="perfil-outra-item">
+      <div class="perfil-outra-av" aria-hidden="true">
+        {% if outra.foto_perfil %}
+          <img src="{{ outra.foto_perfil.url }}" alt="" loading="lazy"
+               onerror="this.style.display='none'; this.parentElement.textContent='{{ outra.first_name|first|upper }}{{ outra.last_name|first|upper }}';">
+        {% else %}
+          {{ outra.first_name|first|upper }}{{ outra.last_name|first|upper }}
+        {% endif %}
+      </div>
+      <div>
+        <span class="perfil-outra-name">{{ outra.get_full_name|default:outra.username }}</span>
+        <span class="perfil-outra-sub">
+          {% if outra.perfil_aluna %}{{ outra.perfil_aluna.get_tipo_participacao_display }}{% with ex=outra.perfil_aluna.eixos.all %}{% if ex %} &middot; {{ ex.0.nome }}{% endif %}{% endwith %}{% endif %}
+        </span>
+      </div>
+    </a>
+    {% endfor %}
+    <div class="perfil-side-footer">
+      <a href="{% url 'historico' %}" class="perfil-action-subtle">
+        Conhecer todas as alunas <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </section>
+  {% endif %}
+
+</aside>

@@ -1,0 +1,472 @@
+{% extends "aluna/base_aluna.html" %}
+{% load static %}
+
+{% block title %}Atividades e Cursos - Ampliando Horizontes Digitais{% endblock %}
+
+{% block nav_atividades %}active{% endblock %}
+
+{% block extra_aluna_css %}
+<style>
+  .ativ-topo {
+    margin-bottom: 24px;
+  }
+  .ativ-topo h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ativ-topo h2 i {
+    color: var(--rosa, #981869);
+  }
+  .ativ-topo p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+  }
+
+  .panel-card {
+    background: #fff;
+    border: 1px solid #e6e6ec;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-left: 4px solid var(--rosa, #981869);
+    padding-left: 12px;
+    margin-bottom: 20px;
+  }
+  .panel-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #222;
+  }
+
+  .ativ-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .ativ-field {
+    margin-bottom: 14px;
+  }
+  .ativ-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+  }
+  .ativ-field input,
+  .ativ-field select,
+  .ativ-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fff;
+  }
+  .ativ-field input:focus,
+  .ativ-field select:focus,
+  .ativ-field textarea:focus {
+    outline: none;
+    border-color: var(--rosa, #981869);
+  }
+  .ativ-field textarea {
+    min-height: 86px;
+    resize: vertical;
+  }
+
+  .ativ-submit-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .btn-ativ-primary {
+    background: var(--rosa, #981869);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 0.2s;
+  }
+  .btn-ativ-primary:hover {
+    background: #7a1354;
+  }
+
+  .btn-ativ-outline {
+    background: #fff;
+    color: #444;
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-ativ-outline:hover {
+    background: #f5f5f7;
+  }
+
+  .ativ-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ativ-card {
+    border: 1px solid #e8e8ee;
+    border-left: 4px solid var(--azul, #336699);
+    border-radius: 10px;
+    padding: 16px;
+    background: #fff;
+  }
+  .ativ-card:nth-child(even) {
+    border-left-color: var(--rosa, #981869);
+  }
+  .ativ-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .ativ-card h4 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #222;
+  }
+  .ativ-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #666;
+  }
+  .ativ-badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #eef4fa;
+    color: var(--azul, #336699);
+  }
+  .ativ-card:nth-child(even) .ativ-badge {
+    background: #fdf0f6;
+    color: var(--rosa, #981869);
+  }
+  .ativ-desc {
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: #444;
+    line-height: 1.55;
+    white-space: pre-line;
+  }
+  .ativ-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn-ativ-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e6;
+    background: #fff;
+    color: #555;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-ativ-icon:hover {
+    border-color: var(--azul, #336699);
+    color: var(--azul, #336699);
+    background: #f0f6fc;
+  }
+  .btn-ativ-icon.del:hover {
+    border-color: var(--rosa, #981869);
+    color: var(--rosa, #981869);
+    background: #fdf2f8;
+  }
+
+  /* Modais */
+  .ativ-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 18, 24, 0.55);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .ativ-modal-backdrop.open {
+    display: flex;
+  }
+  .ativ-modal-box {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 460px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .ativ-modal-box h4 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ativ-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .panel-card { padding: 18px; }
+    .ativ-form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="ativ-topo">
+  <h2><i class="ti ti-certificate"></i> Atividades e cursos</h2>
+  <p>
+    {% if user.perfil_aluna.tipo_participacao == 'cursista' %}
+      Registre os cursos, oficinas e eventos que você realizou no projeto — eles aparecem na linha do tempo do seu perfil público.
+    {% else %}
+      Registre cursos, oficinas, eventos, pesquisas e premiações para enriquecer a linha do tempo do seu perfil público.
+    {% endif %}
+  </p>
+</div>
+
+<div class="panel-card">
+  <div class="panel-header">
+    <h3>Adicionar atividade ou curso</h3>
+  </div>
+
+  <form method="post" action="{% url 'minhas_atividades' %}">
+    {% csrf_token %}
+    <div class="ativ-field">
+      <label for="inputTituloAtiv">Título do curso ou atividade *</label>
+      <input type="text"
+             id="inputTituloAtiv"
+             name="titulo"
+             maxlength="160"
+             required
+             placeholder="Ex.: Curso de Letramento Digital, Oficina de Robótica, Participação na OBR...">
+    </div>
+
+    <div class="ativ-form-grid">
+      <div class="ativ-field" style="margin-bottom: 0;">
+        <label for="selectTipoAtiv">Tipo *</label>
+        <select id="selectTipoAtiv" name="tipo">
+          {% for valor, rotulo in tipos %}
+            <option value="{{ valor }}">{{ rotulo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="ativ-field" style="margin-bottom: 0;">
+        <label for="inputDataAtiv">Data *</label>
+        <input type="date" id="inputDataAtiv" name="data" value="{{ data_hoje }}" required>
+      </div>
+    </div>
+
+    <div class="ativ-field">
+      <label for="textareaDescAtiv">Descrição (opcional)</label>
+      <textarea id="textareaDescAtiv" name="descricao" placeholder="Conte brevemente o que aprendeu, carga horária ou destaque dessa atividade..."></textarea>
+    </div>
+
+    <div class="ativ-submit-row">
+      <button type="submit" class="btn-ativ-primary">
+        <i class="ti ti-plus"></i> Adicionar ao histórico
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="panel-card">
+  <div class="panel-header">
+    <h3>Meu histórico registrado</h3>
+    <span style="font-size: 13px; color: #666;">{{ atividades|length }} registro{{ atividades|length|pluralize }}</span>
+  </div>
+
+  {% if atividades %}
+  <div class="ativ-list">
+    {% for ativ in atividades %}
+    <div class="ativ-card">
+      <div class="ativ-card-top">
+        <div>
+          <h4>{{ ativ.titulo }}</h4>
+          <div class="ativ-meta">
+            <span class="ativ-badge">{{ ativ.get_tipo_display }}</span>
+            <span><i class="ti ti-calendar"></i> {{ ativ.data|date:"d/m/Y" }}</span>
+          </div>
+        </div>
+        <div class="ativ-actions">
+          <button type="button"
+                  class="btn-ativ-icon"
+                  title="Editar"
+                  aria-label="Editar atividade"
+                  data-edit-ativ-url="{% url 'editar_atividade' ativ.id %}"
+                  data-edit-ativ-titulo="{{ ativ.titulo }}"
+                  data-edit-ativ-tipo="{{ ativ.tipo }}"
+                  data-edit-ativ-data="{{ ativ.data|date:'Y-m-d' }}"
+                  data-edit-ativ-desc="{{ ativ.descricao }}">
+            <i class="ti ti-pencil"></i>
+          </button>
+          <button type="button"
+                  class="btn-ativ-icon del"
+                  title="Excluir"
+                  aria-label="Excluir atividade"
+                  data-del-ativ-url="{% url 'excluir_atividade' ativ.id %}"
+                  data-del-ativ-titulo="{{ ativ.titulo }}">
+            <i class="ti ti-trash"></i>
+          </button>
+        </div>
+      </div>
+      {% if ativ.descricao %}
+        <p class="ativ-desc">{{ ativ.descricao }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="text-align: center; color: #777; padding: 20px 0; margin: 0;">
+    Nenhuma atividade registrada ainda. Use o formulário acima para adicionar seus cursos, oficinas e conquistas!
+  </p>
+  {% endif %}
+</div>
+
+<!-- Modal Editar Atividade -->
+<div class="ativ-modal-backdrop" id="modalEditarAtiv" role="dialog" aria-modal="true" aria-label="Editar atividade">
+  <div class="ativ-modal-box">
+    <h4><i class="ti ti-pencil" style="color: var(--azul, #336699);"></i> Editar atividade</h4>
+    <form method="post" id="formEditarAtiv" action="">
+      {% csrf_token %}
+      <div class="ativ-field">
+        <label for="editAtivTitulo">Título *</label>
+        <input type="text" id="editAtivTitulo" name="titulo" maxlength="160" required>
+      </div>
+      <div class="ativ-form-grid">
+        <div class="ativ-field" style="margin-bottom: 0;">
+          <label for="editAtivTipo">Tipo *</label>
+          <select id="editAtivTipo" name="tipo">
+            {% for valor, rotulo in tipos %}
+              <option value="{{ valor }}">{{ rotulo }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="ativ-field" style="margin-bottom: 0;">
+          <label for="editAtivData">Data *</label>
+          <input type="date" id="editAtivData" name="data" required>
+        </div>
+      </div>
+      <div class="ativ-field">
+        <label for="editAtivDesc">Descrição</label>
+        <textarea id="editAtivDesc" name="descricao"></textarea>
+      </div>
+      <div class="ativ-modal-footer">
+        <button type="button" class="btn-ativ-outline" id="btnCancelarEditAtiv">Cancelar</button>
+        <button type="submit" class="btn-ativ-primary"><i class="ti ti-check"></i> Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Excluir Atividade -->
+<div class="ativ-modal-backdrop" id="modalExcluirAtiv" role="dialog" aria-modal="true" aria-label="Excluir atividade">
+  <div class="ativ-modal-box" style="max-width: 400px;">
+    <h4><i class="ti ti-trash" style="color: var(--rosa, #981869);"></i> Excluir atividade</h4>
+    <p style="margin: 0 0 18px; font-size: 14px; color: #555; line-height: 1.5;">
+      Tem certeza que deseja remover <strong id="delAtivTitulo"></strong> do seu histórico?
+    </p>
+    <form method="post" id="formExcluirAtiv" action="">
+      {% csrf_token %}
+      <div class="ativ-modal-footer">
+        <button type="button" class="btn-ativ-outline" id="btnCancelarDelAtiv">Cancelar</button>
+        <button type="submit" class="btn-ativ-primary"><i class="ti ti-trash"></i> Excluir</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const modalEdit = document.getElementById('modalEditarAtiv');
+  const formEdit = document.getElementById('formEditarAtiv');
+  const editTitulo = document.getElementById('editAtivTitulo');
+  const editTipo = document.getElementById('editAtivTipo');
+  const editData = document.getElementById('editAtivData');
+  const editDesc = document.getElementById('editAtivDesc');
+
+  function fecharEdit() { modalEdit.classList.remove('open'); }
+  document.querySelectorAll('[data-edit-ativ-url]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      formEdit.action = btn.getAttribute('data-edit-ativ-url');
+      editTitulo.value = btn.getAttribute('data-edit-ativ-titulo') || '';
+      editTipo.value = btn.getAttribute('data-edit-ativ-tipo') || 'curso';
+      editData.value = btn.getAttribute('data-edit-ativ-data') || '';
+      editDesc.value = btn.getAttribute('data-edit-ativ-desc') || '';
+      modalEdit.classList.add('open');
+    });
+  });
+  document.getElementById('btnCancelarEditAtiv').addEventListener('click', fecharEdit);
+  modalEdit.addEventListener('click', function(e) { if (e.target === modalEdit) fecharEdit(); });
+
+  const modalDel = document.getElementById('modalExcluirAtiv');
+  const formDel = document.getElementById('formExcluirAtiv');
+  const delTitulo = document.getElementById('delAtivTitulo');
+  function fecharDel() { modalDel.classList.remove('open'); }
+  document.querySelectorAll('[data-del-ativ-url]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      formDel.action = btn.getAttribute('data-del-ativ-url');
+      delTitulo.textContent = btn.getAttribute('data-del-ativ-titulo') || '';
+      modalDel.classList.add('open');
+    });
+  });
+  document.getElementById('btnCancelarDelAtiv').addEventListener('click', fecharDel);
+  modalDel.addEventListener('click', function(e) { if (e.target === modalDel) fecharDel(); });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      fecharEdit();
+      fecharDel();
+    }
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+<section class="home-cta-section" aria-labelledby="cta-final-titulo">
+  <div class="home-shell">
+    <div class="home-cta-box">
+      <div class="page-header-sparkles" aria-hidden="true">
+        <svg class="page-header-sparkle" style="top:16%; left:4%; width:16px; --dur:6.5s; --delay:0s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+        <svg class="page-header-sparkle soft" style="bottom:18%; left:48%; width:13px; --dur:7.8s; --delay:1.4s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+        <svg class="page-header-sparkle" style="top:18%; right:5%; width:17px; --dur:6.9s; --delay:0.8s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      </div>
+      <div class="home-cta-copy">
+        <h2 id="cta-final-titulo">Seu futuro também começa aqui.</h2>
+        <p>
+          Descubra novas possibilidades, desenvolva suas habilidades em ciência e tecnologia e conheça as oportunidades do Ampliando Horizontes Digitais.
+        </p>
+      </div>
+
+      <div class="home-cta-actions">
+        {% if user.is_authenticated %}
+          {% if user.eh_coordenacao %}
+            <a href="{% url 'painel' %}" class="home-btn-primary">
+              Ir para o painel <i class="ti ti-arrow-right" aria-hidden="true"></i>
+            </a>
+          {% else %}
+            <a href="{% url 'meu_perfil' %}" class="home-btn-primary">
+              Ir para minha área <i class="ti ti-arrow-right" aria-hidden="true"></i>
+            </a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'cadastro' %}" class="home-btn-primary">
+            Quero participar
+          </a>
+        {% endif %}
+        <a href="{% url 'sobre' %}" class="home-btn-secondary">
+          Conhecer o projeto
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

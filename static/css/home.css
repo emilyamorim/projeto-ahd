@@ -1,0 +1,994 @@
+/* ============================================================
+   Página Inicial — Ampliando Horizontes Digitais
+   Direção de Arte: Editorial Institucional Contemporâneo
+   ============================================================ */
+
+.home-page {
+  background-color: var(--ahd-fundo, #F7F5F9);
+  color: var(--ahd-texto, #1F1F23);
+  font-family: var(--fonte-corpo, 'Inter', sans-serif);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.home-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* Cabeçalhos editoriais de seção */
+.home-sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+
+.home-sec-head--center {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.home-sec-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ahd-magenta, #951568);
+  margin-bottom: 10px;
+}
+
+.home-sec-title {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  margin: 0 0 10px;
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.14;
+  color: var(--ahd-roxo, #281B40);
+  letter-spacing: -0.01em;
+}
+
+.home-sec-desc {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.62;
+  color: var(--ahd-texto-sec, #52525B);
+  max-width: 600px;
+}
+
+.home-sec-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(149, 21, 104, 0.28);
+  background: #FFFFFF;
+  color: var(--ahd-magenta, #951568);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 200ms ease, color 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+.home-sec-action:hover {
+  background: var(--ahd-magenta, #951568);
+  border-color: var(--ahd-magenta, #951568);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+/* Bandas alternadas */
+.home-band {
+  padding: 76px 0;
+}
+
+.home-band--white {
+  background: #FFFFFF;
+}
+
+.home-band--neutral {
+  background: var(--ahd-fundo, #F7F5F9);
+}
+
+.home-band--tint {
+  background: linear-gradient(180deg, #FBF2F8 0%, #F7EFF7 100%);
+}
+
+/* ------------------------------------------------------------
+   1. Hero Editorial Split (55% texto / 45% foto real)
+   ------------------------------------------------------------ */
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 62% 85% at 86% 18%, rgba(50, 101, 150, 0.56) 0%, transparent 64%),
+    radial-gradient(ellipse 52% 78% at 10% 88%, rgba(149, 21, 104, 0.58) 0%, transparent 60%),
+    linear-gradient(124deg, #8B1461 0%, #441855 46%, #281B40 76%, #23466E 100%);
+  color: #FFFFFF;
+  padding: 64px 0 96px;
+}
+
+.home-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.08) 55%, rgba(0, 0, 0, 0.30) 100%);
+  -webkit-mask-image: linear-gradient(100deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.08) 55%, rgba(0, 0, 0, 0.30) 100%);
+  pointer-events: none;
+}
+
+.home-hero-orbit {
+  position: absolute;
+  right: -120px;
+  top: -120px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.09);
+  pointer-events: none;
+}
+
+.home-hero-orbit::after {
+  content: '';
+  position: absolute;
+  inset: 64px;
+  border-radius: 50%;
+  border: 1px dashed rgba(243, 217, 233, 0.18);
+}
+
+.home-hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.96fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.home-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  margin-bottom: 20px;
+  backdrop-filter: blur(8px);
+}
+
+.home-hero-badge i {
+  color: var(--ahd-rosa-suave, #F3D9E9);
+  font-size: 15px;
+}
+
+.home-hero-title {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  margin: 0 0 18px;
+  font-size: clamp(2.15rem, 4.6vw, 3.55rem);
+  font-weight: 700;
+  line-height: 1.07;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+}
+
+.home-hero-title .hero-highlight {
+  color: #F8CBE6;
+}
+
+.home-hero-desc {
+  margin: 0 0 32px;
+  font-size: clamp(1rem, 1.45vw, 1.15rem);
+  line-height: 1.66;
+  color: rgba(255, 255, 255, 0.90);
+  max-width: 560px;
+}
+
+.home-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.home-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--ahd-magenta, #951568);
+  font-size: 15.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 26px rgba(18, 10, 32, 0.24);
+  transition: transform 200ms ease, background 200ms ease, box-shadow 200ms ease, color 200ms ease;
+}
+
+.home-btn-primary:hover {
+  background: #FDF2F8;
+  color: #70104E;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(18, 10, 32, 0.30);
+}
+
+.home-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 26px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.56);
+  background: rgba(40, 27, 64, 0.32);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition: transform 200ms ease, background 200ms ease, border-color 200ms ease;
+}
+
+.home-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+/* Composição fotográfica do Hero */
+.home-hero-visual {
+  position: relative;
+}
+
+.home-hero-photo-frame {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #281B40;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 24px 56px rgba(14, 8, 26, 0.42);
+}
+
+.home-hero-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.home-hero-photo-caption {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(24, 16, 40, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  backdrop-filter: blur(8px);
+}
+
+.home-hero-photo-caption i {
+  color: var(--ahd-rosa-suave, #F3D9E9);
+  font-size: 16px;
+}
+
+/* ------------------------------------------------------------
+   2. Faixa de Indicadores Institucionais
+   ------------------------------------------------------------ */
+.home-impact-wrap {
+  margin-top: -42px;
+  position: relative;
+  z-index: 4;
+  margin-bottom: 12px;
+}
+
+.home-impact-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(40, 27, 64, 0.09);
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(40, 27, 64, 0.08);
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.home-impact-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 14px;
+  position: relative;
+}
+
+.home-impact-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  background: rgba(40, 27, 64, 0.08);
+}
+
+.home-impact-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #FBF2F8;
+  color: var(--ahd-magenta, #951568);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.home-impact-icon--azul {
+  background: #EEF4FA;
+  color: var(--ahd-azul, #326596);
+}
+
+.home-impact-value {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ahd-roxo, #281B40);
+}
+
+.home-impact-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ahd-texto-sec, #52525B);
+  margin-top: 2px;
+}
+
+/* ------------------------------------------------------------
+   3. Apresentação Institucional (Sobre o Projeto)
+   ------------------------------------------------------------ */
+.home-intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: 56px;
+}
+
+.home-intro-text p {
+  margin: 0 0 18px;
+  font-size: 16.5px;
+  line-height: 1.72;
+  color: #363640;
+}
+
+.home-intro-points {
+  list-style: none;
+  margin: 22px 0 28px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.home-intro-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--ahd-texto, #1F1F23);
+  font-weight: 500;
+}
+
+.home-intro-points i {
+  color: var(--ahd-magenta, #951568);
+  font-size: 19px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.home-intro-media {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 18px 44px rgba(40, 27, 64, 0.12);
+  background: #EFEBF4;
+}
+
+.home-intro-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ------------------------------------------------------------
+   4. Os 7 Eixos do Projeto (4 + 3 equilibrado no desktop)
+   ------------------------------------------------------------ */
+.home-eixos-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.home-eixo-card {
+  flex: 0 1 calc(25% - 15px);
+  min-width: 240px;
+  background: #FFFFFF;
+  border: 1px solid rgba(40, 27, 64, 0.09);
+  border-radius: 16px;
+  padding: 24px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 16px rgba(40, 27, 64, 0.04);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.home-eixo-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(149, 21, 104, 0.34);
+  box-shadow: 0 16px 34px rgba(149, 21, 104, 0.11);
+}
+
+.home-eixo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.home-eixo-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #FBF2F8;
+  color: var(--ahd-magenta, #951568);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+.home-eixo-card:hover .home-eixo-icon {
+  background: var(--ahd-magenta, #951568);
+  color: #FFFFFF;
+}
+
+.home-eixo-code {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ahd-texto-sec, #52525B);
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F4F1F8;
+}
+
+.home-eixo-name {
+  margin: 0 0 8px;
+  font-family: var(--fonte-corpo, 'Inter', sans-serif);
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--ahd-texto, #1F1F23);
+}
+
+.home-eixo-desc {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--ahd-texto-sec, #52525B);
+  flex: 1;
+}
+
+.home-eixo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ahd-azul, #326596);
+  transition: gap 200ms ease, color 200ms ease;
+}
+
+.home-eixo-card:hover .home-eixo-link {
+  color: var(--ahd-magenta, #951568);
+  gap: 9px;
+}
+
+/* ------------------------------------------------------------
+   5. Galeria Editorial ("Momentos que constroem o futuro")
+   ------------------------------------------------------------ */
+.home-gallery-editorial {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  grid-template-rows: repeat(2, 220px);
+  gap: 18px;
+}
+
+.home-gallery-editorial--pair {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: 320px;
+}
+
+.home-gallery-tile {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #281B40;
+  border: 1px solid rgba(40, 27, 64, 0.08);
+  padding: 0;
+  cursor: zoom-in;
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+
+.home-gallery-tile--featured {
+  grid-row: 1 / span 2;
+}
+
+.home-gallery-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-gallery-tile:hover img {
+  transform: scale(1.04);
+}
+
+.home-gallery-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 28px 18px 16px;
+  background: linear-gradient(180deg, transparent 0%, rgba(20, 12, 34, 0.82) 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-gallery-caption {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.home-gallery-zoom {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  backdrop-filter: blur(4px);
+}
+
+.home-gallery-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* ------------------------------------------------------------
+   6. Relatos e Depoimentos ("Histórias de transformação")
+   ------------------------------------------------------------ */
+.home-relatos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.home-relatos-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.home-relatos-grid--1 {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.home-relato-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(40, 27, 64, 0.08);
+  border-radius: 18px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 22px rgba(40, 27, 64, 0.05);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.home-relato-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(149, 21, 104, 0.26);
+  box-shadow: 0 16px 34px rgba(149, 21, 104, 0.10);
+}
+
+.home-relato-quote-mark {
+  font-family: Georgia, serif;
+  font-size: 46px;
+  line-height: 0.75;
+  color: var(--ahd-magenta, #951568);
+  opacity: 0.35;
+  margin-bottom: 12px;
+}
+
+.home-relato-text {
+  margin: 0 0 24px;
+  font-size: 16px;
+  line-height: 1.72;
+  color: #2A2A32;
+  flex: 1;
+}
+
+.home-relato-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(40, 27, 64, 0.07);
+}
+
+.home-relato-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #F3D9E9;
+  color: #70104E;
+  font-weight: 700;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.home-relato-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-relato-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ahd-texto, #1F1F23);
+  text-decoration: none;
+}
+
+.home-relato-name:hover {
+  color: var(--ahd-magenta, #951568);
+}
+
+.home-relato-meta {
+  font-size: 13px;
+  color: var(--ahd-texto-sec, #52525B);
+  margin-top: 2px;
+}
+
+/* ------------------------------------------------------------
+   7. Bolsistas ("Protagonistas do futuro")
+   ------------------------------------------------------------ */
+.home-bolsistas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+}
+
+.home-bolsistas-grid--few {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+
+.home-bolsistas-grid--few .home-bolsista-card {
+  flex: 0 1 320px;
+}
+
+.home-bolsista-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(40, 27, 64, 0.09);
+  border-radius: 18px;
+  padding: 28px 22px 24px;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4px 16px rgba(40, 27, 64, 0.04);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.home-bolsista-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(149, 21, 104, 0.34);
+  box-shadow: 0 16px 34px rgba(149, 21, 104, 0.11);
+}
+
+.home-bolsista-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  margin-bottom: 16px;
+  padding: 3px;
+  background: linear-gradient(135deg, var(--ahd-magenta, #951568), var(--ahd-azul, #326596));
+  flex-shrink: 0;
+}
+
+.home-bolsista-avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #FBF2F8;
+  color: #70104E;
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid #FFFFFF;
+}
+
+.home-bolsista-avatar-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-bolsista-name {
+  margin: 0 0 8px;
+  font-family: var(--fonte-corpo, 'Inter', sans-serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ahd-texto, #1F1F23);
+  line-height: 1.3;
+}
+
+.home-bolsista-eixo {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #F3D9E9;
+  color: #70104E;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.home-bolsista-cta {
+  margin-top: auto;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ahd-azul, #326596);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.home-bolsista-card:hover .home-bolsista-cta {
+  color: var(--ahd-magenta, #951568);
+}
+
+/* ------------------------------------------------------------
+   8. Notícias na Home (reutiliza _card_noticia.html)
+   ------------------------------------------------------------ */
+.home-noticias-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+/* ------------------------------------------------------------
+   9. Chamada Final para Participação
+   ------------------------------------------------------------ */
+.home-cta-section {
+  padding: 64px 0 84px;
+  background: #FFFFFF;
+}
+
+.home-cta-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 56px 48px;
+  background:
+    radial-gradient(ellipse 55% 90% at 92% 18%, rgba(50, 101, 150, 0.62) 0%, transparent 66%),
+    linear-gradient(124deg, #951568 0%, #471A57 52%, #281B40 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+  flex-wrap: wrap;
+  box-shadow: 0 22px 52px rgba(40, 27, 64, 0.22);
+}
+
+.home-cta-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.home-cta-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+}
+
+.home-cta-copy h2 {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  margin: 0 0 12px;
+  font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.12;
+  color: #FFFFFF;
+}
+
+.home-cta-copy p {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.90);
+}
+
+.home-cta-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------
+   10. Responsividade (Tablet e Mobile)
+   ------------------------------------------------------------ */
+@media (max-width: 1023px) {
+  .home-hero-grid,
+  .home-intro-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .home-hero {
+    padding: 52px 0 76px;
+  }
+
+  .home-eixo-card {
+    flex: 0 1 calc(50% - 10px);
+  }
+
+  .home-gallery-editorial {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  .home-gallery-tile--featured {
+    grid-row: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .home-gallery-tile {
+    aspect-ratio: 16 / 10;
+  }
+
+  .home-gallery-subgrid {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .home-relatos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-impact-item:not(:last-child)::after {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .home-shell {
+    padding: 0 18px;
+  }
+
+  .home-band {
+    padding: 52px 0;
+  }
+
+  .home-hero {
+    padding: 40px 0 64px;
+  }
+
+  .home-hero-actions,
+  .home-cta-actions {
+    width: 100%;
+  }
+
+  .home-btn-primary,
+  .home-btn-secondary {
+    width: 100%;
+  }
+
+  .home-impact-wrap {
+    margin-top: -28px;
+  }
+
+  .home-impact-card {
+    padding: 18px 16px;
+    grid-template-columns: 1fr;
+  }
+
+  .home-eixo-card {
+    flex: 1 1 100%;
+  }
+
+  .home-gallery-subgrid,
+  .home-gallery-editorial--pair,
+  .home-relatos-grid,
+  .home-relatos-grid--2,
+  .home-noticias-grid--2 {
+    grid-template-columns: 1fr;
+  }
+
+  .home-cta-box {
+    padding: 36px 24px;
+    border-radius: 20px;
+  }
+}

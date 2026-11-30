@@ -1,0 +1,28 @@
+<section class="home-band home-band--neutral" aria-labelledby="eixos-titulo">
+  <div class="home-shell">
+    <div class="home-sec-head home-sec-head--center">
+      <span class="home-sec-eyebrow">APRENDIZADO E TRANSFORMAÇÃO</span>
+      <h2 class="home-sec-title" id="eixos-titulo">Os 7 eixos do projeto</h2>
+      <p class="home-sec-desc">
+        Conheça as diferentes áreas de atuação que promovem conhecimento, criatividade e novas oportunidades através da ciência e da tecnologia.
+      </p>
+    </div>
+
+    <div class="home-eixos-grid">
+      {% for eixo in eixos_cards %}
+      <a href="{% if eixo.id %}{% url 'historico' %}?eixo={{ eixo.id }}{% else %}{% url 'historico' %}{% endif %}"
+         class="home-eixo-card">
+        <div class="home-eixo-top">
+          <span class="home-eixo-icon" aria-hidden="true"><i class="ti {{ eixo.icone }}"></i></span>
+          <span class="home-eixo-code">Eixo {{ eixo.codigo }}</span>
+        </div>
+        <h3 class="home-eixo-name">{{ eixo.nome }}</h3>
+        <p class="home-eixo-desc">{{ eixo.frase }}</p>
+        <span class="home-eixo-link">
+          Ver participantes <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>

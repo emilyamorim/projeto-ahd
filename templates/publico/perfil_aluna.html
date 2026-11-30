@@ -1,751 +1,260 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Perfil: {{ aluna.get_full_name|default:aluna.username }} - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}{{ aluna.get_full_name|default:aluna.username }} — Trajetória | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Trajetória pública de {{ aluna.get_full_name|default:aluna.username }} no projeto Ampliando Horizontes Digitais (IFRN Campus Canguaretama).{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block extra_css %}
-<style>
-  /* BANNER PRINCIPAL COM GRADIENTE */
-  .profile-banner {
-    background: linear-gradient(135deg, var(--rosa, #981869) 0%, #6b0f49 100%);
-    padding: 80px 0 100px 0;
-    color: white;
-    position: relative;
-  }
-  
-  /* Onda suave (Wave) no fundo do banner */
-  .profile-banner::after {
-    content: '';
-    position: absolute;
-    bottom: -2px; /* Remove linha invisível no Chrome */
-    left: 0;
-    width: 100%;
-    height: 60px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23fafafa' fill-opacity='1' d='M0,160L48,165.3C96,171,192,181,288,165.3C384,149,480,107,576,112C672,117,768,171,864,186.7C960,203,1056,181,1152,149.3C1248,117,1344,75,1392,53.3L1440,32L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
-    background-size: cover;
-    background-repeat: no-repeat;
-  }
+<link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'css/perfil_aluna.css' %}?v=2">
+{% endblock %}
 
-  .profile-banner-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    position: relative;
-    z-index: 2;
-  }
+{% block content %}
+<div class="perfil-page">
+  <div class="perfil-shell">
 
-  .banner-avatar {
-    width: 140px;
-    height: 140px;
-    background: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--rosa, #981869);
-    font-size: 48px;
-    font-weight: bold;
-    flex-shrink: 0;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-  }
-
-  .banner-info h1 {
-    font-size: 38px;
-    font-weight: 800;
-    margin: 0 0 12px 0;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  }
-
-  .banner-meta {
-    display: flex;
-    gap: 24px;
-    font-size: 16px;
-    margin-bottom: 20px;
-    color: rgba(255, 255, 255, 0.95);
-  }
-
-  .banner-meta div {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .banner-tags {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .badge-tag {
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    padding: 8px 18px;
-    border-radius: 30px;
-    font-size: 14px;
-    font-weight: 600;
-    border: 1px solid rgba(255,255,255,0.3);
-    transition: all 0.3s ease;
-  }
-  .badge-tag:hover {
-    background: rgba(255, 255, 255, 0.3);
-    transform: translateY(-2px);
-  }
-
-  /* LAYOUT GERAL */
-  main {
-    background-color: #fafafa;
-  }
-
-  .profile-container {
-    max-width: 1200px;
-    margin: 40px auto 60px auto;
-    padding: 0 24px;
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 48px;
-    align-items: start;
-    position: relative;
-    z-index: 3;
-  }
-
-  @media (max-width: 900px) {
-    .profile-banner-inner {
-      flex-direction: column;
-      text-align: center;
-    }
-    .banner-meta, .banner-tags {
-      justify-content: center;
-    }
-    .profile-container {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* TÍTULOS DE SEÇÃO */
-  .section-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 22px;
-    font-weight: 800;
-    color: #2c3e50;
-    margin-bottom: 28px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid #eee;
-  }
-  .section-title i {
-    color: var(--rosa, #981869);
-    font-size: 26px;
-  }
-
-  /* TIMELINE (HISTÓRICO) */
-  .timeline {
-    position: relative;
-    padding-left: 32px;
-    margin-bottom: 48px;
-  }
-  .timeline::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 20px;
-    width: 3px;
-    background: linear-gradient(to bottom, #e0e0e0 0%, #f0f0f0 100%);
-    border-radius: 3px;
-  }
-
-  .timeline-item {
-    position: relative;
-    margin-bottom: 48px;
-    transition: all 0.3s ease;
-  }
-  
-  .timeline-icon {
-    position: absolute;
-    left: -53px;
-    top: 0;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: white;
-    border: 3px solid var(--azul, #336699);
-    color: var(--azul, #336699);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-  }
-  .timeline-icon.rosa {
-    border-color: var(--rosa, #981869);
-    color: var(--rosa, #981869);
-  }
-
-  .timeline-item:hover .timeline-icon {
-    transform: scale(1.15) rotate(10deg);
-    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-  }
-
-  .timeline-date {
-    font-size: 14px;
-    color: #888;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-  }
-
-  .timeline-content h3 {
-    font-size: 20px;
-    margin: 0 0 10px 0;
-    color: #2c3e50;
-    font-weight: 700;
-  }
-
-  .timeline-content p {
-    font-size: 16px;
-    line-height: 1.7;
-    color: #555;
-    margin: 0 0 16px 0;
-  }
-
-  .timeline-badge {
-    display: inline-block;
-    background: #f0f7ff;
-    color: var(--azul, #336699);
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .timeline-badge.rosa {
-    background: #fdf5f8;
-    color: var(--rosa, #981869);
-  }
-
-  /* RELATOS COM EFEITO DE CARTÃO FLUTUANTE E ASPAS */
-  .relato-card {
-    background: #ffffff;
-    border: none;
-    border-left: 5px solid var(--rosa, #981869);
-    border-radius: 12px;
-    padding: 32px;
-    margin-bottom: 24px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-    z-index: 1;
-  }
-  
-  .relato-card::before {
-    content: '"';
-    position: absolute;
-    top: -30px;
-    right: 20px;
-    font-size: 160px;
-    color: rgba(152, 24, 105, 0.03);
-    font-family: Georgia, serif;
-    z-index: -1;
-    transition: all 0.3s ease;
-  }
-
-  .relato-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-  }
-  .relato-card:hover::before {
-    transform: scale(1.1);
-    color: rgba(152, 24, 105, 0.06);
-  }
-
-  .relato-date {
-    font-size: 14px;
-    color: #888;
-    margin-bottom: 16px;
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-  .relato-text {
-    font-size: 17px;
-    line-height: 1.8;
-    color: #444;
-    font-style: italic;
-    margin: 0;
-  }
-  .relato-card.azul {
-    border-left-color: var(--azul, #336699);
-  }
-  .relato-card.azul::before {
-    color: rgba(51, 102, 153, 0.03);
-  }
-  .relato-card.azul:hover::before {
-    color: rgba(51, 102, 153, 0.06);
-  }
-
-  /* BARRA LATERAL (DIREITA) */
-  .sidebar-block {
-    margin-bottom: 48px;
-  }
-  
-  .info-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .info-list li {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-  .info-list i {
-    color: #aaa;
-    font-size: 22px;
-    background: white;
-    padding: 10px;
-    border-radius: 12px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.03);
-  }
-  .info-list-title {
-    font-size: 13px;
-    color: #888;
-    margin: 0 0 2px 0;
-    text-transform: uppercase;
-    font-weight: 600;
-  }
-  .info-list-value {
-    font-size: 16px;
-    color: #2c3e50;
-    font-weight: 700;
-    margin: 0;
-  }
-
-  /* THEME BOXES (02 e 06) */
-  .theme-box {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 16px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-    transition: all 0.3s ease;
-  }
-  .theme-box:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
-  }
-  .theme-box.azul { border-left: 4px solid var(--azul, #336699); }
-  .theme-box.rosa { border-left: 4px solid var(--rosa, #981869); }
-  
-  .theme-num {
-    font-size: 36px;
-    font-weight: 900;
-  }
-  .theme-box.azul .theme-num { color: var(--azul, #336699); }
-  .theme-box.rosa .theme-num { color: var(--rosa, #981869); }
-  
-  .theme-title {
-    font-weight: 800;
-    font-size: 16px;
-    color: #2c3e50;
-    margin: 0 0 4px 0;
-  }
-  .theme-subtitle {
-    font-size: 13px;
-    color: #777;
-    margin: 0;
-  }
-
-  /* ESTATÍSTICAS */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-  .stat-card {
-    background: #ffffff;
-    border-radius: 12px;
-    text-align: center;
-    padding: 28px 16px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-    transition: all 0.3s ease;
-  }
-  .stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.06);
-  }
-  .stat-num {
-    font-size: 38px;
-    font-weight: 900;
-    color: var(--azul, #336699);
-    margin-bottom: 4px;
-  }
-  .stat-card:nth-child(2) .stat-num {
-    color: var(--rosa, #981869);
-  }
-  .stat-label {
-    font-size: 15px;
-    color: #666;
-    font-weight: 600;
-  }
-
-  /* OUTRAS BOLSISTAS */
-  .bolsista-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin-bottom: 16px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-    transition: all 0.3s ease;
-    cursor: pointer;
-  }
-  .bolsista-card:hover {
-    transform: translateX(6px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
-  }
-  .bolsista-avatar {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 18px;
-    transition: all 0.3s ease;
-  }
-  .bolsista-card:hover .bolsista-avatar {
-    transform: scale(1.1) rotate(5deg);
-  }
-  
-  .bg-rosa { background: #fdf5f8; color: var(--rosa, #981869); border: 2px solid var(--rosa, #981869); }
-  .bg-azul { background: #f4f8fb; color: var(--azul, #336699); border: 2px solid var(--azul, #336699); }
-  .bg-cinza { background: #eee; color: #555; border: 2px solid #ccc; }
-
-  .bolsista-info h4 {
-    margin: 0 0 6px 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: #2c3e50;
-  }
-  .bolsista-info p {
-    margin: 0;
-    font-size: 13px;
-    color: #777;
-    line-height: 1.4;
-  }
-</style>
-{% endblock %}{% block content %}
-    <!-- BANNER TOPO -->
-    <div class="profile-banner">
-      <div class="profile-banner-inner">
-        {% if user.is_authenticated and user.pk == aluna.pk %}
-        <a href="{% url 'meu_perfil' %}" class="banner-avatar banner-avatar-editavel" title="Alterar foto">
-        {% else %}
-        <div class="banner-avatar">
-        {% endif %}
-          {% if aluna.foto_perfil %}
-            <img src="{{ aluna.foto_perfil.url }}" alt="Foto de {{ aluna.get_full_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
-          {% else %}
-            {{ aluna.first_name|first|upper }}{{ aluna.last_name|first|upper }}
-          {% endif %}
-        {% if user.is_authenticated and user.pk == aluna.pk %}
-          <span class="avatar-camera"><i class="ti ti-camera"></i>Alterar</span>
-        </a>
-        {% else %}
-        </div>
-        {% endif %}
-        <div class="banner-info">
-          <h1>{{ aluna.get_full_name|default:aluna.username }}</h1>
-          <div class="banner-meta">
-            {% if perfil.cidade or aluna.cidade %}
-              <div><i class="ti ti-map-pin"></i> {{ perfil.cidade|default:aluna.cidade }}</div>
-            {% endif %}
-            <div><i class="ti ti-calendar"></i> No projeto desde {{ perfil.ano_ingresso|default:aluna.date_joined.year }}</div>
-          </div>
-          <div class="banner-tags">
-            {% if perfil %}
-              <span class="badge-tag">{{ perfil.get_tipo_participacao_display }}</span>
-              {% for eixo in perfil.eixos.all %}
-                <span class="badge-tag">{{ eixo.nome }}</span>
-              {% endfor %}
-            {% endif %}
-          </div>
-        </div>
-        {% include "publico/_botao_editar_perfil.html" with dono=aluna url_editar="meu_perfil" %}
-      </div>
+    <!-- Breadcrumb e retorno preservando filtros -->
+    <div class="perfil-breadcrumb-bar">
+      <nav class="perfil-breadcrumb" aria-label="Caminho de navegação">
+        <a href="{% url 'home' %}">Início</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ voltar_url|default:'/historico/' }}">Alunas</a>
+        <span aria-hidden="true">/</span>
+        <span class="crumb-current" aria-current="page">{{ aluna.get_full_name|default:aluna.username }}</span>
+      </nav>
+      <a href="{{ voltar_url|default:'/historico/' }}" class="perfil-back-btn">
+        <i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar para Alunas
+      </a>
     </div>
 
-    <div class="profile-container">
-      
-      <!-- COLUNA PRINCIPAL -->
-      <div class="profile-main">
+    <!-- Capa + Identificação + Navegação interna -->
+    {% include "publico/perfil_partials/_header_capa.html" %}
 
-        <!-- Sobre mim / Biografia -->
-        <h2 class="section-title"><i class="ti ti-sparkles"></i> Sobre mim</h2>
-        <div style="background: white; padding: 28px 32px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 48px; line-height: 1.8; color: #555; font-size: 16px;">
+    <!-- Conteúdo Principal + Barra Lateral -->
+    <div class="perfil-layout-grid">
+      <div class="perfil-main-col">
+
+        <!-- Apresentação pessoal (exibida como card editorial quando há bio ou para a dona; resumo discreto quando sem bio) -->
+        {% if aluna.bio or eh_dona %}
+        <section class="perfil-card" id="apresentacao" aria-labelledby="titulo-apresentacao">
+          <div class="perfil-card-head">
+            <div>
+              <span class="perfil-card-eyebrow">IDENTIDADE</span>
+              <h2 class="perfil-card-title" id="titulo-apresentacao">
+                <i class="ti ti-sparkles" aria-hidden="true"></i> Sobre mim
+              </h2>
+            </div>
+            {% if eh_dona %}
+              <a href="{% url 'meu_perfil' %}" class="perfil-action-subtle">
+                <i class="ti ti-pencil" aria-hidden="true"></i> {% if aluna.bio %}Editar apresentação{% else %}Adicionar apresentação{% endif %}
+              </a>
+            {% endif %}
+          </div>
+
           {% if aluna.bio %}
-            {{ aluna.bio|linebreaks }}
+            <div class="perfil-bio-text">{{ aluna.bio|linebreaks }}</div>
           {% else %}
-            <p style="color: #777; font-style: italic; margin: 0;">
-              A aluna ainda não adicionou sua apresentação pessoal.
-              {% if user.is_authenticated and user.pk == aluna.pk %}
-                <br><a href="{% url 'meu_perfil' %}" style="color: var(--rosa, #981869); font-weight: 600; text-decoration: underline; margin-top: 8px; display: inline-block;">
-                  <i class="ti ti-pencil"></i> Clique aqui para preencher sua apresentação
-                </a>
-              {% endif %}
+            <p class="perfil-institucional-note">
+              Adicione uma breve apresentação pessoal para contar sua história, interesses em ciência e tecnologia e sonhos no projeto.
             </p>
           {% endif %}
-        </div>
-
-        <!-- Relatos -->
-        <h2 class="section-title"><i class="ti ti-quote"></i> Relatos publicados ({{ relatos.count }})</h2>
-        {% for relato in relatos %}
-        <div class="relato-card {% cycle '' 'azul' %}">
-          <div class="relato-date">{{ relato.criado_em|date:"d \d\e F \d\e Y" }}</div>
-          <p class="relato-text">"{{ relato.conteudo }}"</p>
-        </div>
-        {% empty %}
-        <div style="background: white; padding: 36px 24px; border-radius: 12px; text-align: center; color: #888; margin-bottom: 48px; border: 1px dashed #e0e0e0;">
-          <i class="ti ti-message-circle-off" style="font-size: 40px; color: #ccc; margin-bottom: 8px; display: block;"></i>
-          Nenhum relato publicado no momento.
-          {% if user.is_authenticated and user.pk == aluna.pk %}
-            <br><a href="{% url 'meus_relatos' %}" style="color: var(--rosa, #981869); font-weight: 600; text-decoration: underline; margin-top: 8px; display: inline-block;">
-              <i class="ti ti-plus"></i> Publicar meu primeiro relato
-            </a>
-          {% endif %}
-        </div>
-        {% endfor %}
-
-        <!-- Fotos publicadas da aluna -->
-        <h2 class="section-title"><i class="ti ti-photo"></i> Fotos publicadas ({{ fotos_aprovadas.count }})</h2>
-        {% if fotos_aprovadas %}
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 48px;">
-          {% for foto in fotos_aprovadas %}
-          <a href="{{ foto.imagem.url }}"
-             target="_blank"
-             rel="noopener noreferrer"
-             style="display: block; border-radius: 12px; overflow: hidden; border: 1px solid #eee; background: #fff; text-decoration: none; box-shadow: 0 3px 10px rgba(0,0,0,0.04);">
-            <img src="{{ foto.imagem.url }}" alt="{{ foto.nome_original|default:'Foto da aluna' }}" loading="lazy" style="width: 100%; height: 155px; object-fit: cover; display: block;">
-            <div style="padding: 8px 10px; font-size: 12px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-              {{ foto.nome_original|default:"Foto do projeto" }}
-            </div>
-          </a>
-          {% endfor %}
-        </div>
+        </section>
         {% else %}
-        <div style="background: white; padding: 28px 24px; border-radius: 12px; text-align: center; color: #888; margin-bottom: 48px; border: 1px dashed #e0e0e0;">
-          <i class="ti ti-photo-off" style="font-size: 36px; color: #ccc; margin-bottom: 8px; display: block;"></i>
-          Nenhuma foto publicada na galeria ainda.
-          {% if user.is_authenticated and user.pk == aluna.pk %}
-            <br><a href="{% url 'minhas_fotos' %}" style="color: var(--rosa, #981869); font-weight: 600; text-decoration: underline; margin-top: 8px; display: inline-block;">
-              <i class="ti ti-upload"></i> Enviar minhas fotos
-            </a>
-          {% endif %}
+        <div class="perfil-institucional-banner" role="note">
+          <i class="ti ti-sparkles" aria-hidden="true"></i>
+          <div>
+            <p class="perfil-institucional-note">
+              Participante do <strong>Ampliando Horizontes Digitais</strong> desde {{ ano_ingresso_exibicao }}{% if perfil %} como <strong>{{ perfil.get_tipo_participacao_display|lower }}</strong>{% endif %}{% if eixos_detalhes %}, atuando em {% for eixo in eixos_detalhes %}<strong>{{ eixo.nome }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}.
+            </p>
+            <span class="perfil-institucional-tag">Resumo institucional gerado a partir dos registros do projeto</span>
+          </div>
         </div>
         {% endif %}
 
-        <!-- Histórico de atividades -->
-        <h2 class="section-title"><i class="ti ti-history"></i> Histórico de atividades no projeto</h2>
-        <div class="timeline">
-          <div class="timeline-item">
-            <div class="timeline-icon azul"><i class="ti ti-star"></i></div>
-            <div class="timeline-date">Ingresso em {{ perfil.ano_ingresso|default:aluna.date_joined.year }}</div>
-            <div class="timeline-content">
-              <h3>Participação no AHD</h3>
-              <p>
-                Integração ao projeto Ampliando Horizontes Digitais como {{ perfil.get_tipo_participacao_display|lower|default:"aluna participante" }}{% if perfil.eixos.all %}, atuando em {% for eixo in perfil.eixos.all %}{{ eixo.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}.
-              </p>
-              <span class="timeline-badge azul">{{ perfil.get_tipo_participacao_display|default:"Aluna" }}</span>
+        <!-- Experiências compartilhadas (Relatos) -->
+        {% if relatos or eh_dona %}
+        <section class="perfil-card" id="experiencias" aria-labelledby="titulo-experiencias">
+          <div class="perfil-card-head">
+            <div>
+              <span class="perfil-card-eyebrow">VOZES DO PROJETO</span>
+              <h2 class="perfil-card-title" id="titulo-experiencias">
+                <i class="ti ti-quote" aria-hidden="true"></i> Experiências compartilhadas
+              </h2>
             </div>
+            {% if eh_dona %}
+              <a href="{% url 'meus_relatos' %}" class="perfil-action-subtle">
+                <i class="ti ti-plus" aria-hidden="true"></i> Novo relato
+              </a>
+            {% endif %}
+          </div>
+
+          {% if relatos %}
+          <div class="perfil-relatos-list">
+            {% for relato in relatos %}
+            <article class="perfil-relato-item">
+              <time class="perfil-relato-date" datetime="{{ relato.criado_em|date:'Y-m-d' }}">
+                <i class="ti ti-calendar" aria-hidden="true"></i>
+                {{ relato.criado_em|date:"d \d\e F \d\e Y" }}
+              </time>
+              <p class="perfil-relato-body {% if relato.conteudo|length > 280 %}is-clamped{% endif %}" id="relato-texto-{{ relato.id }}">
+                {{ relato.conteudo }}
+              </p>
+              {% if relato.conteudo|length > 280 %}
+                <button type="button"
+                        class="btn-expand-relato"
+                        data-expand-relato
+                        aria-expanded="false"
+                        aria-controls="relato-texto-{{ relato.id }}">
+                  Ler relato completo
+                </button>
+              {% endif %}
+            </article>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="perfil-institucional-note">
+            Você ainda não compartilhou nenhum relato. Conte sua experiência no projeto para inspirar outras meninas!
+          </p>
+          {% endif %}
+        </section>
+        {% endif %}
+
+        <!-- Minha Trajetória (Linha do tempo) -->
+        <section class="perfil-card" id="trajetoria" aria-labelledby="titulo-trajetoria">
+          <div class="perfil-card-head">
+            <div>
+              <span class="perfil-card-eyebrow">APRENDIZADO E DESENVOLVIMENTO</span>
+              <h2 class="perfil-card-title" id="titulo-trajetoria">
+                <i class="ti ti-history" aria-hidden="true"></i> Minha trajetória
+              </h2>
+            </div>
+            {% if eh_dona %}
+              <a href="{% url 'minhas_atividades' %}" class="perfil-action-subtle">
+                <i class="ti ti-plus" aria-hidden="true"></i> Adicionar atividade
+              </a>
+            {% endif %}
+          </div>
+
+          {% if tipos_atividades|length > 1 %}
+          <div class="perfil-timeline-filters" role="group" aria-label="Filtrar linha do tempo por tipo">
+            <button type="button" class="perfil-tf-btn active" data-tl-filter="todos" aria-pressed="true">Todos</button>
+            {% for cod, rotulo in tipos_atividades %}
+              <button type="button" class="perfil-tf-btn" data-tl-filter="{{ cod }}" aria-pressed="false">{{ rotulo }}</button>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <ol class="perfil-timeline">
+            {% for ativ in atividades %}
+            <li class="perfil-timeline-item" data-tl-tipo="{{ ativ.tipo }}">
+              <span class="perfil-tl-dot {% if ativ.tipo == 'curso' or ativ.tipo == 'evento' %}perfil-tl-dot--azul{% endif %}" aria-hidden="true">
+                {% if ativ.tipo == 'curso' %}<i class="ti ti-certificate"></i>
+                {% elif ativ.tipo == 'premiacao' %}<i class="ti ti-trophy"></i>
+                {% elif ativ.tipo == 'pesquisa' %}<i class="ti ti-microscope"></i>
+                {% elif ativ.tipo == 'evento' %}<i class="ti ti-calendar-event"></i>
+                {% else %}<i class="ti ti-sparkles"></i>{% endif %}
+              </span>
+              <div class="perfil-tl-card">
+                <div class="perfil-tl-top">
+                  <time class="perfil-tl-date" datetime="{{ ativ.data|date:'Y-m-d' }}">{{ ativ.data|date:"d/m/Y" }}</time>
+                  <span class="perfil-tl-badge {% if ativ.tipo == 'curso' or ativ.tipo == 'evento' %}perfil-tl-badge--azul{% endif %}">{{ ativ.get_tipo_display }}</span>
+                </div>
+                <h3 class="perfil-tl-title">{{ ativ.titulo }}</h3>
+                {% if ativ.descricao %}
+                  <p class="perfil-tl-desc">{{ ativ.descricao }}</p>
+                {% endif %}
+              </div>
+            </li>
+            {% endfor %}
+
+            <li class="perfil-timeline-item" data-tl-tipo="ingresso">
+              <span class="perfil-tl-dot perfil-tl-dot--azul" aria-hidden="true"><i class="ti ti-flag"></i></span>
+              <div class="perfil-tl-card">
+                <div class="perfil-tl-top">
+                  <span class="perfil-tl-date">{{ ano_ingresso_exibicao }}</span>
+                  <span class="perfil-tl-badge perfil-tl-badge--azul">Ingresso</span>
+                </div>
+                <h3 class="perfil-tl-title">Ingresso no Ampliando Horizontes Digitais</h3>
+                <p class="perfil-tl-desc">
+                  Integração ao projeto como {{ perfil.get_tipo_participacao_display|lower|default:"participante" }}{% if eixos_detalhes %}, atuando em {% for eixo in eixos_detalhes %}{{ eixo.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Galeria de Fotografias (oculta para visitantes quando vazia) -->
+        {% if fotos_aprovadas or eh_dona %}
+        <section class="perfil-card" id="registros" aria-labelledby="titulo-registros">
+          <div class="perfil-card-head">
+            <div>
+              <span class="perfil-card-eyebrow">GALERIA</span>
+              <h2 class="perfil-card-title" id="titulo-registros">
+                <i class="ti ti-photo" aria-hidden="true"></i> Registros da jornada
+              </h2>
+            </div>
+            {% if eh_dona %}
+              <a href="{% url 'minhas_fotos' %}" class="perfil-action-subtle">
+                <i class="ti ti-upload" aria-hidden="true"></i> Enviar fotos
+              </a>
+            {% endif %}
           </div>
 
           {% if fotos_aprovadas %}
-          <div class="timeline-item">
-            <div class="timeline-icon rosa"><i class="ti ti-camera"></i></div>
-            <div class="timeline-date">Galeria do Projeto</div>
-            <div class="timeline-content">
-              <h3>Registros de Atividades</h3>
-              <p>Compartilhou {{ fotos_aprovadas.count }} foto{{ fotos_aprovadas.count|pluralize }} aprovada{{ fotos_aprovadas.count|pluralize }} na galeria oficial do projeto.</p>
-              <span class="timeline-badge rosa">Galeria</span>
-            </div>
+          <div class="perfil-gallery-grid">
+            {% for foto in fotos_aprovadas %}
+            <figure class="perfil-gallery-item">
+              <button type="button"
+                      class="perfil-gallery-btn"
+                      data-perfil-lightbox
+                      data-src="{{ foto.imagem.url }}"
+                      data-caption="{{ foto.nome_original|default:'Registro do projeto' }}"
+                      aria-label="Ampliar foto: {{ foto.nome_original|default:'Registro do projeto' }}">
+                <img src="{{ foto.imagem.url }}"
+                     alt="{{ foto.nome_original|default:'Registro de atividade no projeto' }}"
+                     loading="lazy"
+                     decoding="async">
+              </button>
+              <figcaption>{{ foto.nome_original|default:"Registro do projeto" }}</figcaption>
+            </figure>
+            {% endfor %}
           </div>
+          {% else %}
+          <p class="perfil-institucional-note">
+            Você ainda não enviou fotografias aprovadas para a galeria do projeto.
+          </p>
           {% endif %}
-
-          {% if relatos %}
-          <div class="timeline-item">
-            <div class="timeline-icon azul"><i class="ti ti-message-circle"></i></div>
-            <div class="timeline-date">Último relato em {{ relatos.0.criado_em|date:"d/m/Y" }}</div>
-            <div class="timeline-content">
-              <h3>Vivências Compartilhadas</h3>
-              <p>Publicou {{ relatos.count }} relato{{ relatos.count|pluralize }} contando sua experiência no projeto.</p>
-              <span class="timeline-badge azul">Relatos</span>
-            </div>
-          </div>
-          {% endif %}
-        </div>
+        </section>
+        {% endif %}
 
       </div>
 
-      <!-- COLUNA LATERAL -->
-      <aside class="profile-sidebar">
-        
-        <!-- Ficha Técnica -->
-        <div class="sidebar-block">
-          <ul class="info-list">
-            {% if perfil.data_nascimento %}
-            <li>
-              <i class="ti ti-cake"></i>
-              <div>
-                <p class="info-list-title">Data de nascimento</p>
-                <p class="info-list-value">{{ perfil.data_nascimento|date:"d/m/Y" }}</p>
-              </div>
-            </li>
-            {% endif %}
-            <li>
-              <i class="ti ti-map-pin"></i>
-              <div>
-                <p class="info-list-title">Cidade</p>
-                <p class="info-list-value">{{ perfil.cidade|default:aluna.cidade|default:"Litoral Sul Potiguar" }}</p>
-              </div>
-            </li>
-            {% if perfil.escola %}
-            <li>
-              <i class="ti ti-school"></i>
-              <div>
-                <p class="info-list-title">Escola / Instituição</p>
-                <p class="info-list-value">{{ perfil.escola }}</p>
-              </div>
-            </li>
-            {% endif %}
-            <li>
-              <i class="ti ti-user"></i>
-              <div>
-                <p class="info-list-title">Modalidade</p>
-                <p class="info-list-value">{{ perfil.get_tipo_participacao_display|default:"Cursista" }}</p>
-              </div>
-            </li>
-            <li>
-              <i class="ti ti-calendar-event"></i>
-              <div>
-                <p class="info-list-title">Ano de ingresso</p>
-                <p class="info-list-value">{{ perfil.ano_ingresso|default:aluna.date_joined.year }}</p>
-              </div>
-            </li>
-          </ul>
-        </div>
-
-        {% if aluna.link_github or aluna.link_lattes or aluna.link_instagram or aluna.link_linkedin %}
-        <!-- Redes Sociais -->
-        <div class="sidebar-block">
-          <h2 class="section-title"><i class="ti ti-link"></i> Redes & Links</h2>
-          <ul class="info-list">
-            {% if aluna.link_github %}
-            <li>
-              <i class="ti ti-brand-github"></i>
-              <div>
-                <p class="info-list-title">GitHub</p>
-                <a href="{{ aluna.link_github }}" target="_blank" rel="noopener noreferrer" style="color: var(--rosa, #981869); font-weight: 600; text-decoration: none;">Ver perfil no GitHub</a>
-              </div>
-            </li>
-            {% endif %}
-            {% if aluna.link_lattes %}
-            <li>
-              <i class="ti ti-file-certificate"></i>
-              <div>
-                <p class="info-list-title">Currículo Lattes</p>
-                <a href="{{ aluna.link_lattes }}" target="_blank" rel="noopener noreferrer" style="color: var(--rosa, #981869); font-weight: 600; text-decoration: none;">Ver Currículo Lattes</a>
-              </div>
-            </li>
-            {% endif %}
-            {% if aluna.link_linkedin %}
-            <li>
-              <i class="ti ti-brand-linkedin"></i>
-              <div>
-                <p class="info-list-title">LinkedIn</p>
-                <a href="{{ aluna.link_linkedin }}" target="_blank" rel="noopener noreferrer" style="color: var(--rosa, #981869); font-weight: 600; text-decoration: none;">Ver perfil no LinkedIn</a>
-              </div>
-            </li>
-            {% endif %}
-            {% if aluna.link_instagram %}
-            <li>
-              <i class="ti ti-brand-instagram"></i>
-              <div>
-                <p class="info-list-title">Instagram</p>
-                <a href="{{ aluna.link_instagram }}" target="_blank" rel="noopener noreferrer" style="color: var(--rosa, #981869); font-weight: 600; text-decoration: none;">Seguir no Instagram</a>
-              </div>
-            </li>
-            {% endif %}
-          </ul>
-        </div>
-        {% endif %}
-
-        {% if perfil.eixos.all %}
-        <!-- Eixos -->
-        <div class="sidebar-block">
-          <h2 class="section-title"><i class="ti ti-compass"></i> Eixos de atuação</h2>
-          {% for eixo in perfil.eixos.all %}
-          <div class="theme-box {% cycle 'azul' 'rosa' %}">
-            <div class="theme-num">{{ forloop.counter|stringformat:"02d" }}</div>
-            <div>
-              <p class="theme-title">{{ eixo.nome }}</p>
-              <p class="theme-subtitle">{{ eixo.descricao|default:"Eixo temático do projeto" }}</p>
-            </div>
-          </div>
-          {% endfor %}
-        </div>
-        {% endif %}
-
-        <!-- Estatísticas -->
-        <div class="sidebar-block">
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-num">{{ relatos.count }}</div>
-              <div class="stat-label">Relatos</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-num">{{ fotos_aprovadas.count }}</div>
-              <div class="stat-label">Fotos</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Outras bolsistas -->
-        <div class="sidebar-block">
-          <h2 class="section-title"><i class="ti ti-users"></i> Outras alunas</h2>
-          {% for outra in outras_alunas %}
-          <a href="{% url 'perfil_aluna' outra.pk %}" style="text-decoration: none; color: inherit; display: block;">
-            <div class="bolsista-card">
-              <div class="bolsista-avatar {% cycle 'bg-rosa' 'bg-azul' %}">
-                {% if outra.foto_perfil %}
-                  <img src="{{ outra.foto_perfil.url }}" alt="{{ outra.get_full_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
-                {% else %}
-                  {{ outra.first_name|first|upper }}{{ outra.last_name|first|upper }}
-                {% endif %}
-              </div>
-              <div class="bolsista-info">
-                <h4>{{ outra.get_full_name|default:outra.username }}</h4>
-                <p>{{ outra.perfil_aluna.get_tipo_participacao_display|default:"Cursista" }}{% if outra.cidade %} &bull; {{ outra.cidade }}{% endif %}</p>
-              </div>
-            </div>
-          </a>
-          {% empty %}
-          <p style="color: #888; font-size: 14px;">Outras alunas cadastradas aparecerão aqui.</p>
-          {% endfor %}
-        </div>
-
-      </aside>
+      <!-- Barra Lateral -->
+      {% include "publico/perfil_partials/_sidebar.html" %}
     </div>
+
+  </div>
+</div>
+
+<!-- Lightbox acessível da galeria do perfil -->
+<div class="noticia-lightbox" id="perfilLightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da fotografia" hidden>
+  <button type="button" class="noticia-lightbox-close" id="perfilLightboxClose" aria-label="Fechar visualização">
+    <i class="ti ti-x" aria-hidden="true"></i>
+  </button>
+  <button type="button" class="noticia-lightbox-nav noticia-lightbox-prev" id="perfilLightboxPrev" aria-label="Fotografia anterior">
+    <i class="ti ti-chevron-left" aria-hidden="true"></i>
+  </button>
+  <div class="noticia-lightbox-inner">
+    <img src="" alt="" class="noticia-lightbox-img" id="perfilLightboxImg">
+    <div class="noticia-lightbox-caption" id="perfilLightboxCaption"></div>
+  </div>
+  <button type="button" class="noticia-lightbox-nav noticia-lightbox-next" id="perfilLightboxNext" aria-label="Próxima fotografia">
+    <i class="ti ti-chevron-right" aria-hidden="true"></i>
+  </button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/perfil_aluna.js' %}?v=1" defer></script>
 {% endblock %}

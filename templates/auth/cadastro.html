@@ -1,423 +1,508 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Criar meu cadastro - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}Criar cadastro | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Solicite seu acesso à plataforma do Ampliando Horizontes Digitais — IFRN Campus Canguaretama com apoio do CNPq.{% endblock %}
+{% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{% url 'cadastro' %}{% endblock %}
 
 {% block extra_css %}
-<!-- CSS Específico de Autenticação -->
-<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=7">
+<link rel="stylesheet" href="{% static 'css/cadastro.css' %}?v=2">
 {% endblock %}
 
 {% block content %}
-<div class="auth-container">
-  <div class="auth-card wizard">
-    
-    <!-- Cabeçalho Principal -->
-    <div class="auth-header">
-      <h2><i class="ti ti-user-plus"></i> Criar meu cadastro</h2>
-      <p>Preencha os dados abaixo. Após o envio, a coordenação aprovará seu acesso em até 2 dias úteis.</p>
-    </div>
+<div class="cad-page">
+  <div class="cad-shell">
 
-    <!-- Indicador de Passos -->
-    <div class="wizard-header">
-      <div class="wizard-step active" id="indicator-1">
-        <div class="step-circle"><i class="ti ti-check" id="check-1" style="display:none;"></i><span id="num-1">1</span></div> Dados pessoais
+    <!-- COLUNA ESQUERDA: APRESENTAÇÃO INSTITUCIONAL -->
+    <aside class="cad-aside" aria-label="Informações sobre o cadastro no projeto">
+      <div class="page-header-sparkles" aria-hidden="true">
+        <svg class="page-header-sparkle" style="top:10%; left:8%; width:16px; --dur:6.4s; --delay:0s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+        <svg class="page-header-sparkle soft" style="top:24%; right:10%; width:13px; --dur:7.4s; --delay:1.2s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+        <svg class="page-header-sparkle soft" style="bottom:18%; left:14%; width:12px; --dur:8s; --delay:2s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
       </div>
-      <div class="wizard-step" id="indicator-2">
-        <div class="step-circle"><i class="ti ti-check" id="check-2" style="display:none;"></i><span id="num-2">2</span></div> Tipo e eixo
-      </div>
-      <div class="wizard-step" id="indicator-3">
-        <div class="step-circle"><i class="ti ti-check" id="check-3" style="display:none;"></i><span id="num-3">3</span></div> Acesso
-      </div>
-    </div>
 
-    <!-- Formulário e Passos -->
-    <form class="auth-form" action="#" method="POST" id="cadastroForm">
-      {% csrf_token %}
-      
-      <div class="wizard-content">
-        
-        <!-- =========================
-             PASSO 1: DADOS PESSOAIS
-             ========================= -->
-        <div class="step-pane active" id="step-1">
-          <div class="form-group">
-            <label>Nome completo <span class="required">*</span></label>
-            <input type="text" name="nome" placeholder="Digite seu nome" required>
+      <div class="cad-aside-content">
+        <span class="cad-aside-kicker">
+          <i class="ti ti-sparkles" aria-hidden="true"></i>
+          SUA JORNADA COMEÇA AQUI
+        </span>
+
+        <h2 class="cad-aside-title">
+          Novas possibilidades.<br>
+          <span>Novos horizontes.</span>
+        </h2>
+
+        <p class="cad-aside-desc">
+          Faça parte de uma comunidade que conecta meninas e jovens mulheres do Litoral Sul Potiguar
+          à ciência, à tecnologia e a novas oportunidades de aprendizado.
+        </p>
+
+        <div class="cad-process-box">
+          <p class="cad-process-title">Como funciona o acesso</p>
+          <ol class="cad-process-list">
+            <li><span class="cad-process-num">1</span><span>Preencha suas informações nas 3 etapas ao lado.</span></li>
+            <li><span class="cad-process-num">2</span><span>Envie sua solicitação de cadastro à equipe.</span></li>
+            <li><span class="cad-process-num">3</span><span>Aguarde a análise da coordenação do projeto.</span></li>
+            <li><span class="cad-process-num">4</span><span>Acesse a plataforma após a confirmação por e-mail.</span></li>
+          </ol>
+        </div>
+
+        <div class="cad-aside-badges" aria-label="Realização e fomento">
+          <span><i class="ti ti-building-community" aria-hidden="true"></i> IFRN Campus Canguaretama</span>
+          <span><i class="ti ti-award" aria-hidden="true"></i> CNPq &middot; Chamada Nº 31/2023</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUNA DIREITA: FORMULÁRIO EM 3 ETAPAS -->
+    <section class="cad-main" aria-labelledby="cad-heading">
+      <div class="cad-header">
+        <div>
+          <span class="cad-header-eyebrow">
+            <i class="ti ti-user-plus" aria-hidden="true"></i>
+            CADASTRO EM 3 ETAPAS
+          </span>
+          <h1 id="cad-heading" class="cad-header-title">Criar meu cadastro</h1>
+          <p class="cad-header-sub">
+            Preencha as informações abaixo para solicitar seu acesso à plataforma.
+          </p>
+        </div>
+
+        <div class="cad-header-login">
+          Já tem conta? <a href="{% url 'login' %}">Entrar</a>
+        </div>
+      </div>
+
+      <!-- STEPPER MODERNO -->
+      <nav class="cad-stepper-wrap" aria-label="Etapas do cadastro">
+        <ol class="cad-stepper">
+          <li>
+            <button type="button" class="cad-step-btn is-active" id="step-ind-1" aria-current="step">
+              <span class="cad-step-circle">
+                <i class="ti ti-check" id="step-check-1" hidden aria-hidden="true"></i>
+                <span id="step-num-1">1</span>
+              </span>
+              <span class="cad-step-meta">
+                <span class="cad-step-kicker">Etapa 1</span>
+                <span class="cad-step-name">Dados pessoais</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="cad-step-btn" id="step-ind-2" disabled>
+              <span class="cad-step-circle">
+                <i class="ti ti-check" id="step-check-2" hidden aria-hidden="true"></i>
+                <span id="step-num-2">2</span>
+              </span>
+              <span class="cad-step-meta">
+                <span class="cad-step-kicker">Etapa 2</span>
+                <span class="cad-step-name">Participação</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="cad-step-btn" id="step-ind-3" disabled>
+              <span class="cad-step-circle">
+                <i class="ti ti-check" id="step-check-3" hidden aria-hidden="true"></i>
+                <span id="step-num-3">3</span>
+              </span>
+              <span class="cad-step-meta">
+                <span class="cad-step-kicker">Etapa 3</span>
+                <span class="cad-step-name">Acesso</span>
+              </span>
+            </button>
+          </li>
+        </ol>
+
+        <div class="cad-progress-track" aria-hidden="true">
+          <div class="cad-progress-fill" id="cadProgressFill"></div>
+        </div>
+        <span id="stepLiveStatus" class="sr-only" aria-live="polite"></span>
+      </nav>
+
+      <!-- FORMULÁRIO -->
+      <form
+        id="cadastroForm"
+        action="{% url 'cadastro' %}"
+        method="post"
+        data-passo-inicial="{{ passo_inicial|default:1 }}"
+        novalidate
+      >
+        {% csrf_token %}
+        <input type="hidden" name="eixos_ordem" id="eixosOrdemInput" value="{{ dados.eixos_ordem|default:'' }}">
+
+        <!-- ========================================
+             ETAPA 1: DADOS PESSOAIS
+             ======================================== -->
+        <div class="cad-step-pane is-active" id="step-1">
+          <div class="cad-pane-head">
+            <h2 class="cad-pane-title">Vamos conhecer você?</h2>
+            <p class="cad-pane-sub">Informe seus dados básicos para iniciar sua solicitação de acesso.</p>
           </div>
-          
-          <div class="form-row">
-            <div class="form-group">
-              <label>Data de nascimento <span class="required">*</span></label>
-              <!-- Input date no padrão HTML5 -->
-              <input type="date" name="data_nascimento" required style="font-family: inherit;">
+
+          <p class="cad-required-note">
+            Os campos marcados com <span class="cad-required">*</span> são obrigatórios.
+          </p>
+
+          <div class="cad-field">
+            <label for="cad_nome" class="cad-label">
+              Nome completo <span class="cad-required" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              name="nome"
+              id="cad_nome"
+              class="cad-input"
+              value="{{ dados.nome|default:'' }}"
+              placeholder="Digite seu nome completo"
+              autocomplete="name"
+              required
+            >
+          </div>
+
+          <div class="cad-row-2">
+            <div class="cad-field">
+              <label for="cad_nasc" class="cad-label">
+                Data de nascimento <span class="cad-required" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="date"
+                name="data_nascimento"
+                id="cad_nasc"
+                class="cad-input"
+                value="{{ dados.data_nascimento|default:'' }}"
+                max="{{ hoje_iso }}"
+                min="1900-01-01"
+                required
+              >
+              <p class="cad-hint">Formato dd/mm/aaaa. Informação usada apenas pela coordenação.</p>
             </div>
-            <div class="form-group">
-              <label>Cidade <span class="required">*</span></label>
-              <input type="text" name="cidade" placeholder="Sua cidade" required>
+
+            <div class="cad-field">
+              <label for="cad_cidade" class="cad-label">
+                Cidade <span class="cad-required" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                name="cidade"
+                id="cad_cidade"
+                class="cad-input"
+                value="{{ dados.cidade|default:'' }}"
+                placeholder="Ex.: Canguaretama"
+                autocomplete="address-level2"
+                required
+              >
             </div>
           </div>
-          
-          <div class="form-group">
-            <label>Escola <span class="required">*</span></label>
-            <input type="text" name="escola" placeholder="Nome da escola em que estuda" required>
+
+          <div class="cad-field">
+            <label for="cad_escola" class="cad-label">
+              Escola ou instituição <span class="cad-required" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              name="escola"
+              id="cad_escola"
+              class="cad-input"
+              value="{{ dados.escola|default:'' }}"
+              placeholder="Nome da escola ou instituição em que estuda"
+              required
+            >
+          </div>
+
+          <div class="cad-privacy-note">
+            <i class="ti ti-shield-check" aria-hidden="true"></i>
+            <span>
+              Sua data de nascimento e seu e-mail nunca são exibidos no perfil público.
+              A solicitação passa pela análise da coordenação antes de qualquer publicação.
+            </span>
           </div>
         </div>
 
-        <!-- =========================
-             PASSO 2: TIPO E EIXO
-             ========================= -->
-        <div class="step-pane" id="step-2">
-          
-          <div class="form-group">
-            <label>Tipo de participação <span class="required">*</span></label>
-            <div class="cards-selection">
-              <!-- Label agindo como botão rádio -->
-              <label class="card-option" id="card-bolsista">
-                <input type="radio" name="tipo_participacao" value="bolsista">
-                <h4 class="card-title-inline"><i class="ti ti-star"></i> Bolsista</h4>
-                <p>Selecionada com bolsa CNPq para atuar no projeto.</p>
-              </label>
-              
-              <label class="card-option" id="card-cursista">
-                <input type="radio" name="tipo_participacao" value="cursista">
-                <h4 class="card-title-inline"><i class="ti ti-book"></i> Cursista</h4>
-                <p>Participante das atividades e cursos do projeto.</p>
-              </label>
-            </div>
+        <!-- ========================================
+             ETAPA 2: PARTICIPAÇÃO E EIXOS
+             ======================================== -->
+        <div class="cad-step-pane" id="step-2" hidden>
+          <div class="cad-pane-head">
+            <h2 class="cad-pane-title">Como você participa do projeto?</h2>
+            <p class="cad-pane-sub">Selecione sua modalidade e os eixos temáticos em que atua ou deseja atuar.</p>
           </div>
 
-          <div class="form-group">
-            <label>Eixo(s) de atuação <span class="required">*</span></label>
-            <p style="font-size: 14px; color: #666; margin-bottom: 8px;">
-              <i class="ti ti-info-circle"></i> Selecione até 2 eixos. 1º clique = principal, 2º clique = secundário.
+          <!-- Modalidade -->
+          <fieldset class="cad-fieldset">
+            <legend>Modalidade de participação <span class="cad-required" aria-hidden="true">*</span></legend>
+            <div class="cad-modalidades-grid">
+              <label class="cad-mod-card {% if dados.tipo_participacao == 'bolsista' %}is-selected{% endif %}">
+                <input
+                  type="radio"
+                  name="tipo_participacao"
+                  value="bolsista"
+                  {% if dados.tipo_participacao == 'bolsista' %}checked{% endif %}
+                >
+                <span class="cad-mod-icon" aria-hidden="true"><i class="ti ti-award"></i></span>
+                <span class="cad-mod-body">
+                  <strong>Bolsista</strong>
+                  <span>Participante selecionada com bolsa CNPq para atuar no projeto.</span>
+                </span>
+                <span class="cad-mod-check" aria-hidden="true"><i class="ti ti-check"></i></span>
+              </label>
+
+              <label class="cad-mod-card {% if dados.tipo_participacao == 'cursista' %}is-selected{% endif %}">
+                <input
+                  type="radio"
+                  name="tipo_participacao"
+                  value="cursista"
+                  {% if dados.tipo_participacao == 'cursista' %}checked{% endif %}
+                >
+                <span class="cad-mod-icon" aria-hidden="true"><i class="ti ti-book-2"></i></span>
+                <span class="cad-mod-body">
+                  <strong>Cursista</strong>
+                  <span>Participante das atividades, oficinas e cursos desenvolvidos pelo projeto.</span>
+                </span>
+                <span class="cad-mod-check" aria-hidden="true"><i class="ti ti-check"></i></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Os 7 eixos -->
+          <fieldset class="cad-fieldset">
+            <div class="cad-eixos-head">
+              <legend>Escolha seus eixos de atuação <span class="cad-required" aria-hidden="true">*</span></legend>
+              <span id="eixosCounter" class="cad-eixos-counter" aria-live="polite">0 de 2 eixos selecionados</span>
+            </div>
+            <p class="cad-eixos-hint">
+              Selecione 1 eixo principal e, se desejar, 1 eixo secundário. Você pode remover ou inverter a prioridade logo abaixo.
             </p>
-            
-            <div class="eixos-grid" id="eixosGrid">
-              <!-- Grid dinâmico gerado via JS ou repetição HTML -->
-              <!-- Eixo 01 -->
-              <label class="eixo-option" data-eixo-id="01" data-eixo-name="Letramento Digital">
-                <input type="checkbox" name="eixos" value="01">
-                <div class="eixo-checkbox"><i class="ti ti-check"></i></div>
-                <div class="eixo-num">01</div>
-                <div class="eixo-label">Letramento Digital</div>
+
+            <div class="cad-eixos-grid" id="eixosGrid">
+              {% for eid, enome, efrase, eicone in eixos_info %}
+              <label
+                class="cad-eixo-card {% if forloop.last %}cad-eixo-card--wide{% endif %}"
+                data-eixo-id="{{ eid }}"
+                data-eixo-name="{{ enome }}"
+              >
+                <input
+                  type="checkbox"
+                  name="eixos"
+                  value="{{ eid }}"
+                  {% if eid in dados.eixos %}checked{% endif %}
+                >
+                <span class="cad-eixo-icon" aria-hidden="true">
+                  <i class="ti {{ eicone }}"></i>
+                </span>
+                <span class="cad-eixo-info">
+                  <span class="cad-eixo-title-row">
+                    <span class="cad-eixo-name">{{ enome }}</span>
+                    <span class="cad-eixo-code">{{ eid }}</span>
+                  </span>
+                  <span class="cad-eixo-desc">{{ efrase }}</span>
+                </span>
               </label>
-              
-              <!-- Eixo 02 -->
-              <label class="eixo-option" data-eixo-id="02" data-eixo-name="Robótica Educacional">
-                <input type="checkbox" name="eixos" value="02">
-                <div class="eixo-checkbox"><i class="ti ti-check"></i></div>
-                <div class="eixo-num">02</div>
-                <div class="eixo-label">Robótica Educacional</div>
-              </label>
-              
-              <!-- Eixo 03 -->
-              <label class="eixo-option" data-eixo-id="03" data-eixo-name="Olimpíadas do Conhecimento">
-                <input type="checkbox" name="eixos" value="03">
-                <div class="eixo-checkbox"><i class="ti ti-check"></i></div>
-                <div class="eixo-num">03</div>
-                <div class="eixo-label">Olimpíadas do<br>Conhecimento</div>
-              </label>
-              
-              <!-- Eixo 04 -->
-              <label class="eixo-option" data-eixo-id="04" data-eixo-name="Eventos — Formação Integral">
-                <input type="checkbox" name="eixos" value="04">
-                <div class="eixo-checkbox"><i class="ti ti-check"></i></div>
-                <div class="eixo-num">04</div>
-                <div class="eixo-label">Eventos —<br>Formação Integral</div>
-              </label>
-              
-              <!-- Eixo 05 -->
-              <label class="eixo-option" data-eixo-id="05" data-eixo-name="Pesquisa Científica">
-                <input type="checkbox" name="eixos" value="05">
-                <div class="eixo-checkbox"><i class="ti ti-check"></i></div>
-                <div class="eixo-num">05</div>
-                <div class="eixo-label">Pesquisa Científica</div>
-              </label>
-              
-              <!-- Eixo 06 -->
-              <label class="eixo-option" data-eixo-id="06" data-eixo-name="Acomp. das Egressas">
-                <input type="checkbox" name="eixos" value="06">
-                <div class="eixo-checkbox"><i class="ti ti-check"></i></div>
-                <div class="eixo-num">06</div>
-                <div class="eixo-label">Acomp. das Egressas</div>
-              </label>
+              {% endfor %}
             </div>
-            
-            <!-- Resumo da Seleção -->
-            <div class="eixos-result" id="eixosResult" style="display: none;">
-              <!-- Preenchido via JS -->
+
+            <!-- Resumo Sua seleção -->
+            <div id="suaSelecaoBox" class="cad-selecao-box" hidden>
+              <div class="cad-selecao-head">
+                <h4>Sua seleção</h4>
+                <button type="button" id="btnInverterEixos" class="cad-invert-btn" hidden>
+                  <i class="ti ti-arrows-sort" aria-hidden="true"></i>
+                  Inverter prioridade
+                </button>
+              </div>
+              <div id="suaSelecaoList" class="cad-selecao-list"></div>
+              <p id="eixosLimitNote" class="cad-limit-note" hidden>
+                Limite de 2 eixos atingido. Para escolher outro eixo, remova uma das opções selecionadas acima.
+              </p>
             </div>
-          </div>
-          
+          </fieldset>
         </div>
 
-        <!-- =========================
-             PASSO 3: ACESSO
-             ========================= -->
-        <div class="step-pane" id="step-3">
-          
-          <div class="alert-info-box">
-            <i class="ti ti-info-circle"></i>
-            <div>
-              Defina sua senha de acesso abaixo. <b>Atenção:</b> Após o cadastro, sua conta ficará em análise pela coordenação. Você só conseguirá acessar o painel após a aprovação.
+        <!-- ========================================
+             ETAPA 3: ACESSO, REVISÃO E ENVIO
+             ======================================== -->
+        <div class="cad-step-pane" id="step-3" hidden>
+          <div class="cad-pane-head">
+            <h2 class="cad-pane-title">Quase lá!</h2>
+            <p class="cad-pane-sub">Configure seu acesso e revise suas informações antes de enviar a solicitação.</p>
+          </div>
+
+          <!-- Grupo 1: Credenciais -->
+          <div class="cad-section-group">
+            <h3 class="cad-group-title">1. Credenciais de acesso</h3>
+
+            <div class="cad-field">
+              <label for="cad_email" class="cad-label">
+                E-mail <span class="cad-required" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="email"
+                name="email"
+                id="cad_email"
+                class="cad-input"
+                value="{{ dados.email|default:'' }}"
+                placeholder="seuemail@exemplo.com"
+                autocomplete="email"
+                inputmode="email"
+                required
+              >
+              <p class="cad-hint">
+                Utilize um e-mail que você acessa com frequência, pois as comunicações sobre o cadastro serão enviadas para esse endereço.
+              </p>
             </div>
-          </div>
-          
-          <div class="form-group">
-            <label>E-mail <span class="required">*</span></label>
-            <input type="email" name="email" placeholder="seuemail@exemplo.com" required>
-            <p style="font-size: 14px; color: #666; margin-top: 4px;">Use um e-mail que você acessa com frequência.</p>
-          </div>
-          
-          <div class="form-group">
-            <label>Confirmar e-mail <span class="required">*</span></label>
-            <input type="email" name="confirm_email" placeholder="seuemail@exemplo.com" required>
-          </div>
-          
-          <div class="form-row">
-            <div class="form-group">
-              <label>Senha <span class="required">*</span></label>
-              <div style="position: relative;">
-                <input type="password" name="password" id="password" placeholder="Digite uma senha forte" required style="padding-right: 40px;">
-                <i class="ti ti-eye toggle-password" data-target="password" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #666; font-size: 20px;"></i>
+
+            <div class="cad-field">
+              <label for="cad_password" class="cad-label">
+                Senha <span class="cad-required" aria-hidden="true">*</span>
+              </label>
+              <div class="cad-password-wrap">
+                <input
+                  type="password"
+                  name="password"
+                  id="cad_password"
+                  class="cad-input"
+                  minlength="8"
+                  placeholder="Mínimo de 8 caracteres"
+                  autocomplete="new-password"
+                  required
+                >
+                <button
+                  type="button"
+                  id="toggleCadPassBtn"
+                  class="cad-toggle-pass"
+                  aria-label="Mostrar senha"
+                  aria-pressed="false"
+                  aria-controls="cad_password"
+                >
+                  <i class="ti ti-eye" id="toggleCadPassIcon" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="cad-pass-meter" aria-live="polite">
+                <div class="cad-pass-bar" aria-hidden="true">
+                  <div id="passStrengthFill" class="cad-pass-bar-fill"></div>
+                </div>
+                <p id="passStrengthText" class="cad-pass-status">
+                  Mínimo de 8 caracteres. Frases-senha são bem-vindas.
+                </p>
               </div>
             </div>
-            <div class="form-group">
-              <label>Confirmar Senha <span class="required">*</span></label>
-              <div style="position: relative;">
-                <input type="password" name="confirm_password" id="confirm_password" placeholder="Repita a senha" required style="padding-right: 40px;">
-                <i class="ti ti-eye toggle-password" data-target="confirm_password" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #666; font-size: 20px;"></i>
+          </div>
+
+          <!-- Grupo 2: Revisão das informações -->
+          <div class="cad-section-group">
+            <h3 class="cad-group-title">2. Revise suas informações</h3>
+            <div class="cad-review-panel">
+              <div class="cad-review-col">
+                <div class="cad-review-card-head">
+                  <h4>Dados pessoais</h4>
+                  <button type="button" class="cad-edit-link" data-edit-step="1">Editar</button>
+                </div>
+                <ul class="cad-review-list">
+                  <li>Nome: <strong id="revNome">&mdash;</strong></li>
+                  <li>Nascimento: <strong id="revNasc">&mdash;</strong></li>
+                  <li>Cidade: <strong id="revCidade">&mdash;</strong></li>
+                  <li>Escola: <strong id="revEscola">&mdash;</strong></li>
+                </ul>
+              </div>
+
+              <div class="cad-review-col">
+                <div class="cad-review-card-head">
+                  <h4>Participação e acesso</h4>
+                  <button type="button" class="cad-edit-link" data-edit-step="2">Editar</button>
+                </div>
+                <ul class="cad-review-list">
+                  <li>Modalidade: <strong id="revModalidade">&mdash;</strong></li>
+                  <li>Eixo principal: <strong id="revEixoPrincipal">&mdash;</strong></li>
+                  <li id="revEixoSecundarioWrap" hidden>Eixo secundário: <strong id="revEixoSecundario">&mdash;</strong></li>
+                  <li>E-mail: <strong id="revEmail">&mdash;</strong></li>
+                </ul>
               </div>
             </div>
           </div>
 
+          <!-- Grupo 3: Termos, menor de idade e aprovação -->
+          <div class="cad-section-group">
+            <h3 class="cad-group-title">3. Termos, privacidade e envio</h3>
+
+            <label class="cad-check-box">
+              <input
+                type="checkbox"
+                name="aceite_lgpd"
+                id="aceiteLgpd"
+                value="1"
+                {% if dados.aceite_lgpd %}checked{% endif %}
+                required
+              >
+              <span>
+                Li e concordo com os <a href="{% url 'termos' %}" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
+                e declaro ciência da <a href="{% url 'privacidade' %}" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
+                do Ampliando Horizontes Digitais. Entendo que este cadastro solicita acesso à plataforma e não publica automaticamente fotos ou relatos sem aprovação.
+                <span class="cad-required" aria-hidden="true">*</span>
+              </span>
+            </label>
+
+            <div id="blocoResponsavel" hidden>
+              <label class="cad-check-box cad-check-box--minor">
+                <input
+                  type="checkbox"
+                  name="aceite_responsavel"
+                  id="aceiteResponsavel"
+                  value="1"
+                  {% if dados.aceite_responsavel %}checked{% endif %}
+                >
+                <span>
+                  <span class="cad-minor-tag">Participante menor de 18 anos</span><br>
+                  Declaro que meu responsável legal tem ciência e autoriza minha solicitação de participação na plataforma do projeto, ciente de que a coordenação poderá solicitar confirmação formal conforme as regras institucionais.
+                  <span class="cad-required" aria-hidden="true">*</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="cad-after-box">
+              <h4><i class="ti ti-route" aria-hidden="true"></i> O que acontece depois?</h4>
+              <ol class="cad-after-list">
+                <li><i class="ti ti-send" aria-hidden="true"></i><span><strong>Cadastro enviado:</strong> sua solicitação chega à equipe do projeto.</span></li>
+                <li><i class="ti ti-clipboard-check" aria-hidden="true"></i><span><strong>Análise da coordenação:</strong> conferência de dados e modalidade (prazo estimado de até 2 dias úteis).</span></li>
+                <li><i class="ti ti-mail-check" aria-hidden="true"></i><span><strong>Aviso por e-mail:</strong> você recebe a confirmação no endereço informado.</span></li>
+                <li><i class="ti ti-login" aria-hidden="true"></i><span><strong>Acesso liberado:</strong> após aprovação, entre para acessar sua área.</span></li>
+              </ol>
+            </div>
+          </div>
         </div>
 
-      </div>
+        <!-- Alerta de validação -->
+        <p id="wizardErro" class="cad-alert-error" role="alert" hidden>
+          <i class="ti ti-alert-circle" aria-hidden="true"></i>
+          <span></span>
+        </p>
 
-      <!-- Rodapé com Botões de Navegação -->
-      <div class="wizard-footer">
-        <div class="step-counter" id="stepCounter">Passo 1 de 3</div>
-        
-        <div class="wizard-buttons" style="display: flex; gap: 12px;">
-          <button type="button" class="btn-wizard btn-wizard-outline" id="btnVoltar" style="display: none;">
-            <i class="ti ti-arrow-left"></i> Voltar
-          </button>
-          
-          <button type="button" class="btn-wizard btn-wizard-primary" id="btnAvancar">
-            Avançar <i class="ti ti-arrow-right"></i>
-          </button>
-          
-          <!-- Botão Final (oculto no início) -->
-          <button type="submit" class="btn-wizard btn-wizard-primary" id="btnEnviar" style="display: none;">
-            Enviar cadastro <i class="ti ti-send"></i>
-          </button>
+        <!-- Navegação do formulário -->
+        <div class="cad-footer-nav">
+          <div class="cad-step-counter" id="stepCounter">Etapa 1 de 3</div>
+
+          <div class="cad-nav-actions">
+            <button type="button" class="cad-btn cad-btn-secondary" id="btnVoltar" hidden>
+              <i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar
+            </button>
+
+            <button type="button" class="cad-btn cad-btn-primary" id="btnAvancar">
+              Continuar <i class="ti ti-arrow-right" aria-hidden="true"></i>
+            </button>
+
+            <button type="submit" class="cad-btn cad-btn-primary" id="btnEnviar" hidden>
+              <span class="cad-btn-label">Enviar cadastro</span>
+              <i class="ti ti-send cad-btn-icon" aria-hidden="true"></i>
+              <span class="cad-spinner" aria-hidden="true" hidden></span>
+            </button>
+          </div>
         </div>
-      </div>
+      </form>
+    </section>
 
-    </form>
   </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-  
-  // ==========================================
-  // LÓGICA DO WIZARD (Passos)
-  // ==========================================
-  const totalSteps = 3;
-  let currentStep = 1;
-  
-  const btnVoltar = document.getElementById("btnVoltar");
-  const btnAvancar = document.getElementById("btnAvancar");
-  const btnEnviar = document.getElementById("btnEnviar");
-  const stepCounter = document.getElementById("stepCounter");
-  
-  function updateWizard() {
-    // Esconde todos os passos e mostra o atual
-    for(let i = 1; i <= totalSteps; i++) {
-      document.getElementById(`step-${i}`).classList.remove("active");
-      
-      // Estilização do cabeçalho do wizard
-      const ind = document.getElementById(`indicator-${i}`);
-      const check = document.getElementById(`check-${i}`);
-      const num = document.getElementById(`num-${i}`);
-      
-      ind.classList.remove("active");
-      
-      if (i < currentStep) {
-        // Passo anterior concluído
-        ind.style.color = "var(--rosa)";
-        check.style.display = "block";
-        num.style.display = "none";
-      } else if (i === currentStep) {
-        // Passo atual
-        ind.classList.add("active");
-        ind.style.color = ""; // reseta cor inline para usar css class
-        check.style.display = "none";
-        num.style.display = "block";
-      } else {
-        // Passo futuro
-        ind.style.color = "";
-        check.style.display = "none";
-        num.style.display = "block";
-      }
-    }
-    document.getElementById(`step-${currentStep}`).classList.add("active");
-    
-    // Texto do contador
-    stepCounter.textContent = `Passo ${currentStep} de 3`;
-    
-    // Controle dos botões
-    if(currentStep === 1) {
-      btnVoltar.style.display = "none";
-      btnAvancar.style.display = "flex";
-      btnEnviar.style.display = "none";
-    } else if(currentStep === totalSteps) {
-      btnVoltar.style.display = "flex";
-      btnAvancar.style.display = "none";
-      btnEnviar.style.display = "flex";
-    } else {
-      btnVoltar.style.display = "flex";
-      btnAvancar.style.display = "flex";
-      btnEnviar.style.display = "none";
-    }
-  }
-  
-  btnAvancar.addEventListener("click", () => {
-    if(currentStep < totalSteps) {
-      currentStep++;
-      updateWizard();
-    }
-  });
-  
-  btnVoltar.addEventListener("click", () => {
-    if(currentStep > 1) {
-      currentStep--;
-      updateWizard();
-    }
-  });
-
-  // ==========================================
-  // LÓGICA DE SELEÇÃO: TIPO DE PARTICIPAÇÃO
-  // ==========================================
-  const cardOptions = document.querySelectorAll(".card-option");
-  cardOptions.forEach(card => {
-    card.addEventListener("click", function() {
-      // Remover active de todos
-      cardOptions.forEach(c => c.classList.remove("active"));
-      // Adicionar active neste
-      this.classList.add("active");
-    });
-  });
-
-  // ==========================================
-  // LÓGICA DE SELEÇÃO: EIXOS DE ATUAÇÃO (MÁX 2)
-  // ==========================================
-  const eixoOptions = document.querySelectorAll(".eixo-option");
-  const resultArea = document.getElementById("eixosResult");
-  let selecionados = []; // Guarda os IDs selecionados ordenados pelo clique
-  
-  function updateEixosUI() {
-    // Limpa estado visual de todos
-    eixoOptions.forEach(opt => {
-      opt.classList.remove("selected-1", "selected-2");
-      const badge = opt.querySelector(".badge-eixo");
-      if (badge) badge.remove(); // remove badges antigos se houver
-    });
-    
-    // Atualiza baseados na ordem de seleção
-    if(selecionados.length > 0) {
-      // O primeiro do array é o Principal
-      const principal = document.querySelector(`.eixo-option[data-eixo-id="${selecionados[0]}"]`);
-      if(principal) {
-        principal.classList.add("selected-1");
-        principal.insertAdjacentHTML("beforeend", `<div class="badge-eixo badge-principal">principal</div>`);
-      }
-    }
-    
-    if(selecionados.length > 1) {
-      // O segundo do array é o Secundário
-      const secundario = document.querySelector(`.eixo-option[data-eixo-id="${selecionados[1]}"]`);
-      if(secundario) {
-        secundario.classList.add("selected-2");
-        secundario.insertAdjacentHTML("beforeend", `<div class="badge-eixo badge-secundaria">secundário</div>`);
-      }
-    }
-    
-    // Atualiza a área de resumo embaixo
-    resultArea.innerHTML = "";
-    if(selecionados.length > 0) {
-      resultArea.style.display = "flex";
-      
-      const nomePrin = document.querySelector(`.eixo-option[data-eixo-id="${selecionados[0]}"]`).getAttribute("data-eixo-name");
-      resultArea.insertAdjacentHTML("beforeend", `
-        <div class="result-pill principal">
-          ${nomePrin} <span>(principal)</span>
-        </div>
-      `);
-      
-      if(selecionados.length > 1) {
-        const nomeSec = document.querySelector(`.eixo-option[data-eixo-id="${selecionados[1]}"]`).getAttribute("data-eixo-name");
-        resultArea.insertAdjacentHTML("beforeend", `
-          <div class="result-pill secundaria">
-            ${nomeSec} <span>(secundária)</span>
-          </div>
-        `);
-      }
-    } else {
-      resultArea.style.display = "none";
-    }
-  }
-
-  eixoOptions.forEach(opt => {
-    opt.addEventListener("click", function(e) {
-      e.preventDefault(); // Evita marcar o checkbox nativo de forma estranha
-      const id = this.getAttribute("data-eixo-id");
-      const checkbox = this.querySelector("input[type='checkbox']");
-      
-      // Se já tá selecionado, desseleciona
-      if(selecionados.includes(id)) {
-        selecionados = selecionados.filter(item => item !== id);
-        checkbox.checked = false;
-      } 
-      // Se não tá selecionado, mas já tem 2, não faz nada ou substitui o último (vamos substituir o último para UX melhor ou não fazer nada)
-      else {
-        if(selecionados.length >= 2) {
-          // Desmarca o último
-          const idRemovido = selecionados.pop();
-          document.querySelector(`.eixo-option[data-eixo-id="${idRemovido}"] input[type='checkbox']`).checked = false;
-        }
-        selecionados.push(id);
-        checkbox.checked = true;
-      }
-      
-      updateEixosUI();
-    });
-  });
-
-  // ==========================================
-  // LÓGICA DE MOSTRAR/OCULTAR SENHA
-  // ==========================================
-  document.querySelectorAll('.toggle-password').forEach(icon => {
-    icon.addEventListener('click', function() {
-      const targetId = this.getAttribute('data-target');
-      const input = document.getElementById(targetId);
-      if (input.type === 'password') {
-        input.type = 'text';
-        this.classList.remove('ti-eye');
-        this.classList.add('ti-eye-off');
-      } else {
-        input.type = 'password';
-        this.classList.remove('ti-eye-off');
-        this.classList.add('ti-eye');
-      }
-    });
-  });
-
-});
-</script>
+<script src="{% static 'js/cadastro.js' %}?v=2"></script>
 {% endblock %}

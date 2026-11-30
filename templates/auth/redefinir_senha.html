@@ -1,72 +1,106 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Entrar no projeto - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}Recuperar senha | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Solicite um link de recuperação de acesso à plataforma Ampliando Horizontes Digitais.{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block extra_css %}
-<!-- CSS Específico de Autenticação -->
-<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/login.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
-<div class="auth-container">
-  <div class="auth-card">
-    
-    <!-- Cabeçalho do Card -->
-    <div class="auth-header">
-      <h2><i class="ti ti-login"></i>Redefinir Senha</h2>
-      <p>Informe seu e-mail cadastrado. Enviaremos um link para você criar uma nova senha.</p>
-    </div>
+<div class="login-page">
+  <div class="login-shell login-shell--compact">
 
-    <!-- Corpo do Formulário -->
-    <div class="auth-body">
-      <form class="auth-form" method="POST">
+    <!-- COLUNA ESQUERDA: CONTEXTO INSTITUCIONAL -->
+    <aside class="login-aside" aria-label="Orientações sobre recuperação de acesso">
+      <div class="page-header-sparkles" aria-hidden="true">
+        <svg class="page-header-sparkle" style="top:12%; left:8%; width:15px; --dur:6.4s; --delay:0s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+        <svg class="page-header-sparkle soft" style="bottom:20%; right:12%; width:13px; --dur:7.5s; --delay:1.4s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      </div>
+
+      <div class="login-aside-content">
+        <span class="login-aside-kicker">
+          <i class="ti ti-key" aria-hidden="true"></i>
+          RECUPERE SEU ACESSO
+        </span>
+
+        <h2 class="login-aside-title">
+          Sua jornada <span>continua aqui.</span>
+        </h2>
+
+        <p class="login-aside-desc">
+          Esqueceu sua senha? Recupere seu acesso com segurança e continue acompanhando suas
+          experiências no <strong>Ampliando Horizontes Digitais</strong>.
+        </p>
+
+        <div class="login-aside-tips">
+          <ul>
+            <li><i class="ti ti-mail-fast" aria-hidden="true"></i><span>Enviamos um link de uso único válido por 3 horas.</span></li>
+            <li><i class="ti ti-shield-lock" aria-hidden="true"></i><span>Sua conta e suas permissões permanecem protegidas.</span></li>
+            <li><i class="ti ti-check" aria-hidden="true"></i><span>Após redefinir, basta voltar ao login com a nova senha.</span></li>
+          </ul>
+        </div>
+
+        <div class="login-aside-badges" aria-label="Realização e apoio">
+          <span><i class="ti ti-building-community" aria-hidden="true"></i> IFRN Campus Canguaretama</span>
+          <span><i class="ti ti-award" aria-hidden="true"></i> Apoio CNPq</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUNA DIREITA: SOLICITAÇÃO -->
+    <section class="login-card" aria-labelledby="reset-heading">
+      <a href="{% url 'login' %}" class="login-back-link">
+        <i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar para o login
+      </a>
+
+      <div class="login-card-header">
+        <h1 id="reset-heading" class="login-card-title">Esqueceu sua senha?</h1>
+        <p class="login-card-subtitle">
+          Informe o e-mail utilizado no seu cadastro para solicitar um link de recuperação de acesso.
+        </p>
+      </div>
+
+      <form id="resetRequestForm" class="login-form" method="post" novalidate>
         {% csrf_token %}
-        
-        <div class="form-group">
-          <label for="id_email">E-mail cadastrado <span class="required">*</span></label>
-          <input type="email" id="id_email" name="email" placeholder="seuemail@exemplo.com" required>
+
+        <div class="login-field" id="field-reset-email">
+          <label for="id_email" class="login-label">
+            E-mail cadastrado <span class="login-required" aria-hidden="true">*</span>
+          </label>
+          <div class="login-input-wrap">
+            <i class="ti ti-mail login-input-icon" aria-hidden="true"></i>
+            <input
+              type="email"
+              id="id_email"
+              name="email"
+              class="login-input"
+              value="{{ form.email.value|default:'' }}"
+              placeholder="seuemail@exemplo.com"
+              autocomplete="email"
+              inputmode="email"
+              required
+              aria-required="true"
+              aria-describedby="reset-email-error"
+            >
+          </div>
+          <p id="reset-email-error" class="login-field-error" role="alert" hidden></p>
         </div>
-        
-        
-        <button type="submit" class="btn-auth-outline">
-          <i class="ti ti-login-2"></i> Enviar link de redefinição
+
+        <button type="submit" id="resetSubmitBtn" class="login-submit-btn">
+          <span class="login-btn-label">Enviar link de recuperação</span>
+          <i class="ti ti-send login-btn-icon" aria-hidden="true"></i>
+          <span class="login-btn-spinner" aria-hidden="true" hidden></span>
         </button>
-        
-        <div class="auth-divider">
-          <span>Lembrou a senha?</span>
-        </div>
-        
-        <a href="{% url 'login' %}" class="link-criar-cadastro">Voltar para Login</a>
-        
       </form>
-    </div>
+    </section>
 
   </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    const toggleBtn = document.getElementById("togglePasswordBtn");
-    const passwordInput = document.getElementById("id_senha");
-    const toggleIcon = document.getElementById("toggleIcon");
-
-    if (toggleBtn && passwordInput) {
-      toggleBtn.addEventListener("click", function() {
-        const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
-        passwordInput.setAttribute("type", type);
-        
-        if (type === "text") {
-          toggleIcon.classList.remove("ti-eye");
-          toggleIcon.classList.add("ti-eye-off");
-        } else {
-          toggleIcon.classList.remove("ti-eye-off");
-          toggleIcon.classList.add("ti-eye");
-        }
-      });
-    }
-  });
-</script>
+<script src="{% static 'js/recuperar_senha.js' %}?v=1"></script>
 {% endblock %}

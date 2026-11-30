@@ -433,6 +433,183 @@
     gap: 10px;
   }
 
+  /* Categorias dinâmicas */
+  .categorias-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .categoria-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px 7px 14px;
+    border: 1px solid #e4e4ec;
+    border-radius: 999px;
+    background: #fafafa;
+    font-size: 13px;
+    color: #222;
+  }
+  .categoria-chip-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--azul, #336699);
+    background: #eef4fa;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .categoria-chip-btn {
+    border: none;
+    background: transparent;
+    color: #666;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: 0.15s;
+  }
+  .categoria-chip-btn:hover {
+    background: #eef4fa;
+    color: var(--azul, #336699);
+  }
+  .categoria-chip-btn.del:hover {
+    background: #fdf2f8;
+    color: var(--rosa, #981869);
+  }
+  .btn-nova-cat {
+    background: var(--rosa, #981869);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+  }
+  .btn-nova-cat:hover {
+    background: #7a1354;
+  }
+
+  /* Opções editoriais avançadas, status e galeria */
+  .editorial-details {
+    border: 1px solid #e6e2ee;
+    border-radius: 10px;
+    background: #faf9fc;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+  }
+  .editorial-details summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: #281B40;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+  }
+  .editorial-details summary::-webkit-details-marker { display: none; }
+  .editorial-details[open] summary { margin-bottom: 16px; }
+  .editorial-details textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+  }
+  .checkbox-destaque-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #e7d4e1;
+    border-radius: 8px;
+    background: #fdf6fa;
+    cursor: pointer;
+    margin: 0;
+  }
+  .checkbox-destaque-box input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--rosa, #981869);
+    cursor: pointer;
+  }
+  .status-pill {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .status-pill--publicada { background: #e8f7ee; color: #166534; }
+  .status-pill--rascunho { background: #f3f4f6; color: #4b5563; }
+  .status-pill--agendada { background: #eef4fa; color: #1e4b7a; }
+  .status-pill--arquivada { background: #fef3c7; color: #92400e; }
+  .destaque-badge-painel {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #281B40;
+    color: #F3D9E9;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-icon-noticia.star-active {
+    border-color: var(--rosa, #981869);
+    background: #fdf2f8;
+    color: var(--rosa, #981869);
+  }
+  .galeria-painel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .galeria-painel-thumb {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e2dfea;
+    aspect-ratio: 16 / 10;
+    background: #fff;
+  }
+  .galeria-painel-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .galeria-painel-del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(18, 12, 28, 0.78);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .galeria-painel-del:hover {
+    background: var(--rosa, #981869);
+  }
+
   @media (max-width: 600px) {
     .panel-card { padding: 18px; }
     .form-row { flex-direction: column; gap: 16px; }
@@ -444,6 +621,23 @@
 {% endblock %}
 
 {% block dashboard_content %}
+<header class="painel-page-header">
+  <div>
+    <div class="painel-breadcrumb">
+      <span>Painel</span>
+      <span aria-hidden="true">/</span>
+      <strong>Notícias</strong>
+    </div>
+    <h1 class="painel-page-title">Central editorial de notícias</h1>
+    <p class="painel-page-sub">
+      Crie, salve rascunhos, pré-visualize e publique novidades institucionais do Ampliando Horizontes Digitais.
+    </p>
+  </div>
+
+  <a href="{% url 'noticias' %}" target="_blank" rel="noopener noreferrer" class="p-btn p-btn-outline">
+    <i class="ti ti-external-link" aria-hidden="true"></i> Ver portal de notícias
+  </a>
+</header>
 
 <form action="{% url 'publicar_noticia' %}" method="POST" enctype="multipart/form-data" id="formNoticia">
   {% csrf_token %}
@@ -462,7 +656,7 @@
       {% endif %}
     </div>
 
-    <!-- TÍTULO -->
+    <!-- TÍTULO E SUBTÍTULO -->
     <div class="form-group">
       <input type="text"
              name="titulo"
@@ -474,7 +668,17 @@
              required>
     </div>
 
-    <!-- DATA E CATEGORIA -->
+    <div class="form-group">
+      <label for="inputSubtituloNoticia">Subtítulo / linha fina (opcional)</label>
+      <input type="text"
+             name="subtitulo"
+             id="inputSubtituloNoticia"
+             maxlength="255"
+             value="{% if noticia_edit %}{{ noticia_edit.subtitulo }}{% endif %}"
+             placeholder="Uma frase complementar que aprofunda o título da matéria...">
+    </div>
+
+    <!-- DATA, CATEGORIA E STATUS -->
     <div class="form-row">
       <div class="form-group">
         <label for="inputDataNoticia">Data de Publicação <span class="required">*</span></label>
@@ -487,11 +691,30 @@
       <div class="form-group">
         <label for="selectCategoriaNoticia">Categoria <span class="required">*</span></label>
         <select name="categoria" id="selectCategoriaNoticia" class="select-rosa" required>
-          {% for valor, rotulo in categorias %}
-            <option value="{{ valor }}" {% if noticia_edit and noticia_edit.categoria == valor %}selected{% endif %}>{{ rotulo }}</option>
+          {% for cat in categorias %}
+            <option value="{{ cat.id }}" {% if noticia_edit and noticia_edit.categoria_obj_id == cat.id %}selected{% endif %}>{{ cat.nome }}</option>
           {% endfor %}
         </select>
       </div>
+      <div class="form-group">
+        <label for="selectStatusNoticia">Status</label>
+        <select name="status" id="selectStatusNoticia">
+          {% for valor, rotulo in status_choices %}
+            <option value="{{ valor }}" {% if noticia_edit and noticia_edit.status == valor %}selected{% elif not noticia_edit and valor == 'publicada' %}selected{% endif %}>{{ rotulo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- DESTAQUE PRINCIPAL -->
+    <div class="form-group">
+      <label class="checkbox-destaque-box">
+        <input type="checkbox" name="destaque" value="1" {% if noticia_edit and noticia_edit.destaque %}checked{% endif %}>
+        <span>
+          <strong>Definir como notícia em destaque</strong>
+          <small style="display:block; color:#64646E; font-weight:400;">Apenas uma notícia publicada fica em destaque no topo do portal por vez.</small>
+        </span>
+      </label>
     </div>
 
     <!-- IMAGEM DE CAPA -->
@@ -523,14 +746,26 @@
       <label for="textareaConteudo">Conteúdo da Notícia <span class="required">*</span></label>
       <div class="rich-editor">
         <div class="editor-toolbar">
+          <button type="button" class="toolbar-btn" id="btnAddH2" title="Inserir subtítulo (H2)">
+            <i class="ti ti-h-2"></i> Subtítulo
+          </button>
+          <button type="button" class="toolbar-btn" id="btnAddBold" title="Negrito">
+            <i class="ti ti-bold"></i> Negrito
+          </button>
+          <button type="button" class="toolbar-btn" id="btnAddItalic" title="Itálico">
+            <i class="ti ti-italic"></i> Itálico
+          </button>
           <button type="button" class="toolbar-btn" id="btnAddBullet" title="Adicionar item com marcador">
             <i class="ti ti-list"></i> Marcador
           </button>
           <button type="button" class="toolbar-btn" id="btnAddNumber" title="Adicionar item numerado">
             <i class="ti ti-list-numbers"></i> Lista
           </button>
-          <button type="button" class="toolbar-btn" id="btnAddQuote" title="Inserir citação">
+          <button type="button" class="toolbar-btn" id="btnAddQuote" title="Inserir bloco de citação">
             <i class="ti ti-quote"></i> Citação
+          </button>
+          <button type="button" class="toolbar-btn" id="btnAddLink" title="Inserir link">
+            <i class="ti ti-link"></i> Link
           </button>
           <span class="editor-counter" id="conteudoCounter">0 caracteres</span>
         </div>
@@ -541,6 +776,65 @@
                   required>{% if noticia_edit %}{{ noticia_edit.conteudo }}{% endif %}</textarea>
       </div>
     </div>
+
+    <!-- OPÇÕES EDITORIAIS, SEO E GALERIA -->
+    <details class="editorial-details" {% if noticia_edit and noticia_edit.resumo or noticia_edit and noticia_edit.palavras_chave or noticia_edit and noticia_edit.legenda_capa or noticia_edit and noticia_edit.galeria.all %}open{% endif %}>
+      <summary><i class="ti ti-adjustments-horizontal" style="color: var(--rosa, #981869);"></i> Opções editoriais, acessibilidade da capa, SEO e galeria (opcional)</summary>
+
+      <div class="form-group">
+        <label for="textareaResumo">Resumo editorial (exibido nos cards)</label>
+        <textarea name="resumo" id="textareaResumo" rows="2" placeholder="Se ficar em branco, será gerado automaticamente a partir do texto.">{% if noticia_edit %}{{ noticia_edit.resumo }}{% endif %}</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputPalavrasChave">Palavras-chave (separadas por vírgula)</label>
+          <input type="text" name="palavras_chave" id="inputPalavrasChave" maxlength="255"
+                 value="{% if noticia_edit %}{{ noticia_edit.palavras_chave }}{% endif %}"
+                 placeholder="Ex.: robótica, SECITEX, oficinas, IFRN">
+        </div>
+        <div class="form-group">
+          <label for="inputMetaDesc">Meta description SEO (até 160 caracteres)</label>
+          <input type="text" name="meta_description" id="inputMetaDesc" maxlength="160"
+                 value="{% if noticia_edit %}{{ noticia_edit.meta_description }}{% endif %}"
+                 placeholder="Descrição curta para Google e redes sociais">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputAltCapa">Texto alternativo da capa (acessibilidade)</label>
+          <input type="text" name="alt_capa" id="inputAltCapa" maxlength="200"
+                 value="{% if noticia_edit %}{{ noticia_edit.alt_capa }}{% endif %}"
+                 placeholder="Descreva a imagem para leitores de tela">
+        </div>
+        <div class="form-group">
+          <label for="inputLegendaCapa">Legenda da imagem de capa</label>
+          <input type="text" name="legenda_capa" id="inputLegendaCapa" maxlength="240"
+                 value="{% if noticia_edit %}{{ noticia_edit.legenda_capa }}{% endif %}"
+                 placeholder="Ex.: Alunas durante a oficina no laboratório">
+        </div>
+        <div class="form-group">
+          <label for="inputCreditosCapa">Créditos da foto</label>
+          <input type="text" name="creditos_capa" id="inputCreditosCapa" maxlength="160"
+                 value="{% if noticia_edit %}{{ noticia_edit.creditos_capa }}{% endif %}"
+                 placeholder="Ex.: Equipe de Divulgação AHD">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="inputGaleriaImagens">Galeria de fotos adicionais (opcional, até 10 fotos por envio)</label>
+        <input type="file" name="galeria_imagens" id="inputGaleriaImagens" accept="image/jpeg,image/png,image/webp" multiple style="padding:10px; background:#fff; border:1px solid #ccc; border-radius:8px; width:100%; box-sizing:border-box;">
+        <div class="form-row" style="margin-top:10px; margin-bottom:0;">
+          <div class="form-group">
+            <input type="text" name="galeria_legenda" maxlength="240" placeholder="Legenda das novas fotos (opcional)">
+          </div>
+          <div class="form-group">
+            <input type="text" name="galeria_creditos" maxlength="160" placeholder="Créditos das novas fotos (opcional)">
+          </div>
+        </div>
+      </div>
+    </details>
 
     <!-- BOTÕES DE AÇÃO -->
     <div class="form-actions">
@@ -556,6 +850,66 @@
     </div>
   </div>
 </form>
+
+{% if noticia_edit and noticia_edit.galeria.all %}
+<div class="panel-card">
+  <div class="panel-header">
+    <h3>Galeria desta notícia ({{ noticia_edit.galeria.count }})</h3>
+  </div>
+  <div class="galeria-painel-grid">
+    {% for foto in noticia_edit.galeria.all %}
+    <div class="galeria-painel-thumb">
+      <img src="{{ foto.imagem.url }}" alt="{{ foto.alt|default:noticia_edit.titulo }}" loading="lazy">
+      <form method="post" action="{% url 'excluir_imagem_noticia' foto.id %}" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="galeria-painel-del" title="Remover foto da galeria" aria-label="Remover foto da galeria">
+          <i class="ti ti-x"></i>
+        </button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- CATEGORIAS DE NOTÍCIAS -->
+<div class="panel-card">
+  <div class="panel-header">
+    <h3>Categorias de notícias</h3>
+    <button type="button" class="btn-nova-cat" id="btnNovaCategoria">
+      <i class="ti ti-plus"></i> Nova categoria
+    </button>
+  </div>
+
+  {% if categorias %}
+  <div class="categorias-grid">
+    {% for cat in categorias %}
+    <div class="categoria-chip">
+      <strong>{{ cat.nome }}</strong>
+      <span class="categoria-chip-count">{{ cat.total_noticias }}</span>
+      <button type="button"
+              class="categoria-chip-btn"
+              title="Renomear categoria"
+              aria-label="Renomear categoria"
+              data-edit-cat-url="{% url 'editar_categoria_noticia' cat.id %}"
+              data-edit-cat-nome="{{ cat.nome }}">
+        <i class="ti ti-pencil"></i>
+      </button>
+      <button type="button"
+              class="categoria-chip-btn del"
+              title="Excluir categoria"
+              aria-label="Excluir categoria"
+              data-del-cat-url="{% url 'excluir_categoria_noticia' cat.id %}"
+              data-del-cat-nome="{{ cat.nome }}">
+        <i class="ti ti-trash"></i>
+      </button>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="text-align: center; color: #666; padding: 12px 0;">Nenhuma categoria cadastrada.</p>
+  {% endif %}
+</div>
 
 <!-- NOTÍCIAS PUBLICADAS -->
 <div class="panel-card">
@@ -578,14 +932,27 @@
       <div class="noticia-item-info">
         <h4>{{ noticia.titulo }}</h4>
         <div class="noticia-item-meta">
-          <span class="noticia-cat-pill">{{ noticia.get_categoria_display }}</span>
+          <span class="noticia-cat-pill">{{ noticia.nome_categoria }}</span>
+          <span class="status-pill status-pill--{{ noticia.status }}">{{ noticia.get_status_display }}</span>
+          {% if noticia.destaque %}
+            <span class="destaque-badge-painel"><i class="ti ti-sparkles"></i> Destaque</span>
+          {% endif %}
           <span><i class="ti ti-calendar"></i> {{ noticia.data|date:"d/m/Y" }}</span>
-          {% if noticia.autor %}<span>&middot; {{ noticia.autor }}</span>{% endif %}
+          {% if noticia.autor %}<span>&middot; {{ noticia.nome_autor }}</span>{% endif %}
         </div>
       </div>
       <div class="noticia-item-actions">
-        <a href="{% url 'noticia_detalhe' noticia.pk %}" class="btn-icon-noticia" title="Ver notícia" aria-label="Ver notícia" target="_blank">
-          <i class="ti ti-external-link"></i>
+        <form method="post" action="{% url 'alternar_destaque_noticia' noticia.id %}" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit"
+                  class="btn-icon-noticia {% if noticia.destaque %}star-active{% endif %}"
+                  title="{% if noticia.destaque %}Remover do destaque{% else %}Marcar como destaque{% endif %}"
+                  aria-label="{% if noticia.destaque %}Remover do destaque{% else %}Marcar como destaque{% endif %}">
+            <i class="ti ti-star{% if noticia.destaque %}-filled{% endif %}"></i>
+          </button>
+        </form>
+        <a href="{{ noticia.get_absolute_url }}" class="btn-icon-noticia" title="{% if noticia.esta_publicada_publicamente %}Ver notícia{% else %}Pré-visualizar notícia{% endif %}" aria-label="Ver notícia" target="_blank">
+          <i class="ti ti-{% if noticia.esta_publicada_publicamente %}external-link{% else %}eye{% endif %}"></i>
         </a>
         <a href="{% url 'publicar_noticia' %}?editar={{ noticia.id }}" class="btn-icon-noticia" title="Editar notícia" aria-label="Editar notícia">
           <i class="ti ti-pencil"></i>
@@ -605,6 +972,43 @@
   {% else %}
   <p style="text-align: center; color: #666; padding: 20px 0;">Nenhuma notícia publicada ainda.</p>
   {% endif %}
+</div>
+
+<!-- Modal Criar / Renomear Categoria -->
+<div class="noticia-modal-backdrop" id="modalCategoria" role="dialog" aria-modal="true" aria-label="Categoria de notícia">
+  <div class="noticia-modal-box">
+    <h4 id="modalCatTitulo"><i class="ti ti-tag" style="color: var(--rosa, #981869);"></i> Nova categoria</h4>
+    <form method="post" id="formCategoria" action="{% url 'criar_categoria_noticia' %}">
+      {% csrf_token %}
+      <label for="inputNomeCategoria" style="margin-top: 12px;">Nome da categoria</label>
+      <input type="text"
+             id="inputNomeCategoria"
+             name="nome"
+             maxlength="80"
+             required
+             placeholder="Ex.: Robótica, Editais, Parcerias..."
+             style="margin-bottom: 18px;">
+      <div class="noticia-modal-footer">
+        <button type="button" class="btn-draft" id="btnCancelarCat">Cancelar</button>
+        <button type="submit" class="btn-submit"><i class="ti ti-check"></i> Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Excluir Categoria -->
+<div class="noticia-modal-backdrop" id="modalExcluirCategoria" role="dialog" aria-modal="true" aria-label="Excluir categoria">
+  <div class="noticia-modal-box">
+    <h4><i class="ti ti-trash" style="color: var(--rosa, #981869);"></i> Excluir categoria</h4>
+    <p>Tem certeza que deseja excluir a categoria <strong id="delCatNome"></strong>? As notícias já publicadas continuam salvas normalmente.</p>
+    <form method="post" id="formExcluirCategoria" action="">
+      {% csrf_token %}
+      <div class="noticia-modal-footer">
+        <button type="button" class="btn-draft" id="btnCancelarDelCat">Cancelar</button>
+        <button type="submit" class="btn-submit"><i class="ti ti-trash"></i> Excluir</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <!-- Modal Excluir Notícia -->
@@ -696,16 +1100,30 @@ document.addEventListener('DOMContentLoaded', function() {
     atualizarContador();
   }
 
+  document.getElementById('btnAddH2').addEventListener('click', function() {
+    const precisaQuebra = conteudoArea.selectionStart > 0 && conteudoArea.value[conteudoArea.selectionStart - 1] !== '\n';
+    inserirTexto((precisaQuebra ? '\n\n' : '') + '## ');
+  });
+  document.getElementById('btnAddBold').addEventListener('click', function() {
+    inserirTexto('**', '**');
+  });
+  document.getElementById('btnAddItalic').addEventListener('click', function() {
+    inserirTexto('*', '*');
+  });
   document.getElementById('btnAddBullet').addEventListener('click', function() {
     const precisaQuebra = conteudoArea.selectionStart > 0 && conteudoArea.value[conteudoArea.selectionStart - 1] !== '\n';
-    inserirTexto((precisaQuebra ? '\n' : '') + '• ');
+    inserirTexto((precisaQuebra ? '\n' : '') + '- ');
   });
   document.getElementById('btnAddNumber').addEventListener('click', function() {
     const precisaQuebra = conteudoArea.selectionStart > 0 && conteudoArea.value[conteudoArea.selectionStart - 1] !== '\n';
     inserirTexto((precisaQuebra ? '\n' : '') + '1. ');
   });
   document.getElementById('btnAddQuote').addEventListener('click', function() {
-    inserirTexto('“', '”');
+    const precisaQuebra = conteudoArea.selectionStart > 0 && conteudoArea.value[conteudoArea.selectionStart - 1] !== '\n';
+    inserirTexto((precisaQuebra ? '\n\n' : '') + '> ');
+  });
+  document.getElementById('btnAddLink').addEventListener('click', function() {
+    inserirTexto('[', '](https://)');
   });
 
   // Rascunho local (apenas para nova notícia)
@@ -771,9 +1189,58 @@ document.addEventListener('DOMContentLoaded', function() {
     btnConfDel.disabled = true;
     btnConfDel.innerHTML = '<i class="ti ti-loader"></i> Excluindo...';
   });
+  // Modais de Categoria (criar, renomear, excluir)
+  const modalCat = document.getElementById('modalCategoria');
+  const formCat = document.getElementById('formCategoria');
+  const modalCatTitulo = document.getElementById('modalCatTitulo');
+  const inputNomeCat = document.getElementById('inputNomeCategoria');
+  function fecharCat() { modalCat.classList.remove('open'); }
+
+  const btnNovaCat = document.getElementById('btnNovaCategoria');
+  if (btnNovaCat) {
+    btnNovaCat.addEventListener('click', function() {
+      formCat.action = "{% url 'criar_categoria_noticia' %}";
+      modalCatTitulo.innerHTML = '<i class="ti ti-tag" style="color: var(--rosa, #981869);"></i> Nova categoria';
+      inputNomeCat.value = '';
+      modalCat.classList.add('open');
+      setTimeout(function() { inputNomeCat.focus(); }, 50);
+    });
+  }
+  document.querySelectorAll('[data-edit-cat-url]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      formCat.action = btn.getAttribute('data-edit-cat-url');
+      modalCatTitulo.innerHTML = '<i class="ti ti-pencil" style="color: var(--azul, #336699);"></i> Renomear categoria';
+      inputNomeCat.value = btn.getAttribute('data-edit-cat-nome') || '';
+      modalCat.classList.add('open');
+      setTimeout(function() { inputNomeCat.focus(); }, 50);
+    });
+  });
+  document.getElementById('btnCancelarCat').addEventListener('click', fecharCat);
+  modalCat.addEventListener('click', function(e) { if (e.target === modalCat) fecharCat(); });
+
+  const modalDelCat = document.getElementById('modalExcluirCategoria');
+  const formDelCat = document.getElementById('formExcluirCategoria');
+  const delCatNome = document.getElementById('delCatNome');
+  function fecharDelCat() { modalDelCat.classList.remove('open'); }
+  document.querySelectorAll('[data-del-cat-url]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      formDelCat.action = btn.getAttribute('data-del-cat-url');
+      delCatNome.textContent = btn.getAttribute('data-del-cat-nome') || '';
+      modalDelCat.classList.add('open');
+    });
+  });
+  document.getElementById('btnCancelarDelCat').addEventListener('click', fecharDelCat);
+  modalDelCat.addEventListener('click', function(e) { if (e.target === modalDelCat) fecharDelCat(); });
+
   document.getElementById('btnCancelarDelNoticia').addEventListener('click', fecharDel);
   modalDel.addEventListener('click', function(e) { if (e.target === modalDel) fecharDel(); });
-  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') fecharDel(); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      fecharDel();
+      fecharCat();
+      fecharDelCat();
+    }
+  });
 });
 </script>
 {% endblock %}

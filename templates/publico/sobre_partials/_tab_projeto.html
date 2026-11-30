@@ -1,0 +1,268 @@
+{% load static %}
+<!-- ==========================================
+     ABA 1: O PROJETO
+     ========================================== -->
+<section
+  id="aba-projeto"
+  class="sobre-panel {% if aba_ativa == 'projeto' %}is-active{% endif %}"
+  role="tabpanel"
+  aria-labelledby="tab-projeto"
+  {% if aba_ativa != 'projeto' %}hidden{% endif %}
+>
+  <!-- 1. Apresentação Editorial (sem caixa pesada, respirando no fundo neutro como na Home) -->
+  <div class="sobre-proposito">
+    <div class="sobre-proposito-texto">
+      <span class="sobre-eyebrow">NOSSO PROPÓSITO</span>
+      <h2 class="sobre-section-title">Construindo novos caminhos através da tecnologia.</h2>
+      <p>
+        O <strong>Ampliando Horizontes Digitais</strong> é uma iniciativa institucional do
+        <strong>IFRN Campus Canguaretama</strong>, financiada pelo <strong>CNPq</strong> por meio da
+        <em>Chamada Nº 31/2023 &mdash; Meninas nas Ciências Exatas, Engenharias e Computação</em>.
+      </p>
+      <p>
+        Criado para fortalecer a permanência escolar e ampliar o acesso de meninas e jovens mulheres do
+        Litoral Sul Potiguar à ciência e à tecnologia, o projeto combina formação prática, mentoria
+        contínua e ambientes acolhedores de aprendizagem.
+      </p>
+      <ul class="sobre-checklist">
+        <li><i class="ti ti-circle-check" aria-hidden="true"></i> Mentoria aproximando estudantes, bolsistas e docentes do IFRN.</li>
+        <li><i class="ti ti-circle-check" aria-hidden="true"></i> Oficinas práticas de letramento digital, robótica educacional e pesquisa.</li>
+        <li><i class="ti ti-circle-check" aria-hidden="true"></i> Incentivo direto ao ingresso nas ciências exatas, engenharias e computação.</li>
+      </ul>
+    </div>
+
+    <figure class="sobre-proposito-media">
+      <img
+        src="{% static 'img/carrossel_3.webp' %}"
+        alt="Estudantes e docentes durante a entrega de certificados do projeto Ampliando Horizontes Digitais"
+        loading="lazy"
+      >
+      <figcaption>
+        <i class="ti ti-camera" aria-hidden="true"></i>
+        <span>Entrega de certificados &mdash; IFRN Campus Canguaretama</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- 2. Faixa arquitetônica única: Objetivo, Duração/Abrangência e Público-Alvo (sem duplicação e sem bordas coloridas) -->
+  <div class="sobre-block">
+    <div class="sobre-block-header">
+      <span class="sobre-eyebrow">ESTRUTURA DO PROJETO</span>
+      <h2 class="sobre-section-title">Objetivo, abrangência e público-alvo</h2>
+    </div>
+
+    <div class="sobre-pilares-strip">
+      <article class="sobre-pilar-col">
+        <div class="sobre-pilar-icon" aria-hidden="true">
+          <i class="ti ti-target"></i>
+        </div>
+        <h3>Objetivo geral</h3>
+        <p>
+          Apoiar meninas na conclusão do Ensino Fundamental II e no início do Ensino Médio, inserindo-as
+          na área de tecnologia por meio do letramento digital e da robótica educacional, estimulando o
+          interesse pelo ingresso nas ciências exatas, engenharias e computação.
+        </p>
+      </article>
+
+      <article class="sobre-pilar-col">
+        <div class="sobre-pilar-icon sobre-pilar-icon--azul" aria-hidden="true">
+          <i class="ti ti-calendar-event"></i>
+        </div>
+        <h3>Duração e abrangência</h3>
+        <p>
+          Ciclo institucional de <strong>3 anos</strong>, iniciado em {{ ano_inicio }}, executado pelo
+          IFRN Campus Canguaretama com fomento do CNPq (Chamada Nº 31/2023) e atuação voltada a estudantes
+          de escolas públicas do Litoral Sul Potiguar.
+        </p>
+      </article>
+
+      <article class="sobre-pilar-col">
+        <div class="sobre-pilar-icon sobre-pilar-icon--roxo" aria-hidden="true">
+          <i class="ti ti-users-group"></i>
+        </div>
+        <h3>Público-alvo</h3>
+        <p>
+          Meninas e jovens mulheres em transição do Ensino Fundamental II para o Ensino Médio &mdash; etapa
+          decisiva para a continuidade escolar, o fortalecimento da autoconfiança e o despertar para
+          carreiras científicas e tecnológicas.
+        </p>
+      </article>
+    </div>
+  </div>
+
+  <!-- 3. Desafios que queremos transformar (composição editorial aberta com filetes, sem excesso de cards) -->
+  <div class="sobre-block">
+    <div class="sobre-block-header">
+      <span class="sobre-eyebrow">POR QUE EXISTIMOS</span>
+      <h2 class="sobre-section-title">Desafios que queremos transformar</h2>
+      <p class="sobre-section-sub">
+        O projeto nasce atento às barreiras sociais e educacionais que ainda dificultam a permanência escolar
+        e o acesso de meninas às áreas de ciência e tecnologia na região.
+      </p>
+    </div>
+
+    <div class="sobre-desafios-editorial">
+      <article class="sobre-desafio-item">
+        <span class="sobre-desafio-num" aria-hidden="true">01</span>
+        <div>
+          <h3>Continuidade da educação básica</h3>
+          <p>
+            Muitas crianças e jovens ainda enfrentam barreiras socioeconômicas que dificultam a conclusão
+            da educação básica, especialmente em regiões com menor oferta de oportunidades formativas.
+          </p>
+        </div>
+      </article>
+
+      <article class="sobre-desafio-item">
+        <span class="sobre-desafio-num" aria-hidden="true">02</span>
+        <div>
+          <h3>Sobrecarga de responsabilidades familiares</h3>
+          <p>
+            Desde cedo, diversas meninas assumem tarefas domésticas e apoio ao sustento familiar, o que
+            reduz o tempo disponível para os estudos e para atividades extracurriculares.
+          </p>
+        </div>
+      </article>
+
+      <article class="sobre-desafio-item">
+        <span class="sobre-desafio-num" aria-hidden="true">03</span>
+        <div>
+          <h3>Maternidade na adolescência e permanência escolar</h3>
+          <p>
+            A maternidade precoce ainda representa um fator que dificulta a continuidade dos estudos para
+            adolescentes na região, exigindo redes de acolhimento e incentivo educacional.
+          </p>
+        </div>
+      </article>
+
+      <article class="sobre-desafio-item">
+        <span class="sobre-desafio-num" aria-hidden="true">04</span>
+        <div>
+          <h3>Evasão na transição escolar</h3>
+          <p>
+            A passagem do Ensino Fundamental II para o Ensino Médio é um dos períodos mais sensíveis ao
+            abandono escolar &mdash; momento em que a mentoria e o pertencimento fazem diferença real.
+          </p>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 4. Como o projeto atua (painel limpo sem subcards aninhados) -->
+  <div class="sobre-block sobre-atuacao-box">
+    <div class="sobre-atuacao-head">
+      <div>
+        <span class="sobre-eyebrow">DA OPORTUNIDADE À TRANSFORMAÇÃO</span>
+        <h2 class="sobre-section-title">Como o projeto atua na prática</h2>
+      </div>
+      <button type="button" class="sobre-link-tab" data-switch-tab="eixos">
+        Conhecer os 7 eixos temáticos <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="sobre-atuacao-grid">
+      <div class="sobre-atuacao-item">
+        <i class="ti ti-device-laptop" aria-hidden="true"></i>
+        <h3>Letramento digital e robótica</h3>
+        <p>Oficinas práticas para desenvolver autonomia digital, lógica de programação e montagem de robôs.</p>
+      </div>
+      <div class="sobre-atuacao-item">
+        <i class="ti ti-medal" aria-hidden="true"></i>
+        <h3>Olimpíadas e pesquisa</h3>
+        <p>Preparação para competições científicas como OBR e OBMEP e iniciação científica orientada.</p>
+      </div>
+      <div class="sobre-atuacao-item">
+        <i class="ti ti-heart-handshake" aria-hidden="true"></i>
+        <h3>Mentoria e protagonismo</h3>
+        <p>Acompanhamento próximo entre docentes, bolsistas e cursistas em encontros de formação integral.</p>
+      </div>
+      <div class="sobre-atuacao-item">
+        <i class="ti ti-school" aria-hidden="true"></i>
+        <h3>Vínculo com egressas</h3>
+        <p>Acompanhamento contínuo após os ciclos formativos, fortalecendo a permanência e novas conquistas.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Resultados Esperados (explicitamente diferenciados como metas previstas) -->
+  <div class="sobre-block sobre-metas-band">
+    <div class="sobre-metas-head">
+      <div>
+        <span class="sobre-eyebrow">IMPACTO PREVISTO</span>
+        <h2 class="sobre-section-title">O futuro que queremos construir</h2>
+        <p class="sobre-section-sub">
+          Indicadores planejados no projeto para o ciclo completo de 3 anos &mdash; representam
+          <strong>metas institucionais previstas</strong>, distintas dos cadastros já registrados no portal.
+        </p>
+      </div>
+      <span class="sobre-meta-disclaimer">
+        <i class="ti ti-flag" aria-hidden="true"></i>
+        Meta prevista &middot; 3 anos
+      </span>
+    </div>
+
+    <div class="sobre-metas-strip">
+      <article class="sobre-meta-col">
+        <div class="sobre-meta-valor counter" data-target="1500" data-suffix="">1.500</div>
+        <h3>Alunas capacitadas</h3>
+        <p>Estimativa de formação ao longo dos 3 anos de execução do projeto (&approx;500 estudantes por ano).</p>
+      </article>
+
+      <article class="sobre-meta-col">
+        <div class="sobre-meta-valor sobre-meta-valor--azul counter" data-target="40" data-suffix="+">40+</div>
+        <h3>Alunas bolsistas</h3>
+        <p>Participação ativa de estudantes bolsistas em atividades de mentoria, pesquisa e divulgação.</p>
+      </article>
+
+      <article class="sobre-meta-col">
+        <div class="sobre-meta-valor sobre-meta-valor--roxo counter" data-target="6" data-suffix="+">6+</div>
+        <h3>Eventos acadêmico-científicos</h3>
+        <p>Encontros planejados para integração comunitária, divulgação científica e formação em cidadania.</p>
+      </article>
+    </div>
+  </div>
+
+  <!-- 6. Apoio Institucional -->
+  <div class="sobre-block sobre-apoio-section">
+    <div class="sobre-block-header">
+      <span class="sobre-eyebrow">REALIZAÇÃO E FOMENTO</span>
+      <h2 class="sobre-section-title">Apoio institucional</h2>
+    </div>
+
+    <div class="sobre-apoio-grid">
+      <a
+        href="https://portal.ifrn.edu.br/campus/canguaretama/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="sobre-apoio-card"
+      >
+        <div class="sobre-apoio-logo">
+          <img src="{% static 'img/logo_IFRN.png' %}" alt="Logo do IFRN Campus Canguaretama" loading="lazy">
+        </div>
+        <div class="sobre-apoio-info">
+          <span class="sobre-apoio-label">Instituição executora</span>
+          <h3>IFRN Campus Canguaretama</h3>
+          <p>Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Norte.</p>
+        </div>
+        <i class="ti ti-external-link sobre-apoio-ext" aria-hidden="true"></i>
+      </a>
+
+      <a
+        href="https://www.gov.br/cnpq/pt-br"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="sobre-apoio-card"
+      >
+        <div class="sobre-apoio-logo">
+          <img src="{% static 'img/logo_cnpq.png' %}" alt="Logo do CNPq" loading="lazy">
+        </div>
+        <div class="sobre-apoio-info">
+          <span class="sobre-apoio-label">Órgão de fomento</span>
+          <h3>CNPq &mdash; Chamada Nº 31/2023</h3>
+          <p>Conselho Nacional de Desenvolvimento Científico e Tecnológico &mdash; Meninas nas Ciências Exatas, Engenharias e Computação.</p>
+        </div>
+        <i class="ti ti-external-link sobre-apoio-ext" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,1497 @@
+/* ============================================================
+   PÁGINA: CADASTRO (ONBOARDING EM 3 ETAPAS) & CONFIRMAÇÃO
+   Mesma família visual do Login (AuthLayout unificado)
+   ============================================================ */
+
+.cad-page {
+  --c-magenta: #951568;
+  --c-magenta-dark: #741052;
+  --c-magenta-soft: #F7E8F2;
+  --c-azul: #326596;
+  --c-azul-soft: #EBF3FA;
+  --c-roxo: #281B40;
+  --c-bg: #F7F5F9;
+  --c-surface: #FFFFFF;
+  --c-input-bg: #FAF9FC;
+  --c-border: rgba(40, 27, 64, 0.11);
+  --c-border-subtle: rgba(40, 27, 64, 0.07);
+  --c-text: #1F1F23;
+  --c-muted: #52525E;
+  --c-ok: #157347;
+  --c-ok-bg: #EAF7F0;
+  --c-warn: #B54708;
+  --c-warn-bg: #FEF6EE;
+  --c-error: #B42318;
+  --c-error-bg: #FEF3F2;
+  --c-error-border: rgba(180, 35, 24, 0.28);
+
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--c-text);
+  font-family: var(--fonte-corpo, 'Inter', sans-serif);
+  background:
+    radial-gradient(circle at 12% 14%, rgba(149, 21, 104, 0.055), transparent 36%),
+    radial-gradient(circle at 88% 82%, rgba(50, 101, 150, 0.065), transparent 38%),
+    var(--c-bg);
+  min-height: calc(100vh - 150px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 36px 24px 64px;
+}
+
+.cad-page *,
+.cad-page *::before,
+.cad-page *::after {
+  box-sizing: border-box;
+}
+
+.cad-page h3,
+.cad-page h4 {
+  font-family: var(--fonte-corpo, 'Inter', sans-serif);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Split-card arquitetônico (36% institucional / 64% formulário) */
+.cad-shell {
+  width: 100%;
+  max-width: 1160px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.37fr) minmax(0, 0.63fr);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  box-shadow: 0 22px 52px rgba(40, 27, 64, 0.11);
+}
+
+/* ------------------------------------------------------------
+   COLUNA ESQUERDA: APRESENTAÇÃO INSTITUCIONAL
+   ------------------------------------------------------------ */
+.cad-aside {
+  position: relative;
+  overflow: hidden;
+  padding: 40px 34px;
+  background: linear-gradient(150deg, #951568 0%, #56185a 46%, #281B40 82%, #22466e 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+}
+
+.cad-aside::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
+  pointer-events: none;
+}
+
+.cad-aside::after {
+  content: '';
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  right: -130px;
+  bottom: -150px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.cad-aside-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.cad-aside-kicker {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  margin-bottom: 18px;
+}
+
+.cad-aside-title {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  line-height: 1.12;
+  font-weight: 700;
+  margin: 0 0 14px;
+  color: #FFFFFF;
+}
+
+.cad-aside-title span {
+  color: #F3B8DE;
+}
+
+.cad-aside-desc {
+  font-size: 14.8px;
+  line-height: 1.64;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 28px;
+}
+
+/* Lista de como funciona o processo */
+.cad-process-box {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.cad-process-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #F3B8DE;
+  margin: 0 0 14px;
+}
+
+.cad-process-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cad-process-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 13.8px;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.cad-process-num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cad-aside-badges {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.cad-aside-badges span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.cad-aside-badges i {
+  color: #F3B8DE;
+}
+
+/* ------------------------------------------------------------
+   COLUNA DIREITA: ONBOARDING DO FORMULÁRIO
+   ------------------------------------------------------------ */
+.cad-main {
+  padding: 38px 42px 34px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cad-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.cad-header-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-magenta);
+  background: var(--c-magenta-soft);
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.cad-header-title {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  font-size: clamp(1.8rem, 2.4vw, 2.2rem);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 0 0 6px;
+}
+
+.cad-header-sub {
+  font-size: 14.8px;
+  color: var(--c-muted);
+  margin: 0;
+}
+
+.cad-header-login {
+  font-size: 13.5px;
+  color: var(--c-muted);
+  white-space: nowrap;
+  padding-top: 4px;
+}
+
+.cad-header-login a {
+  color: var(--c-magenta);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cad-header-login a:hover {
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------
+   STEPPER MODERNO + BARRA DE PROGRESSO
+   ------------------------------------------------------------ */
+.cad-stepper-wrap {
+  margin-bottom: 28px;
+}
+
+.cad-stepper {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cad-step-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--c-border);
+  background: var(--c-input-bg);
+  color: var(--c-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: default;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.cad-step-btn.is-active {
+  background: var(--c-magenta-soft);
+  border-color: rgba(149, 21, 104, 0.35);
+  color: var(--c-magenta);
+}
+
+.cad-step-btn.is-done {
+  background: #FFFFFF;
+  border-color: rgba(50, 101, 150, 0.3);
+  color: var(--c-azul);
+  cursor: pointer;
+}
+
+.cad-step-btn.is-done:hover {
+  background: var(--c-azul-soft);
+}
+
+.cad-step-btn:focus-visible {
+  outline: 2px solid var(--c-magenta);
+  outline-offset: 2px;
+}
+
+.cad-step-circle {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(40, 27, 64, 0.08);
+  color: var(--c-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cad-step-btn.is-active .cad-step-circle {
+  background: var(--c-magenta);
+  color: #FFFFFF;
+}
+
+.cad-step-btn.is-done .cad-step-circle {
+  background: var(--c-azul);
+  color: #FFFFFF;
+}
+
+.cad-step-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cad-step-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.8;
+  line-height: 1.1;
+}
+
+.cad-step-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cad-progress-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(40, 27, 64, 0.08);
+  overflow: hidden;
+}
+
+.cad-progress-fill {
+  height: 100%;
+  width: 33.333%;
+  border-radius: 999px;
+  background: var(--c-magenta);
+  transition: width 0.25s ease;
+}
+
+/* ------------------------------------------------------------
+   CONTEÚDO DAS ETAPAS E CAMPOS
+   ------------------------------------------------------------ */
+.cad-step-pane {
+  display: none;
+  animation: cadFade 0.22s ease;
+}
+
+.cad-step-pane.is-active {
+  display: block;
+}
+
+@keyframes cadFade {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cad-pane-head {
+  margin-bottom: 20px;
+}
+
+.cad-pane-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 0 0 4px;
+}
+
+.cad-pane-sub {
+  font-size: 14.5px;
+  color: var(--c-muted);
+  margin: 0;
+}
+
+.cad-required-note {
+  font-size: 13px;
+  color: var(--c-muted);
+  margin: 0 0 18px;
+}
+
+.cad-required {
+  color: var(--c-magenta);
+  font-weight: 700;
+}
+
+.cad-field {
+  margin-bottom: 18px;
+}
+
+.cad-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cad-label {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--c-text);
+  margin-bottom: 7px;
+}
+
+.cad-input {
+  width: 100%;
+  height: 48px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(40, 27, 64, 0.16);
+  background: var(--c-input-bg);
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--c-text);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.cad-input:hover {
+  border-color: rgba(40, 27, 64, 0.32);
+  background: #FFFFFF;
+}
+
+.cad-input:focus {
+  outline: none;
+  border-color: var(--c-magenta);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3.5px rgba(149, 21, 104, 0.13);
+}
+
+.cad-field.has-error .cad-input {
+  border-color: var(--c-error);
+  background: #FFFBFB;
+}
+
+.cad-hint {
+  margin: 6px 0 0;
+  font-size: 12.8px;
+  color: var(--c-muted);
+  line-height: 1.45;
+}
+
+.cad-field-error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-error);
+}
+
+.cad-field-error::before {
+  content: '• ';
+  font-weight: 700;
+}
+
+.cad-privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--c-azul-soft);
+  color: #1F4568;
+  font-size: 13.2px;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+.cad-privacy-note i {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ------------------------------------------------------------
+   ETAPA 2: MODALIDADE + 7 EIXOS + SUA SELEÇÃO
+   ------------------------------------------------------------ */
+.cad-fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 24px;
+}
+
+.cad-fieldset legend {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-text);
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.cad-modalidades-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cad-mod-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--c-border);
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cad-mod-card:hover {
+  border-color: rgba(149, 21, 104, 0.38);
+}
+
+.cad-mod-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.cad-mod-card:has(input:focus-visible) {
+  outline: 2px solid var(--c-magenta);
+  outline-offset: 2px;
+}
+
+.cad-mod-card.is-selected {
+  border-color: var(--c-magenta);
+  background: var(--c-magenta-soft);
+  box-shadow: 0 6px 16px rgba(149, 21, 104, 0.08);
+}
+
+.cad-mod-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--c-input-bg);
+  color: var(--c-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+}
+
+.cad-mod-card.is-selected .cad-mod-icon {
+  background: var(--c-magenta);
+  color: #FFFFFF;
+}
+
+.cad-mod-body strong {
+  display: block;
+  font-size: 15.5px;
+  color: var(--c-text);
+  margin-bottom: 3px;
+}
+
+.cad-mod-body span {
+  display: block;
+  font-size: 13.2px;
+  color: var(--c-muted);
+  line-height: 1.45;
+}
+
+.cad-mod-check {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(40, 27, 64, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: transparent;
+}
+
+.cad-mod-card.is-selected .cad-mod-check {
+  background: var(--c-magenta);
+  border-color: var(--c-magenta);
+  color: #FFFFFF;
+}
+
+/* Cabeçalho dos eixos + contador */
+.cad-eixos-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.cad-eixos-head legend {
+  margin-bottom: 0;
+}
+
+.cad-eixos-counter {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--c-input-bg);
+  border: 1px solid var(--c-border);
+  color: var(--c-muted);
+}
+
+.cad-eixos-counter.is-full {
+  background: var(--c-magenta-soft);
+  border-color: rgba(149, 21, 104, 0.28);
+  color: var(--c-magenta);
+}
+
+.cad-eixos-hint {
+  font-size: 13.5px;
+  color: var(--c-muted);
+  margin: 0 0 14px;
+}
+
+.cad-eixos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.cad-eixo-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--c-border);
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+}
+
+.cad-eixo-card--wide {
+  grid-column: 1 / -1;
+}
+
+.cad-eixo-card--wide .cad-eixo-desc {
+  max-width: 58ch;
+}
+
+.cad-eixo-card:hover:not(.is-locked) {
+  border-color: rgba(149, 21, 104, 0.36);
+}
+
+.cad-eixo-card input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.cad-eixo-card:has(input:focus-visible) {
+  outline: 2px solid var(--c-magenta);
+  outline-offset: 2px;
+}
+
+.cad-eixo-card.is-primary {
+  border-color: var(--c-magenta);
+  background: var(--c-magenta-soft);
+}
+
+.cad-eixo-card.is-secondary {
+  border-color: var(--c-azul);
+  background: var(--c-azul-soft);
+}
+
+.cad-eixo-card.is-locked {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.cad-eixo-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--c-input-bg);
+  color: var(--c-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+}
+
+.cad-eixo-card.is-primary .cad-eixo-icon {
+  background: var(--c-magenta);
+  color: #FFFFFF;
+}
+
+.cad-eixo-card.is-secondary .cad-eixo-icon {
+  background: var(--c-azul);
+  color: #FFFFFF;
+}
+
+.cad-eixo-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cad-eixo-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.cad-eixo-name {
+  font-size: 14.2px;
+  font-weight: 700;
+  color: var(--c-text);
+  line-height: 1.25;
+}
+
+.cad-eixo-code {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-muted);
+  opacity: 0.75;
+}
+
+.cad-eixo-desc {
+  font-size: 12.6px;
+  color: var(--c-muted);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.cad-eixo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.cad-eixo-badge--primary {
+  background: var(--c-magenta);
+  color: #FFFFFF;
+}
+
+.cad-eixo-badge--secondary {
+  background: var(--c-azul);
+  color: #FFFFFF;
+}
+
+/* Painel Sua seleção */
+.cad-selecao-box {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--c-input-bg);
+  border: 1px solid var(--c-border);
+}
+
+.cad-selecao-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.cad-selecao-head h4 {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 0;
+}
+
+.cad-invert-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(149, 21, 104, 0.28);
+  background: #FFFFFF;
+  color: var(--c-magenta);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cad-invert-btn:hover {
+  background: var(--c-magenta-soft);
+}
+
+.cad-selecao-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cad-selecao-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--c-border-subtle);
+  font-size: 13.8px;
+}
+
+.cad-selecao-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cad-selecao-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.cad-selecao-pill--p {
+  background: var(--c-magenta-soft);
+  color: var(--c-magenta);
+}
+
+.cad-selecao-pill--s {
+  background: var(--c-azul-soft);
+  color: var(--c-azul);
+}
+
+.cad-remove-btn {
+  border: none;
+  background: transparent;
+  color: var(--c-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.cad-remove-btn:hover {
+  color: var(--c-error);
+  background: var(--c-error-bg);
+}
+
+.cad-limit-note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--c-muted);
+}
+
+/* ------------------------------------------------------------
+   ETAPA 3: CREDENCIAIS, SENHA, REVISÃO, TERMOS E APROVAÇÃO
+   ------------------------------------------------------------ */
+.cad-section-group {
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--c-border-subtle);
+}
+
+.cad-section-group:last-of-type {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cad-group-title {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--c-magenta);
+  margin: 0 0 14px;
+}
+
+.cad-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cad-password-wrap .cad-input {
+  padding-right: 48px;
+}
+
+.cad-toggle-pass {
+  position: absolute;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--c-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.cad-toggle-pass:hover {
+  color: var(--c-magenta);
+  background: var(--c-magenta-soft);
+}
+
+.cad-pass-meter {
+  margin-top: 9px;
+}
+
+.cad-pass-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(40, 27, 64, 0.09);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.cad-pass-bar-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.cad-pass-bar-fill.is-weak { width: 33%; background: var(--c-error); }
+.cad-pass-bar-fill.is-medium { width: 66%; background: var(--c-warn); }
+.cad-pass-bar-fill.is-ok { width: 100%; background: var(--c-ok); }
+
+.cad-pass-status {
+  font-size: 12.8px;
+  color: var(--c-muted);
+  margin: 0;
+}
+
+.cad-pass-status.is-weak { color: var(--c-error); }
+.cad-pass-status.is-medium { color: var(--c-warn); }
+.cad-pass-status.is-ok { color: var(--c-ok); }
+
+/* Revisão das informações (painel unificado sem cards duplicados) */
+.cad-review-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 14px;
+  background: var(--c-input-bg);
+  border: 1px solid var(--c-border);
+  overflow: hidden;
+}
+
+.cad-review-col {
+  padding: 16px 18px;
+}
+
+.cad-review-col + .cad-review-col {
+  border-left: 1px solid var(--c-border-subtle);
+}
+
+.cad-review-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cad-review-card-head h4 {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 0;
+}
+
+.cad-edit-link {
+  border: none;
+  background: transparent;
+  color: var(--c-magenta);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.cad-edit-link:hover {
+  background: var(--c-magenta-soft);
+}
+
+.cad-review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13.2px;
+  color: var(--c-muted);
+}
+
+.cad-review-list strong {
+  color: var(--c-text);
+}
+
+/* Termos e autorização condicional de responsável */
+.cad-check-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--c-border);
+  background: #FFFFFF;
+  font-size: 13.8px;
+  color: var(--c-text);
+  line-height: 1.52;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.cad-check-box input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--c-magenta);
+}
+
+.cad-check-box a {
+  color: var(--c-magenta);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.cad-check-box--minor {
+  background: var(--c-warn-bg);
+  border-color: rgba(181, 71, 8, 0.25);
+}
+
+.cad-minor-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--c-warn);
+  margin-bottom: 4px;
+}
+
+/* O que acontece depois */
+.cad-after-box {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--c-azul-soft);
+  border: 1px solid rgba(50, 101, 150, 0.2);
+  margin-top: 16px;
+}
+
+.cad-after-box h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1F4568;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cad-after-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  font-size: 13.2px;
+  color: #244768;
+}
+
+.cad-after-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.cad-after-list i {
+  color: var(--c-azul);
+  font-size: 16px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+/* Alerta geral de validação do wizard */
+.cad-alert-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--c-error-bg);
+  border: 1px solid var(--c-error-border);
+  color: var(--c-error);
+  font-size: 14px;
+  font-weight: 500;
+  margin: 18px 0 0;
+}
+
+.cad-alert-error[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   RODAPÉ DE NAVEGAÇÃO DO FORMULÁRIO
+   ------------------------------------------------------------ */
+.cad-footer-nav {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--c-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cad-step-counter {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--c-muted);
+}
+
+.cad-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cad-btn {
+  min-height: 46px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.cad-btn[hidden] {
+  display: none;
+}
+
+.cad-btn-secondary {
+  border: 1.5px solid var(--c-border);
+  background: #FFFFFF;
+  color: var(--c-text);
+}
+
+.cad-btn-secondary:hover {
+  background: var(--c-input-bg);
+  border-color: rgba(40, 27, 64, 0.28);
+}
+
+.cad-btn-primary {
+  border: none;
+  background: var(--c-magenta);
+  color: #FFFFFF;
+}
+
+.cad-btn-primary:hover:not(:disabled) {
+  background: var(--c-magenta-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(149, 21, 104, 0.24);
+}
+
+.cad-btn-primary:disabled {
+  opacity: 0.78;
+  cursor: wait;
+}
+
+.cad-spinner {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  animation: cadSpin 0.7s linear infinite;
+}
+
+@keyframes cadSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ------------------------------------------------------------
+   TELA DE CONFIRMAÇÃO (cadastro_enviado.html)
+   ------------------------------------------------------------ */
+.cad-success-card {
+  width: 100%;
+  max-width: 600px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 22px;
+  padding: 44px 40px;
+  box-shadow: 0 20px 48px rgba(40, 27, 64, 0.09);
+  text-align: center;
+}
+
+.cad-success-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: var(--c-ok-bg);
+  color: var(--c-ok);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+
+.cad-success-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--c-magenta-soft);
+  color: var(--c-magenta);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.cad-success-title {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  font-size: clamp(1.8rem, 2.8vw, 2.3rem);
+  color: var(--c-text);
+  margin: 0 0 10px;
+}
+
+.cad-success-desc {
+  font-size: 15.5px;
+  color: var(--c-muted);
+  margin: 0 auto 26px;
+  max-width: 46ch;
+}
+
+.cad-success-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.cad-success-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--c-input-bg);
+  border: 1px solid var(--c-border-subtle);
+  font-size: 14px;
+  color: var(--c-muted);
+}
+
+.cad-success-steps strong {
+  color: var(--c-text);
+}
+
+.cad-success-num {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c-magenta);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cad-success-steps li.is-done .cad-success-num {
+  background: var(--c-ok);
+}
+
+.cad-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.cad-success-actions a {
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------
+   RESPONSIVIDADE
+   ------------------------------------------------------------ */
+@media (max-width: 980px) {
+  .cad-page {
+    padding: 24px 16px 48px;
+  }
+
+  .cad-shell {
+    grid-template-columns: 1fr;
+    max-width: 680px;
+  }
+
+  /* Formulário primeiro no tablet/mobile */
+  .cad-main {
+    order: 1;
+    padding: 30px 26px 28px;
+  }
+
+  .cad-aside {
+    order: 2;
+    padding: 26px 24px;
+  }
+
+  .cad-process-box {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cad-main {
+    padding: 24px 18px 24px;
+  }
+
+  .cad-row-2,
+  .cad-modalidades-grid,
+  .cad-eixos-grid,
+  .cad-review-panel,
+  .cad-after-list {
+    grid-template-columns: 1fr;
+  }
+
+  .cad-review-col + .cad-review-col {
+    border-left: none;
+    border-top: 1px solid var(--c-border-subtle);
+  }
+
+  .cad-stepper {
+    display: flex;
+    gap: 8px;
+  }
+
+  .cad-stepper li {
+    flex: 0 0 auto;
+  }
+
+  .cad-stepper li:has(.cad-step-btn.is-active) {
+    flex: 1 1 auto;
+  }
+
+  .cad-step-btn {
+    padding: 9px 11px;
+    justify-content: center;
+  }
+
+  .cad-step-btn:not(.is-active) .cad-step-meta {
+    display: none;
+  }
+
+  .cad-step-btn.is-active .cad-step-kicker {
+    display: none;
+  }
+
+  .cad-footer-nav {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .cad-nav-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .cad-nav-actions .cad-btn {
+    flex: 1;
+  }
+
+  .cad-step-counter {
+    text-align: center;
+  }
+
+  .cad-success-card {
+    padding: 32px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cad-step-pane,
+  .cad-spinner {
+    animation: none;
+  }
+  .cad-progress-fill,
+  .cad-btn {
+    transition: none;
+  }
+}

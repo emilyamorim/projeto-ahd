@@ -1,0 +1,56 @@
+<!-- ==========================================
+     ABA 2: EIXOS TEMÁTICOS
+     ========================================== -->
+<section
+  id="aba-eixos"
+  class="sobre-panel {% if aba_ativa == 'eixos' %}is-active{% endif %}"
+  role="tabpanel"
+  aria-labelledby="tab-eixos"
+  {% if aba_ativa != 'eixos' %}hidden{% endif %}
+>
+  <div class="sobre-block-header">
+    <span class="sobre-eyebrow">NOSSAS ÁREAS DE ATUAÇÃO</span>
+    <h2 class="sobre-section-title">Sete eixos, múltiplas possibilidades</h2>
+    <p class="sobre-section-sub">
+      As atividades do Ampliando Horizontes Digitais são organizadas em sete eixos temáticos complementares
+      que integram aprendizagem prática, pesquisa, mentoria e divulgação científica.
+    </p>
+  </div>
+
+  <div class="sobre-eixos-grid">
+    {% for eixo in eixos_sobre %}
+    <article class="sobre-eixo-card {% if forloop.last %}sobre-eixo-card--wide{% endif %}">
+      <div class="sobre-eixo-main">
+        <div class="sobre-eixo-top">
+          <div class="sobre-eixo-badge-row">
+            <span class="sobre-eixo-num">Eixo {{ eixo.codigo }}</span>
+            {% if eixo.foco %}
+            <span class="sobre-eixo-foco">{{ eixo.foco }}</span>
+            {% endif %}
+          </div>
+          <div class="sobre-eixo-icon" aria-hidden="true">
+            <i class="ti {{ eixo.icone }}"></i>
+          </div>
+        </div>
+
+        <div class="sobre-eixo-body">
+          <h3>{{ eixo.nome }}</h3>
+          <p>{{ eixo.descricao }}</p>
+        </div>
+      </div>
+
+      <div class="sobre-eixo-footer">
+        {% if eixo.id %}
+        <a href="{% url 'historico' %}?eixo={{ eixo.id }}" class="sobre-eixo-link">
+          Ver participantes deste eixo <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </a>
+        {% else %}
+        <a href="{% url 'historico' %}" class="sobre-eixo-link">
+          Conhecer participantes <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>

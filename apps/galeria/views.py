@@ -4,12 +4,14 @@ import os
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from config.media_utils import otimizar_imagem_upload, validar_imagem_real
 from .forms import UploadFotoForm
 from .models import Album, Foto
 
@@ -64,6 +66,10 @@ def enviar_foto(request):
         if arquivo.size > TAMANHO_MAXIMO:
             messages.warning(request, f'"{arquivo.name}" foi ignorada: maior que 5MB.')
             continue
+        valida, erro_img = validar_imagem_real(arquivo)
+        if not valida:
+            messages.warning(request, f'"{arquivo.name}" foi ignorada: {erro_img}')
+            continue
 
         if titulo_base:
             nome_exibicao = f"{titulo_base} ({idx})" if total_arquivos > 1 else titulo_base
@@ -71,10 +77,11 @@ def enviar_foto(request):
             stem = os.path.splitext(arquivo.name)[0].replace("_", " ").replace("-", " ").strip()
             nome_exibicao = stem or (album.nome if album else "Foto do projeto")
 
+        arquivo_otimizado = otimizar_imagem_upload(arquivo, max_lado=1280, qualidade=82)
         Foto.objects.create(
             usuario=request.user,
             album=album,
-            imagem=arquivo,
+            imagem=arquivo_otimizado,
             nome_original=nome_exibicao[:255],
             # Fotos da coordenação e da equipe de divulgação já entram publicadas
             aprovada=request.user.pode_gerenciar_divulgacao(),
@@ -82,6 +89,7 @@ def enviar_foto(request):
         enviados += 1
 
     if enviados:
+        cache.delete("home_dados_publicos")
         if request.user.pode_gerenciar_divulgacao():
             messages.success(request, f"{enviados} foto(s) publicada(s) com sucesso.")
         else:
@@ -104,6 +112,7 @@ def excluir_foto(request, foto_id):
         except Exception:
             logger.warning("Erro ao remover arquivo da foto %s do armazenamento", foto_id, exc_info=True)
     foto.delete()
+    cache.delete("home_dados_publicos")
     messages.success(request, "Foto excluída.")
     return redirect("minhas_fotos")
 
@@ -233,6 +242,7 @@ def moderar_foto(request, foto_id):
         foto.recusada = False
         foto.motivo_recusa = ''
         foto.save(update_fields=['nome_original', 'album', 'aprovada', 'recusada', 'motivo_recusa'])
+        cache.delete('home_dados_publicos')
         messages.success(request, 'Foto aprovada e publicada na galeria.')
     elif request.POST.get('acao') == 'recusar':
         motivo = request.POST.get('motivo', '').strip()
@@ -240,6 +250,7 @@ def moderar_foto(request, foto_id):
         foto.recusada = True
         foto.motivo_recusa = motivo
         foto.save(update_fields=['aprovada', 'recusada', 'motivo_recusa'])
+        cache.delete('home_dados_publicos')
         if foto.usuario.email:
             fotos_url = request.build_absolute_uri(reverse('minhas_fotos'))
             corpo = render_to_string('auth/email_foto_recusada.txt', {
@@ -267,23 +278,205 @@ def moderar_foto(request, foto_id):
 
 
 def fotos_publicas_view(request):
-    """Galeria pública: somente fotos aprovadas, agrupadas por álbum. Aceita busca ?q= e ordem ?ordem=antigas."""
+    """Galeria institucional pública: somente fotos aprovadas, com busca sem acento, filtros, álbuns e API JSON."""
+    from urllib.parse import urlencode
+    from django.http import JsonResponse
+    from apps.conteudo.formatting import normalizar_busca
+
     busca = request.GET.get('q', '').strip()
-    ordem = request.GET.get('ordem', 'recentes')
-    fotos = Foto.objects.filter(aprovada=True)
-    if busca:
-        from django.db.models import Q
-        fotos = fotos.filter(Q(nome_original__icontains=busca) | Q(album__nome__icontains=busca))
-    fotos = fotos.order_by('enviado_em' if ordem == 'antigas' else '-enviado_em')
+    ordem = request.GET.get('ordem', 'recentes').strip()
+    if ordem not in ('recentes', 'antigas', 'alfabetica'):
+        ordem = 'recentes'
+    album_filtro = request.GET.get('album', '').strip()
+    ano_filtro = request.GET.get('ano', '').strip()
+    modo = request.GET.get('modo', 'albuns').strip()
+    if modo not in ('albuns', 'fotos'):
+        modo = 'albuns'
+
+    fotos_base = (
+        Foto.objects.filter(aprovada=True)
+        .exclude(imagem='')
+        .select_related('album', 'usuario')
+    )
+    total_fotos_acervo = fotos_base.count()
+
+    todos_albuns = list(
+        Album.objects
+        .filter(fotos__aprovada=True)
+        .distinct()
+        .order_by('nome')
+    )
+    anos_disponiveis = sorted(
+        {d.year for d in fotos_base.dates('enviado_em', 'year')},
+        reverse=True,
+    )
+
+    qs = fotos_base
+    if album_filtro.isdigit():
+        qs = qs.filter(album_id=int(album_filtro))
+    if ano_filtro.isdigit():
+        qs = qs.filter(enviado_em__year=int(ano_filtro))
+
+    if ordem == 'antigas':
+        qs = qs.order_by('enviado_em')
+    elif ordem == 'alfabetica':
+        qs = qs.order_by('nome_original', '-enviado_em')
+    else:
+        qs = qs.order_by('-enviado_em')
+
+    lista_fotos = list(qs)
+
+    # Busca tolerante a acentuação em título da foto e nome do álbum (nunca em dados privados)
+    termo_norm = normalizar_busca(busca)
+    if termo_norm:
+        termos = [t for t in termo_norm.split() if t]
+        filtradas = []
+        for f in lista_fotos:
+            alvo = normalizar_busca(' '.join(filter(None, [
+                f.nome_original,
+                f.album.nome if f.album_id else '',
+            ])))
+            if all(t in alvo for t in termos):
+                filtradas.append(f)
+        lista_fotos = filtradas
 
     grupos = {}
     soltas = []
-    for f in fotos.select_related('album', 'usuario'):
+    for f in lista_fotos:
         if f.album_id:
             grupos.setdefault(f.album, []).append(f)
         else:
             soltas.append(f)
-    albuns = [{'album': a, 'fotos': fs} for a, fs in grupos.items()]
+
+    albuns = []
+    for album_obj, fs in grupos.items():
+        albuns.append({
+            'album': album_obj,
+            'fotos': fs,
+            'capa': fs[0],
+            'total_fotos': len(fs),
+            'ultima_data': fs[0].enviado_em,
+        })
+
+    if ordem == 'alfabetica':
+        albuns.sort(key=lambda item: item['album'].nome.lower())
+
+    filtros_ativos = bool(busca or album_filtro or ano_filtro or ordem != 'recentes')
+
+    # Destaque apenas quando há 2+ álbuns, modo álbuns e sem filtros ativos
+    album_destaque = None
+    albuns_grade = albuns
+    if modo == 'albuns' and not filtros_ativos and len(albuns) >= 2:
+        album_destaque = albuns[0]
+        albuns_grade = albuns[1:]
+
+    params_volta = {}
+    if busca:
+        params_volta['q'] = busca
+    if album_filtro:
+        params_volta['album'] = album_filtro
+    if ano_filtro:
+        params_volta['ano'] = ano_filtro
+    if ordem != 'recentes':
+        params_volta['ordem'] = ordem
+    if modo != 'albuns':
+        params_volta['modo'] = modo
+    voltar_query = urlencode(params_volta)
+
+    is_json = (
+        request.GET.get('formato') == 'json'
+        or request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    )
+    if is_json:
+        conteudo_html = render_to_string(
+            'publico/galeria_partials/_conteudo_galeria.html',
+            {
+                'album_destaque': album_destaque,
+                'albuns': albuns,
+                'albuns_grade': albuns_grade,
+                'soltas': soltas,
+                'todas_fotos': lista_fotos,
+                'modo': modo,
+                'voltar_query': voltar_query,
+            },
+            request=request,
+        )
+        return JsonResponse({
+            'conteudo_html': conteudo_html,
+            'total_albuns': len(albuns),
+            'total_fotos': len(lista_fotos),
+            'total_acervo': total_fotos_acervo,
+            'filtros_ativos': filtros_ativos,
+        })
+
     return render(request, 'publico/fotos.html', {
-        'albuns': albuns, 'soltas': soltas, 'busca': busca, 'ordem': ordem,
+        'album_destaque': album_destaque,
+        'albuns': albuns,
+        'albuns_grade': albuns_grade,
+        'soltas': soltas,
+        'todas_fotos': lista_fotos,
+        'todos_albuns': todos_albuns,
+        'anos_disponiveis': anos_disponiveis,
+        'album_filtro': album_filtro,
+        'ano_filtro': ano_filtro,
+        'busca': busca,
+        'ordem': ordem,
+        'modo': modo,
+        'filtros_ativos': filtros_ativos,
+        'total_fotos_acervo': total_fotos_acervo,
+        'total_fotos_filtradas': len(lista_fotos),
+        'voltar_query': voltar_query,
+    })
+
+
+def album_detalhe_view(request, album_id):
+    """Página individual de álbum público: exibe somente fotos aprovadas e retorna 404 se não houver."""
+    from urllib.parse import urlencode
+    from django.http import Http404
+
+    album = get_object_or_404(Album, id=album_id)
+    fotos = list(
+        Foto.objects.filter(album=album, aprovada=True)
+        .exclude(imagem='')
+        .select_related('usuario')
+        .order_by('-enviado_em')
+    )
+    if not fotos:
+        raise Http404('Álbum não encontrado ou sem fotografias públicas.')
+
+    outros_albuns_qs = (
+        Album.objects
+        .filter(fotos__aprovada=True)
+        .exclude(id=album.id)
+        .distinct()
+        .order_by('-id')[:3]
+    )
+    albuns_relacionados = []
+    for outro in outros_albuns_qs:
+        capa = Foto.objects.filter(album=outro, aprovada=True).exclude(imagem='').order_by('-enviado_em').first()
+        total = Foto.objects.filter(album=outro, aprovada=True).exclude(imagem='').count()
+        if capa:
+            albuns_relacionados.append({
+                'album': outro,
+                'capa': capa,
+                'total_fotos': total,
+                'ultima_data': capa.enviado_em,
+            })
+
+    params_volta = {}
+    for k in ('q', 'album', 'ano', 'ordem', 'modo'):
+        v = request.GET.get(k, '').strip()
+        if v and not (k == 'ordem' and v == 'recentes') and not (k == 'modo' and v == 'albuns'):
+            params_volta[k] = v
+    voltar_url = reverse('fotos')
+    if params_volta:
+        voltar_url = f"{voltar_url}?{urlencode(params_volta)}"
+
+    return render(request, 'publico/album_detalhe.html', {
+        'album': album,
+        'fotos': fotos,
+        'capa': fotos[0],
+        'albuns_relacionados': albuns_relacionados,
+        'voltar_url': voltar_url,
+        'url_absoluta': request.build_absolute_uri(reverse('album_detalhe', kwargs={'album_id': album.id})),
     })

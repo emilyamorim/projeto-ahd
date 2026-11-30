@@ -21,7 +21,7 @@ urlpatterns = [
     # P01 — Página inicial do site
     path(
         "",
-        TemplateView.as_view(template_name="publico/home.html"),
+        views.home_view,
         name="home",
     ),
 
@@ -42,6 +42,16 @@ urlpatterns = [
         "sobre/",
         views.sobre_view,
         name="sobre",
+    ),
+    path(
+        "privacidade/",
+        TemplateView.as_view(template_name="publico/privacidade.html"),
+        name="privacidade",
+    ),
+    path(
+        "termos/",
+        TemplateView.as_view(template_name="publico/termos.html"),
+        name="termos",
     ),
 
     # P06 — Perfil público de uma aluna específica
@@ -88,9 +98,10 @@ urlpatterns = [
     # A03 — Recuperação de senha por e-mail (4 etapas)
     path(
         "redefinir-senha/",
-        auth_views.PasswordResetView.as_view(
+        views.CustomPasswordResetView.as_view(
             template_name="auth/redefinir_senha.html",
             email_template_name="auth/email_redefinir_senha.txt",
+            html_email_template_name="auth/email_redefinir_senha.html",
             subject_template_name="auth/email_redefinir_senha_assunto.txt",
             success_url=reverse_lazy("redefinir_senha_enviado"),
         ),
@@ -98,12 +109,12 @@ urlpatterns = [
     ),
     path(
         "redefinir-senha/enviado/",
-        TemplateView.as_view(template_name="auth/redefinir_senha_enviado.html"),
+        views.redefinir_senha_enviado_view,
         name="redefinir_senha_enviado",
     ),
     path(
         "redefinir-senha/<uidb64>/<token>/",
-        auth_views.PasswordResetConfirmView.as_view(
+        views.CustomPasswordResetConfirmView.as_view(
             template_name="auth/redefinir_senha_confirmar.html",
             success_url=reverse_lazy("redefinir_senha_concluido"),
         ),

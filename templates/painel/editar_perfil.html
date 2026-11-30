@@ -1,288 +1,239 @@
 {% extends "painel/base_painel.html" %}
 {% load static %}
 
-{% block title %}Meu Perfil - Ampliando Horizontes Digitais{% endblock %}
-
+{% block title %}Meu perfil | Painel da Coordenação{% endblock %}
 {% block nav_perfil %}active{% endblock %}
 
-{% block extra_painel_css %}
-<style>
-  .perfil-foto-box {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    padding-bottom: 28px;
-    margin-bottom: 28px;
-    border-bottom: 1px dashed #ddd;
-  }
-  .perfil-avatar {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #fdf0f4, #f6dbe8);
-    color: var(--rosa, #981869);
-    border: 3px solid var(--rosa, #981869);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 40px;
-    font-weight: 700;
-    flex-shrink: 0;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 6px 20px rgba(152, 24, 105, 0.15);
-    transition: transform 0.2s;
-  }
-  .perfil-avatar:hover { transform: scale(1.03); }
-  .perfil-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .perfil-avatar .avatar-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(152, 24, 105, 0.8);
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    gap: 4px;
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-  .perfil-avatar .avatar-overlay i { font-size: 26px; }
-  .perfil-avatar:hover .avatar-overlay { opacity: 1; }
-  .perfil-foto-acoes { display: flex; gap: 10px; margin-top: 12px; flex-wrap: nowrap; max-width: 320px; }
-  .dash-form .perfil-foto-acoes .btn-sm-primary,
-  .dash-form .perfil-foto-acoes .btn-sm-outline {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1 1 0;
-    height: 38px;
-    padding: 0 14px;
-    margin: 0;
-    box-sizing: border-box;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-  }
-  .dash-form .perfil-foto-acoes label.btn-sm-primary { color: #fff; }
-  .photo-info .foto-erro {
-    display: none;
-    align-items: center;
-    gap: 6px;
-    margin-top: 10px;
-    font-size: 13px;
-    color: #c0392b;
-  }
-  .photo-info .foto-erro.visivel { display: flex; animation: fadeErro 0.2s ease; }
-  @keyframes fadeErro { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-  .perfil-foto-acoes .btn-sm-outline.danger { color: #c0392b; border-color: #e6b0aa; }
-  .perfil-foto-acoes .btn-sm-outline.danger:hover { background: #fdecea; }
-  .form-acoes {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 8px;
-  }
-  .form-acoes a { text-decoration: none; }
-  .hint { font-size: 12px; color: #888; margin-top: 6px; }
-  .alerta {
-    padding: 12px 16px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    font-size: 14px;
-  }
-  .alerta.success { background: #eaf7ef; color: #1e7a46; border: 1px solid #bfe5cd; }
-  .alerta.error { background: #fdecea; color: #a93226; border: 1px solid #f5c6c0; }
-  @media (max-width: 640px) {
-    .perfil-foto-box { flex-direction: column; text-align: center; }
-    .perfil-foto-acoes { justify-content: center; }
-    .dash-form .form-row { flex-direction: column; }
-  }
-</style>
-{% endblock %}
-
 {% block dashboard_content %}
-<div class="panel-card">
-  <div class="panel-header">
-    <h3>Meu perfil</h3>
-    <a href="{% url 'perfil_professor' user.id %}" class="btn-sm-outline" style="text-decoration:none;">
-      <i class="ti ti-eye"></i> Ver perfil público
-    </a>
+<header class="painel-page-header">
+  <div>
+    <div class="painel-breadcrumb">
+      <span>Painel</span>
+      <span aria-hidden="true">/</span>
+      <strong>Meu perfil</strong>
+    </div>
+    <h1 class="painel-page-title">Meu perfil</h1>
+    <p class="painel-page-sub">
+      Atualize sua apresentação profissional exibida na página Sobre e no seu perfil público docente.
+    </p>
   </div>
 
+  <a href="{% url 'perfil_professor' user.id %}" target="_blank" rel="noopener noreferrer" class="p-btn p-btn-outline">
+    <i class="ti ti-external-link" aria-hidden="true"></i> Ver perfil público
+  </a>
+</header>
 
-  <form class="dash-form" method="POST" enctype="multipart/form-data" id="form-editar-perfil">
-    {% csrf_token %}
-    <input type="hidden" name="remover_foto" id="remover_foto" value="0">
+<form method="post" enctype="multipart/form-data" id="form-editar-perfil-aluna">
+  {% csrf_token %}
+  <input type="hidden" name="remover_foto" id="remover_foto" value="0">
 
-    <div class="perfil-foto-box">
-      <label class="perfil-avatar" for="foto_perfil" id="avatar-preview" title="Alterar foto">
+  <!-- SEÇÃO 1: FOTOGRAFIA -->
+  <section class="aluna-section" aria-labelledby="prof-foto-title">
+    <div class="aluna-section-head">
+      <div>
+        <h2 id="prof-foto-title" class="aluna-section-title">
+          <i class="ti ti-camera" aria-hidden="true"></i> Fotografia de perfil
+        </h2>
+        <p class="aluna-section-desc">Exibida no seu perfil público e na seção Nosso time da página Sobre.</p>
+      </div>
+      <span class="aluna-vis-tag aluna-vis-tag--publico">
+        <i class="ti ti-world" aria-hidden="true"></i> Público
+      </span>
+    </div>
+
+    <div class="aluna-photo-row">
+      <label class="aluna-avatar-edit" for="foto_perfil" id="avatar-preview" title="Alterar fotografia">
         {% if user.foto_perfil %}
-          <img src="{{ user.foto_perfil.url }}" alt="Foto de {{ user.get_full_name }}" id="avatar-img">
+          <img
+            src="{{ user.foto_perfil.url }}"
+            alt="Foto de {{ user.get_full_name|default:user.username }}"
+            class="aluna-avatar-circle"
+            id="avatar-img"
+            onerror="this.hidden=true; document.getElementById('avatar-iniciais').hidden=false;"
+          >
+          <span class="aluna-avatar-initials" id="avatar-iniciais" hidden aria-hidden="true">
+            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+          </span>
         {% else %}
-          <span id="avatar-iniciais">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+          <span class="aluna-avatar-initials" id="avatar-iniciais" aria-hidden="true">
+            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+          </span>
         {% endif %}
-        <span class="avatar-overlay"><i class="ti ti-camera"></i>Alterar</span>
+        <span class="aluna-avatar-cam" aria-hidden="true"><i class="ti ti-camera"></i></span>
       </label>
+
       <input type="file" name="foto_perfil" id="foto_perfil" accept="image/jpeg,image/png,image/webp" hidden>
 
-      <div class="photo-info">
-        <h4>Foto de perfil</h4>
-        <p>Exibida no seu perfil público e na equipe do projeto.</p>
-        <div class="perfil-foto-acoes">
-          <label for="foto_perfil" class="btn-sm-primary" id="btn-escolher-foto" title="JPG, PNG ou WEBP, até 5 MB">
-            <i class="ti ti-upload"></i> Escolher foto
+      <div class="aluna-photo-actions">
+        <div class="aluna-photo-btns">
+          <label for="foto_perfil" class="aluna-btn-photo">
+            <i class="ti ti-upload" aria-hidden="true"></i> Alterar fotografia
           </label>
-          {% if user.foto_perfil %}
-            <button type="button" class="btn-sm-outline danger" id="btn-remover-foto">
-              <i class="ti ti-trash"></i> Remover
-            </button>
-          {% endif %}
+          <button type="button" class="aluna-btn-remove" id="btn-remover-foto" {% if not user.foto_perfil %}hidden{% endif %}>
+            <i class="ti ti-trash" aria-hidden="true"></i> Remover fotografia
+          </button>
         </div>
-        <p class="foto-erro" id="foto-erro" role="alert"><i class="ti ti-alert-circle"></i> <span></span></p>
-      </div>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label for="first_name">Nome</label>
-        <input type="text" name="first_name" id="first_name" value="{{ user.first_name }}" required>
-      </div>
-      <div class="form-group">
-        <label for="last_name">Sobrenome</label>
-        <input type="text" name="last_name" id="last_name" value="{{ user.last_name }}">
-      </div>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label for="email">E-mail</label>
-        <input type="email" id="email" value="{{ user.email }}" readonly>
-        <p class="hint">O e-mail é usado no login e não pode ser alterado aqui.</p>
-      </div>
-      <div class="form-group">
-        <label for="cidade">Campus / Cidade</label>
-        <input type="text" name="cidade" id="cidade" value="{{ user.cidade }}" placeholder="Ex.: Campus Canguaretama">
-      </div>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label for="cargo">Cargo / Função no Projeto</label>
-        <input type="text" name="cargo" id="cargo" value="{{ user.cargo }}" placeholder="Ex.: Professora Coordenadora, Coordenadora de Robótica">
-      </div>
-      <div class="form-group">
-        <label for="instituicao">Instituição</label>
-        <input type="text" name="instituicao" id="instituicao" value="{{ user.instituicao }}" placeholder="Ex.: IFRN - Campus Canguaretama">
-      </div>
-    </div>
-
-    <div class="form-group" style="margin-bottom: 24px;">
-      <label for="bio">Biografia / Apresentação Pública</label>
-      <textarea name="bio" id="bio" rows="4" placeholder="Escreva um breve resumo sobre sua trajetória acadêmica, áreas de pesquisa e atuação no projeto Ampliando Horizontes Digitais...">{{ user.bio }}</textarea>
-      <p class="hint">Esse texto será exibido no seu perfil público e na página Sobre do projeto.</p>
-    </div>
-
-    <div style="border-top: 1px solid #eee; padding-top: 20px; margin-top: 24px; margin-bottom: 24px;">
-      <h4 style="margin: 0 0 16px 0; font-size: 16px; color: #2c3e50; display: flex; align-items: center; gap: 8px;">
-        <i class="ti ti-link" style="color: var(--azul, #336699);"></i> Links e Redes Acadêmicas
-      </h4>
-      <div class="form-row">
-        <div class="form-group">
-          <label for="link_lattes"><i class="ti ti-certificate"></i> Currículo Lattes (URL)</label>
-          <input type="url" name="link_lattes" id="link_lattes" value="{{ user.link_lattes }}" placeholder="http://lattes.cnpq.br/...">
+        <p class="aluna-photo-meta">Formatos aceitos: <strong>JPG, PNG ou WEBP</strong> (máximo de 5 MB).</p>
+        <div class="aluna-photo-selected" id="foto-info-dinamica" hidden aria-live="polite">
+          <i class="ti ti-circle-check" aria-hidden="true"></i>
+          <span id="foto-info-texto"></span>
         </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label for="link_github"><i class="ti ti-brand-github"></i> GitHub (URL)</label>
-          <input type="url" name="link_github" id="link_github" value="{{ user.link_github }}" placeholder="https://github.com/...">
-        </div>
-        <div class="form-group">
-          <label for="link_instagram"><i class="ti ti-brand-instagram"></i> Instagram (URL)</label>
-          <input type="url" name="link_instagram" id="link_instagram" value="{{ user.link_instagram }}" placeholder="https://instagram.com/...">
+        <div class="aluna-photo-err" id="foto-erro" role="alert" hidden>
+          <i class="ti ti-alert-circle" aria-hidden="true"></i>
+          <span id="foto-erro-texto"></span>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="form-acoes">
-      <a href="{% url 'painel' %}" class="btn-sm-outline">Cancelar</a>
-      <button type="submit" class="btn-sm-primary" id="btn-salvar-perfil">
-        <i class="ti ti-device-floppy"></i> Salvar alterações
+  <!-- SEÇÃO 2: IDENTIFICAÇÃO E ATUAÇÃO INSTITUCIONAL -->
+  <section class="aluna-section" aria-labelledby="prof-id-title">
+    <div class="aluna-section-head">
+      <div>
+        <h2 id="prof-id-title" class="aluna-section-title">
+          <i class="ti ti-id" aria-hidden="true"></i> Identificação profissional
+        </h2>
+        <p class="aluna-section-desc">A descrição de cargo é pública e não altera suas permissões administrativas.</p>
+      </div>
+    </div>
+
+    <div class="aluna-grid-2">
+      <div class="aluna-field">
+        <label for="first_name" class="aluna-label">Nome *</label>
+        <input type="text" name="first_name" id="first_name" class="aluna-input" value="{{ user.first_name }}" required>
+      </div>
+      <div class="aluna-field">
+        <label for="last_name" class="aluna-label">Sobrenome</label>
+        <input type="text" name="last_name" id="last_name" class="aluna-input" value="{{ user.last_name }}">
+      </div>
+    </div>
+
+    <div class="aluna-grid-2">
+      <div class="aluna-field">
+        <label for="cargo" class="aluna-label">Cargo / função no projeto</label>
+        <input type="text" name="cargo" id="cargo" class="aluna-input" value="{{ user.cargo }}" placeholder="Ex.: Professora coordenadora">
+      </div>
+      <div class="aluna-field">
+        <label for="instituicao" class="aluna-label">Instituição</label>
+        <input type="text" name="instituicao" id="instituicao" class="aluna-input" value="{{ user.instituicao }}" placeholder="Ex.: IFRN - Campus Canguaretama">
+      </div>
+    </div>
+
+    <div class="aluna-field" style="margin-top:18px; margin-bottom:0;">
+      <label for="cidade" class="aluna-label">Campus / cidade</label>
+      <input type="text" name="cidade" id="cidade" class="aluna-input" value="{{ user.cidade }}" placeholder="Ex.: Canguaretama">
+    </div>
+  </section>
+
+  <!-- SEÇÃO 3: APRESENTAÇÃO ACADÊMICA -->
+  <section class="aluna-section" aria-labelledby="prof-bio-title">
+    <div class="aluna-section-head">
+      <div>
+        <h2 id="prof-bio-title" class="aluna-section-title">
+          <i class="ti ti-sparkles" aria-hidden="true"></i> Apresentação acadêmica
+        </h2>
+        <p class="aluna-section-desc">Resumo da sua trajetória acadêmica, áreas de pesquisa e atuação no projeto.</p>
+      </div>
+      <span class="aluna-vis-tag aluna-vis-tag--publico">
+        <i class="ti ti-world" aria-hidden="true"></i> Público
+      </span>
+    </div>
+
+    <div class="aluna-field" style="margin-bottom:0;">
+      <label for="bio" class="aluna-label">Biografia</label>
+      <textarea name="bio" id="bio" class="aluna-textarea" maxlength="1000" rows="4" placeholder="Descreva brevemente sua atuação acadêmica e no projeto...">{{ user.bio }}</textarea>
+      <div class="aluna-bio-toolbar">
+        <span id="bioCount" class="aluna-bio-count" aria-live="polite">0 / 1.000 caracteres</span>
+        <button type="button" id="btnBioPreview" class="aluna-preview-toggle" aria-expanded="false" aria-controls="bioPreviewBox">
+          <i class="ti ti-eye" aria-hidden="true"></i> Ver prévia
+        </button>
+      </div>
+      <div id="bioPreviewBox" class="aluna-bio-preview" hidden>
+        <span class="aluna-bio-preview-tag">Prévia local &mdash; salve para atualizar seu perfil</span>
+        <p id="bioPreviewText" class="aluna-bio-preview-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 4: REDES ACADÊMICAS -->
+  <section class="aluna-section" aria-labelledby="prof-links-title">
+    <div class="aluna-section-head">
+      <div>
+        <h2 id="prof-links-title" class="aluna-section-title">
+          <i class="ti ti-link" aria-hidden="true"></i> Redes acadêmicas e portfólio
+        </h2>
+        <p class="aluna-section-desc">Links opcionais exibidos no seu perfil público docente.</p>
+      </div>
+    </div>
+
+    <div class="aluna-grid-3">
+      <div class="aluna-field">
+        <div class="aluna-label-row">
+          <label for="link_lattes" class="aluna-label"><i class="ti ti-file-certificate" aria-hidden="true"></i> Currículo Lattes</label>
+          <span class="aluna-opt-tag">Opcional</span>
+        </div>
+        <input type="url" name="link_lattes" id="link_lattes" class="aluna-input" value="{{ user.link_lattes }}" placeholder="http://lattes.cnpq.br/...">
+      </div>
+
+      <div class="aluna-field">
+        <div class="aluna-label-row">
+          <label for="link_github" class="aluna-label"><i class="ti ti-brand-github" aria-hidden="true"></i> GitHub</label>
+          <span class="aluna-opt-tag">Opcional</span>
+        </div>
+        <input type="url" name="link_github" id="link_github" class="aluna-input" value="{{ user.link_github }}" placeholder="https://github.com/...">
+      </div>
+
+      <div class="aluna-field">
+        <div class="aluna-label-row">
+          <label for="link_instagram" class="aluna-label"><i class="ti ti-brand-instagram" aria-hidden="true"></i> Instagram</label>
+          <span class="aluna-opt-tag">Opcional</span>
+        </div>
+        <input type="url" name="link_instagram" id="link_instagram" class="aluna-input" value="{{ user.link_instagram }}" placeholder="https://instagram.com/...">
+      </div>
+    </div>
+    <p id="socialUrlError" class="aluna-photo-err" role="alert" hidden></p>
+  </section>
+
+  <!-- SEÇÃO 5: CONTA -->
+  <section class="aluna-section" aria-labelledby="prof-conta-title">
+    <div class="aluna-section-head">
+      <div>
+        <h2 id="prof-conta-title" class="aluna-section-title">
+          <i class="ti ti-shield-lock" aria-hidden="true"></i> Informações da conta
+        </h2>
+      </div>
+      <span class="aluna-vis-tag aluna-vis-tag--privado">
+        <i class="ti ti-lock" aria-hidden="true"></i> Acesso
+      </span>
+    </div>
+
+    <div class="aluna-account-row">
+      <div>
+        <p class="aluna-account-email">{{ user.email }}</p>
+        <p class="aluna-account-note">E-mail de autenticação da conta ({{ user.get_tipo_display }}).</p>
+      </div>
+      <a href="{% url 'redefinir_senha' %}" class="aluna-account-link">
+        <i class="ti ti-key" aria-hidden="true"></i> Redefinir senha
+      </a>
+    </div>
+  </section>
+
+  <!-- BARRA INTELIGENTE DE SALVAMENTO (REUTILIZADA) -->
+  <div class="aluna-save-bar" id="alunaSaveBar">
+    <div class="aluna-save-status" id="alunaSaveStatus" aria-live="polite">
+      <i class="ti ti-circle-check" aria-hidden="true"></i> Informações atualizadas.
+    </div>
+    <div class="aluna-save-actions">
+      <button type="button" class="aluna-btn-discard" id="btn-descartar-perfil" disabled>Descartar alterações</button>
+      <button type="submit" class="aluna-btn-save" id="btn-salvar-perfil" disabled>
+        <i class="ti ti-device-floppy" aria-hidden="true"></i>
+        <span>Salvar alterações</span>
       </button>
     </div>
-  </form>
-</div>
+  </div>
+</form>
+{% endblock %}
 
-<script>
-  (function () {
-    const input = document.getElementById('foto_perfil');
-    const preview = document.getElementById('avatar-preview');
-    const remover = document.getElementById('remover_foto');
-    const btnRemover = document.getElementById('btn-remover-foto');
-
-    function mostrarImagem(src) {
-      let img = document.getElementById('avatar-img');
-      const iniciais = document.getElementById('avatar-iniciais');
-      if (iniciais) iniciais.remove();
-      if (!img) {
-        img = document.createElement('img');
-        img.id = 'avatar-img';
-        preview.prepend(img);
-      }
-      img.src = src;
-    }
-
-    const erro = document.getElementById('foto-erro');
-    const tiposAceitos = ['image/jpeg', 'image/png', 'image/webp'];
-
-    function mostrarErro(msg) {
-      erro.querySelector('span').textContent = msg;
-      erro.classList.add('visivel');
-    }
-
-    input.addEventListener('change', function () {
-      const file = input.files[0];
-      erro.classList.remove('visivel');
-      if (!file) return;
-      if (!tiposAceitos.includes(file.type)) {
-        mostrarErro('Formato não suportado. Use JPG, PNG ou WEBP.');
-        input.value = '';
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        mostrarErro('Imagem muito grande. O limite é 5 MB.');
-        input.value = '';
-        return;
-      }
-      remover.value = '0';
-      mostrarImagem(URL.createObjectURL(file));
-    });
-
-    if (btnRemover) {
-      btnRemover.addEventListener('click', function () {
-        remover.value = '1';
-        input.value = '';
-        const img = document.getElementById('avatar-img');
-        if (img) img.remove();
-        if (!document.getElementById('avatar-iniciais')) {
-          const span = document.createElement('span');
-          span.id = 'avatar-iniciais';
-          span.textContent = '{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}';
-          preview.prepend(span);
-        }
-        btnRemover.style.display = 'none';
-      });
-    }
-  })();
-</script>
+{% block extra_js %}
+<script src="{% static 'js/meu_perfil.js' %}?v=2"></script>
 {% endblock %}

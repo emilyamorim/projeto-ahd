@@ -1,0 +1,170 @@
+<!-- ==========================================
+     ABA 3: NOSSO TIME
+     ========================================== -->
+<section
+  id="aba-time"
+  class="sobre-panel {% if aba_ativa == 'time' %}is-active{% endif %}"
+  role="tabpanel"
+  aria-labelledby="tab-time"
+  {% if aba_ativa != 'time' %}hidden{% endif %}
+>
+  <div class="sobre-block-header">
+    <span class="sobre-eyebrow">QUEM FAZ ACONTECER</span>
+    <h2 class="sobre-section-title">Pessoas que transformam possibilidades</h2>
+    <p class="sobre-section-sub">
+      Docentes do IFRN Campus Canguaretama e estudantes bolsistas que conduzem a coordenação,
+      as oficinas, a mentoria e a divulgação do projeto.
+    </p>
+  </div>
+
+  <!-- Coordenação Geral em destaque -->
+  {% if coordenadora %}
+  <div class="sobre-coord-destaque">
+    <div class="sobre-coord-avatar">
+      {% if coordenadora.conta and coordenadora.conta.foto_perfil %}
+        <img
+          src="{{ coordenadora.conta.foto_perfil.url }}"
+          alt="Foto de {{ coordenadora.nome }}"
+          loading="lazy"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        >
+        <span class="sobre-avatar-fallback" style="display:none;" aria-hidden="true">{{ coordenadora.iniciais }}</span>
+      {% else %}
+        <span class="sobre-avatar-fallback" aria-hidden="true">{{ coordenadora.iniciais }}</span>
+      {% endif %}
+    </div>
+
+    <div class="sobre-coord-info">
+      <span class="sobre-coord-pill">Coordenação Geral</span>
+      <h3>
+        {% if coordenadora.conta %}
+          <a href="{% url 'perfil_professor' coordenadora.conta.pk %}">{{ coordenadora.nome }}</a>
+        {% else %}
+          {{ coordenadora.nome }}
+        {% endif %}
+      </h3>
+      <p class="sobre-coord-role">{{ coordenadora.cargo }} &middot; IFRN Campus Canguaretama</p>
+      <div class="sobre-coord-actions">
+        <a href="mailto:{{ coordenadora.email }}" class="sobre-email-link">
+          <i class="ti ti-mail" aria-hidden="true"></i> {{ coordenadora.email }}
+        </a>
+        {% if coordenadora.conta %}
+        <a href="{% url 'perfil_professor' coordenadora.conta.pk %}" class="sobre-perfil-link">
+          Ver perfil institucional <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Professores coordenadores e colaboradores -->
+  {% if equipe_demais %}
+  <div class="sobre-subblock">
+    <h3 class="sobre-sub-title">Professores coordenadores e colaboradores</h3>
+    <div class="sobre-time-grid">
+      {% for membro in equipe_demais %}
+      <article class="sobre-time-card">
+        <div class="sobre-time-avatar">
+          {% if membro.conta and membro.conta.foto_perfil %}
+            <img
+              src="{{ membro.conta.foto_perfil.url }}"
+              alt="Foto de {{ membro.nome }}"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            >
+            <span class="sobre-avatar-fallback" style="display:none;" aria-hidden="true">{{ membro.iniciais }}</span>
+          {% else %}
+            <span class="sobre-avatar-fallback" aria-hidden="true">{{ membro.iniciais }}</span>
+          {% endif %}
+        </div>
+
+        <h4 class="sobre-time-name">
+          {% if membro.conta %}
+            <a href="{% url 'perfil_professor' membro.conta.pk %}">{{ membro.nome }}</a>
+          {% else %}
+            {{ membro.nome }}
+          {% endif %}
+        </h4>
+        <p class="sobre-time-role">{{ membro.cargo }}</p>
+
+        <div class="sobre-time-footer">
+          <a href="mailto:{{ membro.email }}" class="sobre-email-link">
+            <i class="ti ti-mail" aria-hidden="true"></i> {{ membro.email }}
+          </a>
+          {% if membro.conta %}
+          <a href="{% url 'perfil_professor' membro.conta.pk %}" class="sobre-perfil-link-sm">
+            Ver perfil <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          </a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Alunas Bolsistas 2026 -->
+  <div class="sobre-subblock sobre-bolsistas-section">
+    <div class="sobre-bolsistas-header">
+      <div>
+        <span class="sobre-eyebrow">PROTAGONISMO ESTUDANTIL</span>
+        <h3 class="sobre-sub-title">Alunas bolsistas 2026 &mdash; {{ total_bolsistas_lista }} bolsistas</h3>
+      </div>
+
+      <div class="sobre-bolsistas-controls">
+        <div class="sobre-search-wrap">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <label for="searchBolsistas" class="sr-only">Buscar bolsista por nome</label>
+          <input
+            type="search"
+            id="searchBolsistas"
+            placeholder="Buscar bolsista por nome..."
+            autocomplete="off"
+          >
+        </div>
+        <a href="{% url 'historico' %}?tipo=bolsista" class="sobre-btn-outline-sm">
+          Ver perfis completos <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+
+    <p id="bolsistasSearchStatus" class="sobre-search-status" aria-live="polite" hidden></p>
+
+    <div class="sobre-bolsistas-grupos" id="bolsistasGrupos">
+      {% for grupo in bolsistas_grupos %}
+      <div class="sobre-bolsistas-grupo" data-grupo-eixo="{{ grupo.codigo }}">
+        <div class="sobre-grupo-tag sobre-grupo-tag--{{ grupo.tom }}">
+          <i class="ti {{ grupo.icone }}" aria-hidden="true"></i>
+          <span>{{ grupo.titulo }} (Eixo {{ grupo.codigo }})</span>
+          <span class="sobre-grupo-count">{{ grupo.total }}</span>
+        </div>
+
+        <div class="sobre-bolsistas-grid">
+          {% for aluna in grupo.alunas %}
+            {% if aluna.perfil_pk %}
+            <a
+              href="{% url 'perfil_aluna' aluna.perfil_pk %}"
+              class="sobre-bolsista-card sobre-bolsista-card--link"
+              data-bolsista-nome="{{ aluna.nome|lower }}"
+            >
+              <span>{{ aluna.nome }}</span>
+              <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+            </a>
+            {% else %}
+            <div class="sobre-bolsista-card" data-bolsista-nome="{{ aluna.nome|lower }}">
+              <span>{{ aluna.nome }}</span>
+            </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div id="bolsistasEmptyState" class="sobre-empty-search" hidden>
+      <i class="ti ti-search-off" aria-hidden="true"></i>
+      <p>Nenhuma bolsista encontrada com esse nome.</p>
+    </div>
+  </div>
+</section>

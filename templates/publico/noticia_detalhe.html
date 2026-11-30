@@ -1,32 +1,265 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static noticias_tags %}
 
-{% block title %}{{ noticia.titulo }} - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}{{ noticia.titulo }} — Notícias | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}{{ noticia.meta_description_exibicao }}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ url_absoluta }}">{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ noticia.titulo }}{% endblock %}
+{% block og_description %}{{ noticia.meta_description_exibicao }}{% endblock %}
+{% block og_url %}{{ url_absoluta }}{% endblock %}
+{% block og_image %}{% if noticia.imagem_capa %}{{ request.scheme }}://{{ request.get_host }}{{ noticia.imagem_capa.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo_simbolo.png' %}{% endif %}{% endblock %}
+{% block twitter_card %}{% if noticia.imagem_capa %}summary_large_image{% else %}summary{% endif %}{% endblock %}
+
+{% block extra_head %}
+  <meta property="article:published_time" content="{{ noticia.data|date:'Y-m-d' }}">
+  {% if noticia.atualizado_em %}
+  <meta property="article:modified_time" content="{{ noticia.atualizado_em|date:'c' }}">
+  {% endif %}
+  <meta property="article:section" content="{{ noticia.nome_categoria }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    "headline": "{{ noticia.titulo|escapejs }}",
+    "description": "{{ noticia.meta_description_exibicao|escapejs }}",
+    "datePublished": "{{ noticia.data|date:'Y-m-d' }}",
+    "dateModified": "{{ noticia.atualizado_em|date:'c' }}",
+    "articleSection": "{{ noticia.nome_categoria|escapejs }}",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "{{ url_absoluta|escapejs }}"
+    },
+    {% if noticia.imagem_capa %}
+    "image": ["{{ request.scheme }}://{{ request.get_host }}{{ noticia.imagem_capa.url }}"],
+    {% endif %}
+    "author": {
+      "@type": "Person",
+      "name": "{{ noticia.nome_autor|escapejs }}"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Ampliando Horizontes Digitais — IFRN Campus Canguaretama",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo_simbolo.png' %}"
+      }
+    }
+  }
+  </script>
+{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/noticias.css' %}">
-<style>
-  .noticia-artigo { max-width: 780px; margin: 0 auto; padding: 48px 24px 80px; }
-  .noticia-artigo .voltar { color: var(--azul, #336699); text-decoration: none; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; margin-bottom: 24px; }
-  .noticia-artigo h1 { font-size: 34px; line-height: 1.2; margin: 12px 0; }
-  .noticia-artigo .meta { color: #777; font-size: 14px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 24px; }
-  .noticia-artigo .capa { width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; margin-bottom: 28px; }
-  .noticia-artigo .corpo { font-size: 17px; line-height: 1.75; color: #333; white-space: pre-line; }
-</style>
+<link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
-<article class="noticia-artigo">
-  <a href="{% url 'noticias' %}" class="voltar"><i class="ti ti-arrow-left"></i> Todas as notícias</a>
-  <span class="card-tag tag-rosa">{{ noticia.get_categoria_display }}</span>
-  <h1>{{ noticia.titulo }}</h1>
-  <div class="meta">
-    <span><i class="ti ti-calendar"></i> {{ noticia.data|date:"d \d\e F \d\e Y" }}</span>
-    {% if noticia.autor %}<span><i class="ti ti-user"></i> {{ noticia.autor }}</span>{% endif %}
+<div class="artigo-page">
+
+  {% if not artigo_curto %}
+  <div class="reading-progress-track" aria-hidden="true">
+    <div class="reading-progress-bar" id="readingProgressBar"></div>
   </div>
-  {% if noticia.imagem_capa %}
-    <img class="capa" src="{{ noticia.imagem_capa.url }}" alt="{{ noticia.titulo }}">
   {% endif %}
-  <div class="corpo">{{ noticia.conteudo }}</div>
-</article>
+
+  {% if modo_preview %}
+  <div class="artigo-preview-banner" role="status">
+    <i class="ti ti-eye" aria-hidden="true"></i>
+    <strong>Modo de pré-visualização:</strong> esta notícia está com status
+    <strong>{{ noticia.get_status_display }}</strong> e ainda não está visível ao público geral.
+    <a href="{% url 'publicar_noticia' %}?editar={{ noticia.id }}" style="color:#F3D9E9; margin-left:10px; font-weight:700;">Editar no painel</a>
+  </div>
+  {% endif %}
+
+  <div class="artigo-container">
+
+    <!-- Breadcrumb -->
+    <nav class="artigo-breadcrumb" aria-label="Caminho de navegação">
+      <a href="{% url 'home' %}">Início</a>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <a href="{{ voltar_url }}">Notícias</a>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <a href="{% url 'noticias' %}?categoria={{ noticia.slug_categoria }}">{{ noticia.nome_categoria }}</a>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span class="crumb-current" aria-current="page">{{ noticia.titulo }}</span>
+    </nav>
+
+    <!-- Artigo Principal -->
+    <article class="artigo-card-principal" id="artigoConteudo">
+      <header class="artigo-header">
+        <a href="{% url 'noticias' %}?categoria={{ noticia.slug_categoria }}" class="noticia-badge" style="text-decoration:none;">
+          {{ noticia.nome_categoria }}
+        </a>
+
+        <h1 class="artigo-titulo">{{ noticia.titulo }}</h1>
+
+        {% if noticia.subtitulo %}
+          <p class="artigo-subtitulo">{{ noticia.subtitulo }}</p>
+        {% elif noticia.resumo %}
+          <p class="artigo-subtitulo">{{ noticia.resumo }}</p>
+        {% endif %}
+
+        <div class="artigo-meta-row">
+          <div class="artigo-autor-box">
+            <div class="artigo-autor-avatar" aria-hidden="true">
+              {% if noticia.autor and noticia.autor.foto_perfil %}
+                <img src="{{ noticia.autor.foto_perfil.url }}" alt="">
+              {% else %}
+                {{ noticia.nome_autor|slice:":1"|upper }}
+              {% endif %}
+            </div>
+            <div>
+              <span class="artigo-autor-nome">{{ noticia.nome_autor }}</span>
+              <div class="artigo-datas">
+                <time datetime="{{ noticia.data|date:'Y-m-d' }}">
+                  <i class="ti ti-calendar" aria-hidden="true"></i>
+                  {{ noticia.data|date:"d \d\e F \d\e Y" }}
+                </time>
+                <span aria-hidden="true">&middot;</span>
+                <span><i class="ti ti-clock" aria-hidden="true"></i> {{ noticia.tempo_leitura }} min de leitura</span>
+                {% if noticia.foi_atualizada %}
+                  <span aria-hidden="true">&middot;</span>
+                  <span>Atualizada em {{ noticia.atualizado_em|date:"d/m/Y" }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% include "publico/noticias_partials/_share_buttons.html" %}
+        </div>
+      </header>
+
+      {% if noticia.imagem_capa %}
+      <figure class="artigo-capa-figure">
+        <div class="artigo-capa-wrap">
+          <img
+            src="{{ noticia.imagem_capa.url }}"
+            alt="{{ noticia.alt_capa|default:noticia.titulo }}"
+            loading="eager"
+            decoding="async"
+          >
+        </div>
+        {% if noticia.legenda_capa or noticia.creditos_capa %}
+        <figcaption class="artigo-capa-caption">
+          <span>{{ noticia.legenda_capa }}</span>
+          {% if noticia.creditos_capa %}
+            <span class="artigo-capa-creditos">Créditos: {{ noticia.creditos_capa }}</span>
+          {% endif %}
+        </figcaption>
+        {% endif %}
+      </figure>
+      {% endif %}
+
+      <div class="artigo-corpo">
+        {{ noticia.conteudo|render_noticia }}
+      </div>
+
+      {% if galeria_fotos %}
+      <section class="artigo-galeria" aria-label="Galeria de fotos da notícia">
+        <h2><i class="ti ti-photo" aria-hidden="true"></i> Registros da matéria</h2>
+        <div class="artigo-galeria-grid">
+          {% for foto in galeria_fotos %}
+          <figure class="artigo-galeria-item">
+            <button
+              type="button"
+              class="artigo-galeria-btn"
+              data-lightbox-index="{{ forloop.counter0 }}"
+              data-lightbox-src="{{ foto.imagem.url }}"
+              data-lightbox-caption="{{ foto.legenda }}{% if foto.creditos %} — Créditos: {{ foto.creditos }}{% endif %}"
+              aria-label="Ampliar imagem {{ forloop.counter }} da galeria"
+            >
+              <img
+                src="{{ foto.imagem.url }}"
+                alt="{{ foto.alt|default:foto.legenda|default:noticia.titulo }}"
+                loading="lazy"
+                decoding="async"
+              >
+            </button>
+            {% if foto.legenda or foto.creditos %}
+            <figcaption>
+              {{ foto.legenda }}
+              {% if foto.creditos %}<em>({{ foto.creditos }})</em>{% endif %}
+            </figcaption>
+            {% endif %}
+          </figure>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if noticia.lista_palavras_chave %}
+      <div class="artigo-tags-row" aria-label="Palavras-chave">
+        {% for kw in noticia.lista_palavras_chave %}
+          <a href="{% url 'noticias' %}?busca={{ kw|urlencode }}" class="artigo-tag-chip">#{{ kw }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <footer class="artigo-footer-share">
+        <a href="{{ voltar_url }}" class="btn-voltar-noticias">
+          <i class="ti ti-arrow-left" aria-hidden="true"></i>
+          Voltar para todas as notícias
+        </a>
+        {% include "publico/noticias_partials/_share_buttons.html" %}
+      </footer>
+    </article>
+
+    <!-- Navegação Anterior / Próxima -->
+    {% if noticia_anterior or noticia_proxima %}
+    <nav class="artigo-prev-next" aria-label="Navegação entre notícias">
+      {% if noticia_anterior %}
+      <a href="{{ noticia_anterior.get_absolute_url }}" class="prev-next-card">
+        <span class="prev-next-dir"><i class="ti ti-arrow-left" aria-hidden="true"></i> Notícia anterior</span>
+        <span class="prev-next-title">{{ noticia_anterior.titulo }}</span>
+      </a>
+      {% else %}
+      <div></div>
+      {% endif %}
+
+      {% if noticia_proxima %}
+      <a href="{{ noticia_proxima.get_absolute_url }}" class="prev-next-card align-right">
+        <span class="prev-next-dir">Próxima notícia <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
+        <span class="prev-next-title">{{ noticia_proxima.titulo }}</span>
+      </a>
+      {% endif %}
+    </nav>
+    {% endif %}
+
+    <!-- Notícias Relacionadas -->
+    {% if relacionadas %}
+    <section class="artigo-relacionadas" aria-label="Notícias relacionadas">
+      <div class="noticias-section-head">
+        <h2 class="noticias-section-title">Notícias relacionadas</h2>
+      </div>
+      <div class="noticias-grid-editorial">
+        {% for item in relacionadas %}
+          {% include "publico/noticias_partials/_card_noticia.html" with n=item voltar_query="" %}
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- Lightbox da Galeria -->
+<div class="noticia-lightbox" id="noticiaLightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da imagem" hidden>
+  <button type="button" class="noticia-lightbox-close" id="lightboxClose" aria-label="Fechar visualização">
+    <i class="ti ti-x" aria-hidden="true"></i>
+  </button>
+  <button type="button" class="noticia-lightbox-nav noticia-lightbox-prev" id="lightboxPrev" aria-label="Imagem anterior">
+    <i class="ti ti-chevron-left" aria-hidden="true"></i>
+  </button>
+  <div class="noticia-lightbox-inner">
+    <img src="" alt="" class="noticia-lightbox-img" id="lightboxImg">
+    <div class="noticia-lightbox-caption" id="lightboxCaption"></div>
+  </div>
+  <button type="button" class="noticia-lightbox-nav noticia-lightbox-next" id="lightboxNext" aria-label="Próxima imagem">
+    <i class="ti ti-chevron-right" aria-hidden="true"></i>
+  </button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/noticia_detalhe.js' %}?v=1" defer></script>
 {% endblock %}

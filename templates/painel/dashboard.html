@@ -1,311 +1,267 @@
 {% extends "painel/base_painel.html" %}
 {% load static %}
 
-{% block title %}Painel - Ampliando Horizontes Digitais{% endblock %}
-
+{% block title %}Painel da Coordenação | Ampliando Horizontes Digitais{% endblock %}
 {% block nav_painel %}active{% endblock %}
 
-{% block extra_painel_css %}
-<style>
-  .panel-card {
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 32px;
-    margin-bottom: 24px;
-  }
-  
-  .panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 4px solid var(--rosa, #981869);
-    padding-left: 12px;
-    margin-bottom: 32px;
-  }
-  
-  .panel-header h3 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-  }
-
-  .btn-outline {
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 20px;
-    padding: 8px 16px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: 0.2s;
-    text-decoration: none;
-    color: #333;
-  }
-
-  .btn-outline:hover {
-    background: #f9f9f9;
-  }
-
-  /* Visão Geral (Cards) */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-  }
-
-  .stat-card {
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 24px;
-    text-align: center;
-  }
-
-  .stat-num {
-    font-size: 28px;
-    font-weight: bold;
-    color: var(--azul, #336699);
-    margin-bottom: 4px;
-  }
-  
-  .stat-label {
-    font-size: 13px;
-    color: #555;
-    font-weight: 500;
-  }
-
-  /* Listas (Cadastros pendentes e Sem atividade) */
-  .list-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 20px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid #eee;
-  }
-
-  .list-item:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-  }
-
-  .list-info {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .list-avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 16px;
-  }
-
-  .avatar-rosa {
-    border: 1px solid var(--rosa, #981869);
-    color: var(--rosa, #981869);
-    background: #fdf5f8;
-  }
-
-  .avatar-azul {
-    border: 1px solid var(--azul, #336699);
-    color: var(--azul, #336699);
-    background: #f4f8fb;
-  }
-
-  .list-text h4 {
-    margin: 0 0 4px 0;
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  .list-text p {
-    margin: 0;
-    font-size: 13px;
-    color: #666;
-  }
-
-  .list-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .btn-icon {
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    width: 36px;
-    height: 36px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #333;
-    transition: 0.2s;
-  }
-
-  .btn-icon:hover {
-    background: #f5f5f5;
-  }
-
-  .badge-warning {
-    background: #fdf3e8;
-    color: #d48806;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  /* ── MOBILE RESPONSIVENESS ── */
-  @media (max-width: 768px) {
-    .panel-card {
-      padding: 16px;
-    }
-    
-    .panel-header {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    
-    .stats-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    
-    .list-item {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 16px;
-    }
-    
-    .list-actions {
-      width: 100%;
-      justify-content: flex-start;
-    }
-    
-    .list-actions form,
-    .list-actions .btn-outline {
-      width: 100%;
-    }
-    
-    .btn-icon {
-      flex-shrink: 0;
-    }
-  }
-
-</style>
-{% endblock %}
-
 {% block dashboard_content %}
+<!-- CABEÇALHO DE BOAS-VINDAS -->
+<header class="painel-page-header">
+  <div>
+    <div class="painel-breadcrumb">
+      <span>Coordenação</span>
+      <span aria-hidden="true">/</span>
+      <strong>Visão geral</strong>
+    </div>
+    <h1 class="painel-page-title">Painel da coordenação</h1>
+    <p class="painel-page-sub">
+      Acompanhe indicadores reais, resolva pendências e gerencie participantes e conteúdos do projeto.
+    </p>
+  </div>
 
-<!-- Visão Geral -->
-<div class="panel-card">
-  <div class="panel-header" style="margin-bottom: 24px;">
-    <h3>Visão geral</h3>
-  </div>
-  
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-num">{{ total_bolsistas }}</div>
-      <div class="stat-label">Bolsistas</div>
+  <a href="{% url 'publicar_noticia' %}" class="p-btn p-btn-primary">
+    <i class="ti ti-plus" aria-hidden="true"></i> Nova notícia
+  </a>
+</header>
+
+<!-- 4 INDICADORES PRINCIPAIS (DADOS REAIS CLICÁVEIS) -->
+<section class="p-kpi-grid" aria-label="Indicadores principais do projeto">
+  <a href="{% url 'gerenciar_alunas' %}?tipo=bolsista" class="p-kpi-card">
+    <div class="p-kpi-top">
+      <span class="p-kpi-label">Bolsistas aprovadas</span>
+      <span class="p-kpi-icon" aria-hidden="true"><i class="ti ti-award"></i></span>
     </div>
-    <div class="stat-card">
-      <div class="stat-num" style="color: var(--rosa, #981869);">{{ total_cursistas }}</div>
-      <div class="stat-label">Cursistas</div>
+    <div class="p-kpi-val">{{ total_bolsistas }}</div>
+    <span class="p-kpi-sub">Perfis ativos no portal</span>
+  </a>
+
+  <a href="{% url 'gerenciar_alunas' %}?tipo=cursista" class="p-kpi-card">
+    <div class="p-kpi-top">
+      <span class="p-kpi-label">Cursistas aprovadas</span>
+      <span class="p-kpi-icon p-kpi-icon--azul" aria-hidden="true"><i class="ti ti-book-2"></i></span>
     </div>
-    <div class="stat-card">
-      <div class="stat-num" style="color: #d48806;">{{ total_pendentes }}</div>
-      <div class="stat-label">Pendentes</div>
+    <div class="p-kpi-val">{{ total_cursistas }}</div>
+    <span class="p-kpi-sub">Total aprovadas: {{ total_participantes }}</span>
+  </a>
+
+  <a href="{% url 'aprovar_cadastros' %}" class="p-kpi-card">
+    <div class="p-kpi-top">
+      <span class="p-kpi-label">Cadastros pendentes</span>
+      <span class="p-kpi-icon {% if total_pendentes %}p-kpi-icon--warn{% else %}p-kpi-icon--ok{% endif %}" aria-hidden="true">
+        <i class="ti ti-user-check"></i>
+      </span>
     </div>
-    <div class="stat-card">
-      <div class="stat-num">{{ total_relatos }}</div>
-      <div class="stat-label">Relatos novos</div>
+    <div class="p-kpi-val">{{ total_pendentes }}</div>
+    <span class="p-kpi-sub">{% if total_pendentes %}Aguardando análise{% else %}Fila em dia{% endif %}</span>
+  </a>
+
+  <a href="{% url 'gerenciar_alunas' %}" class="p-kpi-card">
+    <div class="p-kpi-top">
+      <span class="p-kpi-label">Relatos registrados</span>
+      <span class="p-kpi-icon p-kpi-icon--azul" aria-hidden="true"><i class="ti ti-message-circle"></i></span>
     </div>
-  </div>
+    <div class="p-kpi-val">{{ total_relatos }}</div>
+    <span class="p-kpi-sub">{{ total_atividades }} atividade{{ total_atividades|pluralize }} &middot; {{ total_fotos_publicadas }} foto{{ total_fotos_publicadas|pluralize }}</span>
+  </a>
+</section>
+
+<!-- CENTRAL DE PENDÊNCIAS + AÇÕES RÁPIDAS -->
+<div class="p-dash-split">
+  <section class="painel-card" aria-labelledby="dash-pendencias-title">
+    <div class="painel-card-head">
+      <h2 id="dash-pendencias-title" class="painel-card-title">
+        <i class="ti ti-inbox" aria-hidden="true"></i> Central de pendências
+      </h2>
+      {% if total_pendencias_geral == 0 %}
+        <span class="p-tag p-tag--ok">Tudo em dia</span>
+      {% else %}
+        <span class="p-tag">{{ total_pendencias_geral }} pendência{{ total_pendencias_geral|pluralize }}</span>
+      {% endif %}
+    </div>
+
+    <div class="p-pending-list">
+      <div class="p-pending-row">
+        <div class="p-pending-info">
+          <span class="p-pending-badge {% if total_pendentes == 0 %}p-pending-badge--ok{% endif %}">{{ total_pendentes }}</span>
+          <div>
+            <strong>Cadastros aguardando aprovação</strong>
+            <span>{% if total_pendentes %}Solicitações prontas para análise da coordenação.{% else %}Nenhuma solicitação pendente no momento.{% endif %}</span>
+          </div>
+        </div>
+        <a href="{% url 'aprovar_cadastros' %}" class="p-btn p-btn-outline p-btn-sm">Analisar</a>
+      </div>
+
+      <div class="p-pending-row">
+        <div class="p-pending-info">
+          <span class="p-pending-badge {% if total_fotos_pendentes == 0 %}p-pending-badge--ok{% endif %}">{{ total_fotos_pendentes }}</span>
+          <div>
+            <strong>Fotografias aguardando moderação</strong>
+            <span>{% if total_fotos_pendentes %}Registros enviados pelas participantes para revisão.{% else %}Nenhuma fotografia aguardando moderação.{% endif %}</span>
+          </div>
+        </div>
+        <a href="{% url 'gerenciar_fotos' %}" class="p-btn p-btn-outline p-btn-sm">Moderar</a>
+      </div>
+
+      <div class="p-pending-row">
+        <div class="p-pending-info">
+          <span class="p-pending-badge p-pending-badge--ok">{{ total_noticias_rascunho }}</span>
+          <div>
+            <strong>Rascunhos de notícias</strong>
+            <span>{{ total_noticias_pub }} notícia{{ total_noticias_pub|pluralize }} publicada{{ total_noticias_pub|pluralize }} no portal.</span>
+          </div>
+        </div>
+        <a href="{% url 'publicar_noticia' %}" class="p-btn p-btn-outline p-btn-sm">Abrir</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel-card" aria-labelledby="dash-acoes-title">
+    <div class="painel-card-head">
+      <h2 id="dash-acoes-title" class="painel-card-title">
+        <i class="ti ti-bolt" aria-hidden="true"></i> Ações rápidas
+      </h2>
+    </div>
+
+    <div class="p-quick-grid">
+      <a href="{% url 'publicar_noticia' %}" class="p-quick-item">
+        <i class="ti ti-news" aria-hidden="true"></i>
+        <span>Nova notícia</span>
+      </a>
+      <a href="{% url 'gerenciar_fotos' %}" class="p-quick-item">
+        <i class="ti ti-photo-plus" aria-hidden="true"></i>
+        <span>Gerenciar fotos</span>
+      </a>
+      <a href="{% url 'gerenciar_alunas' %}" class="p-quick-item">
+        <i class="ti ti-users" aria-hidden="true"></i>
+        <span>Gerenciar alunas</span>
+      </a>
+      <a href="{% url 'aprovar_cadastros' %}" class="p-quick-item">
+        <i class="ti ti-user-check" aria-hidden="true"></i>
+        <span>Aprovar cadastros</span>
+      </a>
+      {% if user.is_superuser or user.tipo == 'admin' %}
+      <a href="{% url 'gerenciar_usuarios' %}" class="p-quick-item">
+        <i class="ti ti-shield" aria-hidden="true"></i>
+        <span>Gerenciar usuários</span>
+      </a>
+      {% endif %}
+      <a href="{% url 'editar_perfil_professor' %}" class="p-quick-item">
+        <i class="ti ti-user-edit" aria-hidden="true"></i>
+        <span>Meu perfil</span>
+      </a>
+    </div>
+  </section>
 </div>
 
-<!-- Cadastros Pendentes -->
-<div class="panel-card">
-  <div class="panel-header">
-    <h3>Cadastros pendentes</h3>
-    <a href="{% url 'aprovar_cadastros' %}" class="btn-outline">
-      Ver todas <i class="ti ti-arrow-right"></i>
+<!-- CADASTROS PENDENTES RECENTES -->
+{% if pendentes_recentes %}
+<section class="painel-card" aria-labelledby="dash-pend-rec-title">
+  <div class="painel-card-head">
+    <h2 id="dash-pend-rec-title" class="painel-card-title">
+      <i class="ti ti-user-plus" aria-hidden="true"></i> Cadastros aguardando aprovação
+    </h2>
+    <a href="{% url 'aprovar_cadastros' %}" class="p-btn p-btn-outline p-btn-sm">
+      Ver fila completa <i class="ti ti-arrow-right" aria-hidden="true"></i>
     </a>
   </div>
-  
-  {% for pendente in pendentes_recentes %}
-  <div class="list-item">
-    <div class="list-info">
-      <div class="list-avatar {% if forloop.counter|divisibleby:2 %}avatar-azul{% else %}avatar-rosa{% endif %}">
-        {{ pendente.usuario.first_name|first|upper }}{{ pendente.usuario.last_name|first|upper }}
-      </div>
-      <div class="list-text">
-        <h4>{{ pendente.usuario.first_name }} {{ pendente.usuario.last_name }}</h4>
-        <p>{{ pendente.get_tipo_participacao_display }} &middot; {{ pendente.usuario.date_joined|date:"d/m/Y" }}</p>
-      </div>
-    </div>
-    <div class="list-actions">
-      <!-- Forms to approve / reject inline -->
-      <form method="POST" action="{% url 'aprovar_cadastros' %}" style="display: inline-block;">
-        {% csrf_token %}
-        <input type="hidden" name="perfil_id" value="{{ pendente.id }}">
-        <button type="submit" name="acao" value="aprovar" class="btn-outline"><i class="ti ti-check"></i> Aprovar</button>
-        <button type="submit" name="acao" value="recusar" class="btn-icon" title="Recusar"><i class="ti ti-x"></i></button>
-      </form>
-    </div>
-  </div>
-  {% empty %}
-  <div style="text-align: center; color: var(--cinza-sub); padding: 24px;">
-    <p>Nenhum cadastro pendente no momento.</p>
-  </div>
-  {% endfor %}
-</div>
 
-<!-- Alunas Recentes -->
-<div class="panel-card">
-  <div class="panel-header">
-    <h3>Alunas cadastradas recentemente</h3>
-    <a href="{% url 'gerenciar_alunas' %}" class="btn-outline">
-      Gerenciar todas <i class="ti ti-arrow-right"></i>
+  <div class="p-person-list">
+    {% for pendente in pendentes_recentes %}
+    <div class="p-person-row">
+      <div class="p-person-main">
+        <div class="p-avatar {% if forloop.counter|divisibleby:2 %}p-avatar--azul{% endif %}">
+          {{ pendente.usuario.first_name|first|upper }}{{ pendente.usuario.last_name|first|upper }}
+        </div>
+        <div class="p-person-info">
+          <div class="p-person-top">
+            <strong>{{ pendente.usuario.get_full_name|default:pendente.usuario.username }}</strong>
+            <span class="p-tag">{{ pendente.get_tipo_participacao_display }}</span>
+          </div>
+          <p class="p-person-sub">
+            Solicitado em {{ pendente.usuario.date_joined|date:"d/m/Y" }}
+            {% if pendente.escola %} &middot; {{ pendente.escola }}{% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="p-row-actions">
+        <form method="post" action="{% url 'aprovar_cadastros' %}" style="margin:0;">
+          {% csrf_token %}
+          <input type="hidden" name="perfil_id" value="{{ pendente.id }}">
+          <input type="hidden" name="acao" value="aprovar">
+          <button type="submit" class="p-btn p-btn-primary p-btn-sm">
+            <i class="ti ti-check" aria-hidden="true"></i> Aprovar
+          </button>
+        </form>
+        <a href="{% url 'aprovar_cadastros' %}" class="p-btn p-btn-outline p-btn-sm">Analisar</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- PARTICIPANTES RECENTES -->
+<section class="painel-card" aria-labelledby="dash-rec-title">
+  <div class="painel-card-head">
+    <h2 id="dash-rec-title" class="painel-card-title">
+      <i class="ti ti-users" aria-hidden="true"></i> Participantes cadastradas recentemente
+    </h2>
+    <a href="{% url 'gerenciar_alunas' %}" class="p-btn p-btn-outline p-btn-sm">
+      Gerenciar todas <i class="ti ti-arrow-right" aria-hidden="true"></i>
     </a>
   </div>
-  
-  {% for aluna in alunas_recentes %}
-  <div class="list-item">
-    <div class="list-info">
-      <div class="list-avatar {% if forloop.counter|divisibleby:2 %}avatar-rosa{% else %}avatar-azul{% endif %}">
-        {% if aluna.usuario.foto_perfil %}
-          <img src="{{ aluna.usuario.foto_perfil.url }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
-        {% else %}
-          {{ aluna.usuario.first_name|first|upper }}{{ aluna.usuario.last_name|first|upper }}
-        {% endif %}
-      </div>
-      <div class="list-text">
-        <h4>{{ aluna.usuario.first_name }} {{ aluna.usuario.last_name }}</h4>
-        <p>{{ aluna.get_tipo_participacao_display }} &middot; {% for eixo in aluna.eixos.all %}{{ eixo.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-      </div>
-    </div>
-    <div class="list-actions">
-      <a href="{% url 'perfil_aluna' aluna.usuario.id %}" class="btn-outline" target="_blank"><i class="ti ti-external-link"></i> Ver perfil</a>
-    </div>
-  </div>
-  {% empty %}
-  <div style="text-align: center; color: var(--cinza-sub); padding: 24px;">
-    <p>Nenhuma aluna cadastrada ainda.</p>
-  </div>
-  {% endfor %}
-</div>
 
+  {% if alunas_recentes %}
+  <div class="p-person-list">
+    {% for aluna in alunas_recentes %}
+    <div class="p-person-row">
+      <div class="p-person-main">
+        <div class="p-avatar {% if forloop.counter|divisibleby:2 %}p-avatar--azul{% endif %}">
+          {% if aluna.usuario.foto_perfil %}
+            <img src="{{ aluna.usuario.foto_perfil.url }}" alt="Foto de {{ aluna.usuario.get_full_name }}" onerror="this.style.display='none';">
+          {% else %}
+            {{ aluna.usuario.first_name|first|upper }}{{ aluna.usuario.last_name|first|upper }}
+          {% endif %}
+        </div>
+        <div class="p-person-info">
+          <div class="p-person-top">
+            <strong>{{ aluna.usuario.get_full_name|default:aluna.usuario.username }}</strong>
+            <span class="p-tag">{{ aluna.get_tipo_participacao_display }}</span>
+            {% if aluna.usuario.is_active %}
+              <span class="p-tag p-tag--ok">Ativa</span>
+            {% else %}
+              <span class="p-tag p-tag--muted">Inativa</span>
+            {% endif %}
+          </div>
+          <p class="p-person-sub">
+            Cadastro em {{ aluna.usuario.date_joined|date:"d/m/Y" }}
+            {% if aluna.escola %} &middot; {{ aluna.escola }}{% endif %}
+          </p>
+          {% if aluna.eixos.all %}
+          <div class="p-tags-row">
+            {% for eixo in aluna.eixos.all %}
+              <span class="p-tag p-tag--azul">{{ eixo.nome }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="p-row-actions">
+        <a href="{% url 'perfil_aluna' aluna.usuario.pk %}" target="_blank" rel="noopener noreferrer" class="p-btn p-btn-outline p-btn-sm">
+          <i class="ti ti-external-link" aria-hidden="true"></i> Ver perfil
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="p-empty">
+    <i class="ti ti-users-group" aria-hidden="true"></i>
+    <h4>Nenhuma participante aprovada ainda</h4>
+    <p>Assim que os cadastros forem aprovados pela coordenação, eles aparecerão aqui.</p>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

@@ -17,13 +17,15 @@
   <link rel="manifest" href="{% static 'site.webmanifest' %}">
 
   <!-- Open Graph / Compartilhamento -->
-  <meta property="og:type" content="website">
+  {% block canonical %}{% endblock %}
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Ampliando Horizontes Digitais">
   <meta property="og:title" content="{% block og_title %}Ampliando Horizontes Digitais{% endblock %}">
   <meta property="og:description" content="{% block og_description %}Projeto do IFRN Campus Canguaretama voltado ao protagonismo feminino na tecnologia, robótica e ciência.{% endblock %}">
-  <meta property="og:image" content="{% if request %}{{ request.scheme }}://{{ request.get_host }}{% endif %}{% static 'img/logo_simbolo.png' %}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:url" content="{% block og_url %}{% if request %}{{ request.build_absolute_uri }}{% endif %}{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{% if request %}{{ request.scheme }}://{{ request.get_host }}{% endif %}{% static 'img/logo_simbolo.png' %}{% endblock %}">
+  <meta name="twitter:card" content="{% block twitter_card %}summary{% endblock %}">
 
   <script type="application/ld+json">
   {
@@ -34,9 +36,10 @@
     "url": "{% if request %}{{ request.scheme }}://{{ request.get_host }}/{% else %}/{% endif %}"
   }
   </script>
+  {% block extra_head %}{% endblock %}
 
   <!-- CSS global -->
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=32">
 
   <!-- Tabler Icons (ícones usados em todo o projeto) -->
   <link rel="stylesheet"
@@ -50,7 +53,7 @@
   {% endblock %}
 
   <!-- JS global -->
-  <script src="{% static 'js/main.js' %}?v=5"></script>
+  <script src="{% static 'js/main.js' %}?v=6"></script>
   {% block extra_js %}{% endblock %}
 
 </body>

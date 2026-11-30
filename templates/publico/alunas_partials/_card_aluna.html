@@ -1,0 +1,162 @@
+<article class="aluna-card {% if p.tipo_participacao == 'cursista' %}aluna-card--cursista{% endif %}" data-aluna-id="{{ p.usuario.pk }}">
+  <div class="aluna-card-cover">
+    <span class="aluna-tipo-pill">
+      <i class="ti {% if p.tipo_participacao == 'bolsista' %}ti-sparkles{% else %}ti-school{% endif %}" aria-hidden="true"></i>
+      {{ p.get_tipo_participacao_display }}
+    </span>
+  </div>
+
+  <div class="aluna-card-main">
+    <div class="aluna-card-top-layout">
+      <div class="aluna-avatar-wrap">
+        <div class="aluna-avatar-inner">
+          {% if p.usuario.foto_perfil %}
+            <img src="{{ p.usuario.foto_perfil.url }}"
+                 alt="{{ p.usuario.get_full_name|default:p.usuario.username }}"
+                 loading="lazy"
+                 decoding="async"
+                 onerror="this.style.display='none'; this.parentElement.textContent='{{ p.usuario.first_name|first|upper }}{{ p.usuario.last_name|first|upper }}';">
+          {% else %}
+            {{ p.usuario.first_name|first|upper }}{{ p.usuario.last_name|first|upper }}
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="aluna-card-identity">
+        <h2 class="aluna-card-name">
+          <a href="{% url 'perfil_aluna' p.usuario.pk %}{% if voltar_query %}?{{ voltar_query }}{% endif %}">
+            {{ p.usuario.get_full_name|default:p.usuario.username }}
+          </a>
+        </h2>
+
+        {% with eixos_list=p.eixos.all %}
+        {% if eixos_list %}
+        <div class="aluna-eixos-row">
+          {% for e in eixos_list|slice:":2" %}
+            <span class="aluna-eixo-chip">{{ e.nome }}</span>
+          {% endfor %}
+          {% if eixos_list|length > 2 %}
+            <span class="aluna-eixo-chip aluna-eixo-chip--extra">+{{ eixos_list|length|add:"-2" }}</span>
+          {% endif %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="aluna-meta-list">
+          {% if p.escola %}
+          <div class="aluna-meta-line">
+            <i class="ti ti-school" aria-hidden="true"></i>
+            <span>{{ p.escola }}</span>
+          </div>
+          {% endif %}
+          {% if p.cidade or p.usuario.cidade %}
+          <div class="aluna-meta-line">
+            <i class="ti ti-map-pin" aria-hidden="true"></i>
+            <span>{{ p.cidade|default:p.usuario.cidade }}</span>
+          </div>
+          {% endif %}
+          <div class="aluna-meta-line">
+            <i class="ti ti-calendar" aria-hidden="true"></i>
+            <span>Ingressou em {{ p.ano_ingresso|default:p.usuario.date_joined.year }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="aluna-card-actions">
+        <button type="button"
+                class="btn-aluna-trajetoria"
+                data-toggle-trajetoria
+                aria-expanded="false"
+                aria-controls="trajetoria-{{ p.usuario.pk }}">
+          <span class="btn-trajetoria-label">Conhecer trajetória</span>
+          <i class="ti ti-chevron-down" aria-hidden="true"></i>
+        </button>
+
+        <a href="{% url 'perfil_aluna' p.usuario.pk %}{% if voltar_query %}?{{ voltar_query }}{% endif %}"
+           class="btn-aluna-perfil">
+          Ver perfil completo <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Painel expansível de trajetória e relatos -->
+  <div class="aluna-details-panel" id="trajetoria-{{ p.usuario.pk }}" hidden>
+    {% if p.usuario.bio %}
+      <p class="aluna-bio-editorial">{{ p.usuario.bio }}</p>
+    {% endif %}
+
+    <div class="aluna-metrics-row" aria-label="Resumo público de participação">
+      <div class="aluna-metric-box">
+        <span class="aluna-metric-val">{{ p.total_atividades }}</span>
+        <span class="aluna-metric-lbl">Atividade{{ p.total_atividades|pluralize }}</span>
+      </div>
+      <div class="aluna-metric-box">
+        <span class="aluna-metric-val">{{ p.total_relatos }}</span>
+        <span class="aluna-metric-lbl">Relato{{ p.total_relatos|pluralize }}</span>
+      </div>
+      <div class="aluna-metric-box">
+        <span class="aluna-metric-val">{{ p.total_fotos }}</span>
+        <span class="aluna-metric-lbl">Fotografia{{ p.total_fotos|pluralize }}</span>
+      </div>
+    </div>
+
+    <h3 class="aluna-timeline-heading">Trajetória recente</h3>
+    <ol class="aluna-timeline">
+      {% for ativ in p.usuario.atividades.all|slice:":2" %}
+      <li class="aluna-timeline-item">
+        <span class="aluna-timeline-dot aluna-timeline-dot--azul" aria-hidden="true">
+          <i class="ti {% if ativ.tipo == 'premiacao' %}ti-medal{% elif ativ.tipo == 'pesquisa' %}ti-microscope{% elif ativ.tipo == 'evento' %}ti-calendar-event{% else %}ti-certificate{% endif %}"></i>
+        </span>
+        <div class="aluna-timeline-card">
+          <div class="aluna-timeline-meta">{{ ativ.data|date:"d/m/Y" }} &middot; {{ ativ.get_tipo_display }}</div>
+          <div class="aluna-timeline-title">{{ ativ.titulo }}</div>
+          {% if ativ.descricao %}
+            <p class="aluna-timeline-desc">{{ ativ.descricao|truncatewords:22 }}</p>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+
+      {% for relato in p.usuario.relatos.all|slice:":2" %}
+      <li class="aluna-timeline-item">
+        <span class="aluna-timeline-dot" aria-hidden="true"><i class="ti ti-quote"></i></span>
+        <div class="aluna-timeline-card aluna-timeline-card--relato">
+          <div class="aluna-timeline-meta">{{ relato.criado_em|date:"d/m/Y" }} &middot; Relato</div>
+          <p class="aluna-timeline-desc">“{{ relato.conteudo|truncatewords:28 }}”</p>
+        </div>
+      </li>
+      {% endfor %}
+
+      <li class="aluna-timeline-item">
+        <span class="aluna-timeline-dot aluna-timeline-dot--azul" aria-hidden="true"><i class="ti ti-flag"></i></span>
+        <div class="aluna-timeline-card">
+          <div class="aluna-timeline-meta">{{ p.ano_ingresso|default:p.usuario.date_joined.year }} &middot; Ingresso</div>
+          <p class="aluna-timeline-desc">
+            Ingresso no projeto como {{ p.get_tipo_participacao_display|lower }}{% if p.eixos.all %} — {% for e in p.eixos.all %}{{ e.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}.
+          </p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="aluna-details-footer">
+      <div class="aluna-socials">
+        {% if p.usuario.link_github %}
+          <a href="{{ p.usuario.link_github }}" target="_blank" rel="noopener noreferrer" class="aluna-social-link"><i class="ti ti-brand-github" aria-hidden="true"></i> GitHub</a>
+        {% endif %}
+        {% if p.usuario.link_lattes %}
+          <a href="{{ p.usuario.link_lattes }}" target="_blank" rel="noopener noreferrer" class="aluna-social-link"><i class="ti ti-file-certificate" aria-hidden="true"></i> Lattes</a>
+        {% endif %}
+        {% if p.usuario.link_linkedin %}
+          <a href="{{ p.usuario.link_linkedin }}" target="_blank" rel="noopener noreferrer" class="aluna-social-link"><i class="ti ti-brand-linkedin" aria-hidden="true"></i> LinkedIn</a>
+        {% endif %}
+        {% if p.usuario.link_instagram %}
+          <a href="{{ p.usuario.link_instagram }}" target="_blank" rel="noopener noreferrer" class="aluna-social-link"><i class="ti ti-brand-instagram" aria-hidden="true"></i> Instagram</a>
+        {% endif %}
+      </div>
+      <a href="{% url 'perfil_aluna' p.usuario.pk %}{% if voltar_query %}?{{ voltar_query }}{% endif %}" class="btn-aluna-perfil">
+        Ver trajetória completa <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</article>

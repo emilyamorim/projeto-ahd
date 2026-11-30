@@ -1,12 +1,13 @@
 {% autoescape off %}Olá, {{ user.first_name|default:user.username }}!
 
-Recebemos um pedido para redefinir a senha da sua conta no Ampliando Horizontes Digitais.
+Recebemos uma solicitação de recuperação de acesso à plataforma Ampliando Horizontes Digitais.
 
-Para criar uma nova senha, acesse o link abaixo (ele vale por 3 horas):
+Para definir uma nova senha, acesse o link abaixo (válido por 3 horas e de uso único):
 
 {{ protocol }}://{{ domain }}{% url 'redefinir_senha_confirmar' uidb64=uid token=token %}
 
-Se você não fez esse pedido, pode ignorar este e-mail: sua senha continua a mesma.
+Caso você não tenha solicitado essa alteração, ignore esta mensagem: sua senha atual permanece inalterada.
 
-Equipe AHD - IFRN Campus Canguaretama
+Equipe Ampliando Horizontes Digitais
+IFRN Campus Canguaretama · Apoio CNPq
 {% endautoescape %}

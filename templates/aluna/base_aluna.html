@@ -1,113 +1,169 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Dashboard da Aluna - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}Minha área | Ampliando Horizontes Digitais{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block extra_css %}
-  <!-- CSS Específico do Dashboard -->
   <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=19">
+  <link rel="stylesheet" href="{% static 'css/area_aluna.css' %}?v=2">
   {% block extra_aluna_css %}{% endblock %}
 {% endblock %}
 
 {% block content %}
-<div class="dashboard-container">
-  
-  <!-- BARRA LATERAL (SIDEBAR) FIXA -->
-  <aside class="dashboard-sidebar">
-    
-    <!-- Cabeçalho do Perfil -->
-    <div class="sidebar-header">
-      <a href="{% url 'meu_perfil' %}" class="sidebar-avatar" style="overflow:hidden; text-decoration:none; display:flex; align-items:center; justify-content:center;" title="Editar meu perfil">
-        {% if user.foto_perfil %}
-          <img src="{{ user.foto_perfil.url }}" alt="Foto de perfil" style="width:100%; height:100%; object-fit:cover;">
-        {% else %}
-          {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+<div class="aluna-area">
+
+  <!-- Navegação rápida horizontal no mobile/tablet -->
+  <nav class="aluna-mobile-nav" aria-label="Navegação da área da participante">
+    <a href="{% url 'meu_perfil' %}" class="{% if request.resolver_match.url_name == 'meu_perfil' %}is-active{% endif %}">
+      <i class="ti ti-user" aria-hidden="true"></i> Meu perfil
+    </a>
+    <a href="{% url 'meus_relatos' %}" class="{% if request.resolver_match.url_name == 'meus_relatos' %}is-active{% endif %}">
+      <i class="ti ti-message-circle" aria-hidden="true"></i> Relatos
+    </a>
+    <a href="{% url 'minhas_atividades' %}" class="{% if request.resolver_match.url_name == 'minhas_atividades' %}is-active{% endif %}">
+      <i class="ti ti-certificate" aria-hidden="true"></i> Atividades
+    </a>
+    <a href="{% url 'minhas_fotos' %}" class="{% if request.resolver_match.url_name == 'minhas_fotos' %}is-active{% endif %}">
+      <i class="ti ti-photo" aria-hidden="true"></i> Fotos
+    </a>
+  </nav>
+
+  <div class="aluna-shell">
+
+    <!-- BARRA LATERAL PESSOAL UNIFICADA (StudentAreaSidebar) -->
+    <aside class="aluna-sidebar" aria-label="Resumo e navegação da participante">
+      <div class="aluna-sidebar-panel">
+
+        <!-- Identificação pessoal -->
+        <div class="aluna-id-cover" aria-hidden="true"></div>
+        <div class="aluna-id-body">
+          <a href="{% url 'meu_perfil' %}" class="aluna-sidebar-avatar" title="Editar meu perfil">
+            {% if user.foto_perfil %}
+              <img
+                src="{{ user.foto_perfil.url }}"
+                alt="Foto de {{ user.get_full_name|default:user.username }}"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+              >
+              <span style="display:none;" aria-hidden="true">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+            {% else %}
+              <span aria-hidden="true">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+            {% endif %}
+          </a>
+          <p class="aluna-sidebar-name">{{ user.get_full_name|default:user.username }}</p>
+          <p class="aluna-sidebar-meta">
+            {% if user.cidade %}{{ user.cidade }}<br>{% endif %}
+            {{ user.perfil_aluna.escola|default:"IFRN Campus Canguaretama" }}
+          </p>
+          <div class="aluna-sidebar-pills">
+            <span class="aluna-pill">{{ user.perfil_aluna.get_tipo_participacao_display|default:"Aluna" }}</span>
+            {% if user.perfil_aluna.ano_ingresso %}
+              <span class="aluna-pill aluna-pill--azul">Desde {{ user.perfil_aluna.ano_ingresso }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Menu lateral -->
+        <nav class="aluna-side-block aluna-nav-block" aria-label="Seções da sua área">
+          <ul class="aluna-nav-list">
+            <li class="{% block nav_perfil %}{% endblock %}">
+              <a href="{% url 'meu_perfil' %}" {% if request.resolver_match.url_name == 'meu_perfil' %}aria-current="page"{% endif %}>
+                <i class="ti ti-user" aria-hidden="true"></i> Meu perfil
+              </a>
+            </li>
+            <li class="{% block nav_relatos %}{% endblock %}">
+              <a href="{% url 'meus_relatos' %}" {% if request.resolver_match.url_name == 'meus_relatos' %}aria-current="page"{% endif %}>
+                <i class="ti ti-message-circle" aria-hidden="true"></i> Meus relatos
+              </a>
+            </li>
+            <li class="{% block nav_atividades %}{% endblock %}">
+              <a href="{% url 'minhas_atividades' %}" {% if request.resolver_match.url_name == 'minhas_atividades' %}aria-current="page"{% endif %}>
+                <i class="ti ti-certificate" aria-hidden="true"></i> Atividades e cursos
+              </a>
+            </li>
+            <li class="{% block nav_fotos %}{% endblock %}">
+              <a href="{% url 'minhas_fotos' %}" {% if request.resolver_match.url_name == 'minhas_fotos' %}aria-current="page"{% endif %}>
+                <i class="ti ti-photo" aria-hidden="true"></i> Minhas fotos
+              </a>
+            </li>
+            {% if user.eh_equipe_divulgacao %}
+            <li aria-hidden="true"><hr class="aluna-nav-divider"></li>
+            <li>
+              <a href="{% url 'gerenciar_fotos' %}">
+                <i class="ti ti-photo-edit" aria-hidden="true"></i> Gerenciar fotos
+              </a>
+            </li>
+            <li>
+              <a href="{% url 'publicar_noticia' %}">
+                <i class="ti ti-file-text" aria-hidden="true"></i> Publicar notícia
+              </a>
+            </li>
+            {% endif %}
+          </ul>
+        </nav>
+
+        <!-- Eixos de atuação -->
+        {% if user.perfil_aluna.eixos.all %}
+        <div class="aluna-side-block">
+          <h2 class="aluna-side-title">Seus eixos de atuação</h2>
+          {% for eixo in user.perfil_aluna.eixos.all %}
+          <div class="aluna-eixo-item">
+            <span class="aluna-eixo-role {% if not forloop.first %}aluna-eixo-role--sec{% endif %}">
+              {% if forloop.first %}Eixo principal{% else %}Eixo secundário{% endif %}
+            </span>
+            <span class="aluna-eixo-nome">{{ eixo.nome }}</span>
+          </div>
+          {% endfor %}
+          <p class="aluna-eixo-note">Alterações de eixo ou modalidade são gerenciadas pela coordenação.</p>
+        </div>
         {% endif %}
-      </a>
-      <div class="sidebar-name">
-        {{ user.get_full_name|default:user.username }}
+
+        <!-- Minha participação (dados reais) -->
+        <div class="aluna-side-block">
+          <h2 class="aluna-side-title">Minha participação</h2>
+          {% with prog=user.progresso_perfil %}
+          {% if prog.percentual < 100 %}
+          <div class="aluna-prog-box">
+            <div class="aluna-prog-top">
+              <span>Perfil preenchido</span>
+              <span>{{ prog.percentual }}%</span>
+            </div>
+            <div class="aluna-prog-bar" aria-hidden="true">
+              <div class="aluna-prog-fill" style="width: {{ prog.percentual }}%;"></div>
+            </div>
+            {% if prog.proximo_rota %}
+            <a href="{% url prog.proximo_rota %}" class="aluna-prog-link">
+              <i class="ti ti-arrow-right" aria-hidden="true"></i> {{ prog.proximo_rotulo }}
+            </a>
+            {% endif %}
+          </div>
+          {% endif %}
+          {% endwith %}
+
+          <div class="aluna-metrics-grid aluna-metrics-grid--3">
+            <div class="aluna-metric-box">
+              <div class="aluna-metric-val aluna-metric-val--azul">{{ user.relatos.count }}</div>
+              <div class="aluna-metric-lbl">Relatos</div>
+            </div>
+            <div class="aluna-metric-box">
+              <div class="aluna-metric-val">{{ user.atividades.count }}</div>
+              <div class="aluna-metric-lbl">Atividades</div>
+            </div>
+            <div class="aluna-metric-box">
+              <div class="aluna-metric-val">{{ user.fotos.count }}</div>
+              <div class="aluna-metric-lbl">Fotos</div>
+            </div>
+          </div>
+        </div>
+
       </div>
-      <div class="sidebar-info">
-        {% if user.cidade %}{{ user.cidade }}<br>{% endif %}
-        {{ user.perfil_aluna.escola|default:"IFRN - Campus Canguaretama" }}
-      </div>
-      <div class="sidebar-badges">
-        <span class="badge-pill">{{ user.perfil_aluna.get_tipo_participacao_display|default:"Aluna" }}</span>
-        {% if user.perfil_aluna.ano_ingresso %}
-          <span class="badge-pill">{{ user.perfil_aluna.ano_ingresso }}</span>
-        {% endif %}
-      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO PRINCIPAL (div evita landmark <main> aninhado) -->
+    <div class="aluna-content">
+      {% block dashboard_content %}{% endblock %}
     </div>
 
-    <!-- Navegação Interna -->
-    <ul class="sidebar-menu">
-      <li class="{% block nav_perfil %}{% endblock %}">
-        <a href="{% url 'meu_perfil' %}">
-          <i class="ti ti-user"></i> Meu perfil
-        </a>
-      </li>
-      <li class="{% block nav_relatos %}{% endblock %}">
-        <a href="{% url 'meus_relatos' %}">
-          <i class="ti ti-message-circle"></i> Meus relatos
-        </a>
-      </li>
-      <li class="{% block nav_fotos %}{% endblock %}">
-        <a href="{% url 'minhas_fotos' %}">
-          <i class="ti ti-photo"></i> Minhas fotos
-        </a>
-      </li>
-      {% if user.eh_equipe_divulgacao %}
-      <li style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee;">
-        <a href="{% url 'gerenciar_fotos' %}">
-          <i class="ti ti-photo-edit"></i> Gerenciar fotos
-        </a>
-      </li>
-      <li>
-        <a href="{% url 'publicar_noticia' %}">
-          <i class="ti ti-file-text"></i> Publicar notícia
-        </a>
-      </li>
-      {% endif %}
-    </ul>
-
-    {% if user.perfil_aluna.eixos.all %}
-    <!-- Eixos de Atuação -->
-    <div class="sidebar-section">
-      <h4>Eixos de atuação</h4>
-      {% for eixo in user.perfil_aluna.eixos.all %}
-      <div class="eixo-tag {% if forloop.first %}principal{% endif %}">
-        <div class="eixo-tag-num" {% if not forloop.first %}style="color:var(--rosa)"{% endif %}>{{ forloop.counter|stringformat:"02d" }}</div>
-        <div>
-          <span class="eixo-tag-text" {% if not forloop.first %}style="color:var(--rosa)"{% endif %}>{{ eixo.nome }}</span>
-          <span class="eixo-tag-sub">{{ eixo.descricao|default:"Eixo temático do projeto" }}</span>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-
-    <!-- Resumo Numérico -->
-    <div class="sidebar-section">
-      <h4>Meu progresso</h4>
-      <div class="resumo-grid">
-        <div class="resumo-card">
-          <div class="resumo-num" style="color:var(--azul)">{{ user.relatos.count }}</div>
-          <div class="resumo-label">Relatos</div>
-        </div>
-        <div class="resumo-card">
-          <div class="resumo-num" style="color:var(--rosa)">{{ user.fotos.count }}</div>
-          <div class="resumo-label">Fotos</div>
-        </div>
-      </div>
-    </div>
-
-  </aside>
-
-  <!-- ÁREA DE CONTEÚDO PRINCIPAL (Diferente para cada tela) -->
-  <main class="dashboard-content">
-    {% block dashboard_content %}
-    {% endblock %}
-  </main>
-
+  </div>
 </div>
 {% endblock %}

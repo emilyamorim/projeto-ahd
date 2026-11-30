@@ -1,0 +1,41 @@
+<section class="home-impact-wrap" aria-label="Indicadores do projeto">
+  <div class="home-shell">
+    <div class="home-impact-card">
+      {% if total_bolsistas > 0 %}
+      <div class="home-impact-item">
+        <span class="home-impact-icon" aria-hidden="true"><i class="ti ti-users-group"></i></span>
+        <div>
+          <div class="home-impact-value">{{ total_bolsistas }}</div>
+          <div class="home-impact-label">Bolsista{{ total_bolsistas|pluralize }} cadastrada{{ total_bolsistas|pluralize }}</div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if total_cursistas > 0 %}
+      <div class="home-impact-item">
+        <span class="home-impact-icon home-impact-icon--azul" aria-hidden="true"><i class="ti ti-school"></i></span>
+        <div>
+          <div class="home-impact-value">{{ total_cursistas }}</div>
+          <div class="home-impact-label">Cursista{{ total_cursistas|pluralize }} na plataforma</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="home-impact-item">
+        <span class="home-impact-icon" aria-hidden="true"><i class="ti ti-category"></i></span>
+        <div>
+          <div class="home-impact-value">7</div>
+          <div class="home-impact-label">Eixos temáticos de atuação</div>
+        </div>
+      </div>
+
+      <div class="home-impact-item">
+        <span class="home-impact-icon home-impact-icon--azul" aria-hidden="true"><i class="ti ti-calendar-star"></i></span>
+        <div>
+          <div class="home-impact-value">Desde {{ ano_inicio }}</div>
+          <div class="home-impact-label">IFRN Campus Canguaretama &middot; CNPq</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

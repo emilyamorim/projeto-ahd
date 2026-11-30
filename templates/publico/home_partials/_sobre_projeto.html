@@ -1,0 +1,46 @@
+{% load static %}
+<section class="home-band home-band--white" aria-labelledby="sobre-projeto-titulo">
+  <div class="home-shell">
+    <div class="home-intro-grid">
+      <div class="home-intro-text">
+        <span class="home-sec-eyebrow">SOBRE O PROJETO</span>
+        <h2 class="home-sec-title" id="sobre-projeto-titulo">
+          Ampliando possibilidades, transformando futuros.
+        </h2>
+        <p>
+          O <strong>Ampliando Horizontes Digitais</strong> é uma iniciativa institucional do IFRN Campus Canguaretama, com apoio do CNPq (Chamada Nº 31/2023), dedicada a incentivar meninas e jovens mulheres do Litoral Sul Potiguar a ocuparem espaços nas áreas de ciência, tecnologia e inovação.
+        </p>
+        <p>
+          Por meio de oficinas práticas, mentoria acadêmica, preparação para olimpíadas e iniciação científica, o projeto conecta estudantes a novas ferramentas, referências femininas e oportunidades reais de crescimento.
+        </p>
+
+        <ul class="home-intro-points">
+          <li>
+            <i class="ti ti-circle-check" aria-hidden="true"></i>
+            <span>Acesso prático a letramento digital, robótica educacional e pesquisa científica.</span>
+          </li>
+          <li>
+            <i class="ti ti-circle-check" aria-hidden="true"></i>
+            <span>Acompanhamento contínuo com professoras, professores e bolsistas do campus.</span>
+          </li>
+          <li>
+            <i class="ti ti-circle-check" aria-hidden="true"></i>
+            <span>Ambiente acolhedor que fortalece autonomia, protagonismo e permanência.</span>
+          </li>
+        </ul>
+
+        <a href="{% url 'sobre' %}" class="home-sec-action">
+          Conheça nossa história <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <figure class="home-intro-media">
+        {% if sobre_foto.estatico %}
+          <img src="{% static sobre_foto.url %}" alt="{{ sobre_foto.legenda }}" loading="lazy" decoding="async">
+        {% else %}
+          <img src="{{ sobre_foto.url }}" alt="{{ sobre_foto.legenda }}" loading="lazy" decoding="async">
+        {% endif %}
+      </figure>
+    </div>
+  </div>
+</section>

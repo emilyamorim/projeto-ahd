@@ -1,217 +1,181 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Histórico das Alunas - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}Alunas e Trajetórias | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Conheça as participantes e suas trajetórias de aprendizado, experiências e desenvolvimento nas áreas de ciência e tecnologia no Ampliando Horizontes Digitais.{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{% url 'historico' %}">{% endblock %}
+{% block og_title %}Alunas e Trajetórias — Ampliando Horizontes Digitais{% endblock %}
+{% block og_description %}Conheça as meninas e jovens mulheres que constroem novas possibilidades através da ciência e da tecnologia no IFRN Campus Canguaretama.{% endblock %}
 
 {% block extra_css %}
-<!-- CSS Específico desta página -->
-<link rel="stylesheet" href="{% static 'css/historico.css' %}">
-<style>
-  .aluna-bio-box {
-    background: #fdf9fb;
-    border-left: 3px solid var(--rosa, #981869);
-    border-radius: 0 8px 8px 0;
-    padding: 12px 16px;
-    margin-bottom: 20px;
-    font-size: 14px;
-    color: #444;
-    line-height: 1.6;
-  }
-  .aluna-card-footer {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid #f0f0f0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .aluna-social-links {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .aluna-social-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid #e4e4e7;
-    background: #fff;
-    color: #444;
-    font-size: 12px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: all 0.15s;
-  }
-  .aluna-social-pill:hover {
-    border-color: var(--azul, #336699);
-    color: var(--azul, #336699);
-    background: #f0f6fb;
-  }
-  .btn-ver-perfil-completo {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 18px;
-    border-radius: 999px;
-    background: var(--rosa, #981869);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 0.15s, transform 0.15s;
-  }
-  .btn-ver-perfil-completo:hover {
-    background: #7d1356;
-    transform: translateY(-1px);
-  }
-  .aluna-details-grid-4 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-</style>
+<link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'css/alunas.css' %}?v=1">
 {% endblock %}
 
 {% block content %}
-<div class="historico-header">
-  <div class="historico-header-inner">
-    <h1 class="historico-title">
-      <i class="ti ti-users" aria-hidden="true"></i>
-      Histórico das alunas
-    </h1>
+<div class="alunas-page" id="alunasApp" data-endpoint="{% url 'historico' %}" data-modo="{{ modo }}">
 
-    <form method="get" class="historico-controls" id="form-filtros">
-      <input type="hidden" name="tipo" value="{{ tipo }}" id="campo-tipo">
-      <div class="search-input-wrapper">
-        <i class="ti ti-search search-icon"></i>
-        <input type="text" name="q" value="{{ busca }}" placeholder="Buscar aluna...">
-      </div>
-      <div class="filter-wrapper">
-        <select class="eixo-filter" name="eixo" onchange="this.form.submit()">
-          <option value="">Todos os Eixos</option>
-          {% for e in eixos %}
-            <option value="{{ e.id }}" {% if eixo == e.id|stringformat:"s" %}selected{% endif %}>{{ e.nome }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="type-toggle">
-        <button type="submit" onclick="document.getElementById('campo-tipo').value='bolsista'" class="{% if tipo == 'bolsista' %}active{% endif %}">Bolsistas</button>
-        <button type="submit" onclick="document.getElementById('campo-tipo').value='cursista'" class="{% if tipo == 'cursista' %}active{% endif %}">Cursistas</button>
-      </div>
-    </form>
-  </div>
-</div>
+  <!-- 1. BANNER EDITORIAL -->
+  <header class="alunas-banner">
+    <div class="alunas-banner-orbit" aria-hidden="true"></div>
+    <div class="page-header-sparkles" aria-hidden="true">
+      <svg class="page-header-sparkle" style="top:16%; left:6%; width:18px; --dur:6.2s; --delay:0s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      <svg class="page-header-sparkle soft" style="bottom:18%; left:22%; width:12px; --dur:7.5s; --delay:1.4s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      <svg class="page-header-sparkle soft" style="top:18%; left:52%; width:13px; --dur:8s; --delay:2.1s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      <svg class="page-header-sparkle" style="top:20%; right:8%; width:19px; --dur:6.8s; --delay:0.9s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      <svg class="page-header-sparkle soft" style="bottom:20%; right:18%; width:14px; --dur:7.2s; --delay:2.5s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+    </div>
 
-<div class="historico-container">
-  {% for p in perfis %}
-  <div class="aluna-card-wrap {% if forloop.first %}expanded{% endif %}">
-    <div class="aluna-card-header">
-      <div class="aluna-avatar-large" style="overflow:hidden;">
-        {% if p.usuario.foto_perfil %}
-          <img src="{{ p.usuario.foto_perfil.url }}" alt="Foto de {{ p.usuario.get_full_name }}" style="width:100%;height:100%;object-fit:cover;">
-        {% else %}
-          {{ p.usuario.first_name|first|upper }}{{ p.usuario.last_name|first|upper }}
-        {% endif %}
+    <div class="alunas-shell">
+      <div class="alunas-banner-inner">
+        <span class="noticias-eyebrow">
+          <i class="ti ti-sparkles" aria-hidden="true"></i>
+          PROTAGONISTAS DO FUTURO
+        </span>
+        <h1>Trajetórias que transformam futuros.</h1>
+        <p class="alunas-banner-sub">
+          Conheça as meninas e jovens mulheres que constroem novas possibilidades através da ciência e da tecnologia.
+        </p>
       </div>
-      <div class="aluna-info-main">
-        <div class="aluna-name-row">
-          <h2 class="aluna-name"><a href="{% url 'perfil_aluna' p.usuario.pk %}" style="color:inherit; text-decoration:none;">{{ p.usuario.get_full_name|default:p.usuario.username }}</a></h2>
-          {% for e in p.eixos.all %}<span class="aluna-eixo-badge">{{ e.nome }}</span>{% endfor %}
+    </div>
+  </header>
+
+  <!-- 2. ESTAÇÃO DE PESQUISA, FILTROS, ORDENAÇÃO E VISUALIZAÇÃO -->
+  <section class="alunas-controls-wrap" aria-label="Pesquisa e filtros de alunas">
+    <div class="alunas-shell">
+      <form method="get" action="{% url 'historico' %}" class="alunas-controls-card" id="alunasFilterForm">
+        <input type="hidden" name="tipo" id="alunasTipoInput" value="{{ tipo }}">
+        <input type="hidden" name="modo" id="alunasModoInput" value="{{ modo }}">
+
+        <div class="alunas-toolbar-top">
+          <div class="alunas-search-box">
+            <i class="ti ti-search alunas-search-icon" aria-hidden="true"></i>
+            <label for="alunasSearchInput" class="skip-link">Buscar participante</label>
+            <input
+              type="search"
+              id="alunasSearchInput"
+              name="q"
+              value="{{ busca }}"
+              class="alunas-search-input"
+              placeholder="Buscar por nome, eixo, cidade ou escola..."
+              autocomplete="off"
+            >
+            <button
+              type="button"
+              id="alunasSearchClear"
+              class="alunas-search-clear"
+              aria-label="Limpar busca"
+              {% if not busca %}hidden{% endif %}
+            >
+              <i class="ti ti-x" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <label for="alunasEixoSelect" class="skip-link">Filtrar por eixo temático</label>
+          <select id="alunasEixoSelect" name="eixo" class="alunas-select" aria-label="Filtrar por eixo temático">
+            <option value="">Todos os eixos</option>
+            {% for e in eixos %}
+              <option value="{{ e.id }}" {% if eixo == e.id|stringformat:'s' %}selected{% endif %}>{{ e.nome }}</option>
+            {% endfor %}
+          </select>
+
+          <label for="alunasOrdemSelect" class="skip-link">Ordenar participantes</label>
+          <select id="alunasOrdemSelect" name="ordem" class="alunas-select" aria-label="Ordenar participantes">
+            <option value="nome" {% if ordem == 'nome' %}selected{% endif %}>Nome (A–Z)</option>
+            <option value="nome_desc" {% if ordem == 'nome_desc' %}selected{% endif %}>Nome (Z–A)</option>
+            <option value="ingresso_recente" {% if ordem == 'ingresso_recente' %}selected{% endif %}>Ingresso mais recente</option>
+            <option value="ingresso_antigo" {% if ordem == 'ingresso_antigo' %}selected{% endif %}>Ingresso mais antigo</option>
+          </select>
         </div>
-        <div class="aluna-meta-row">
-          {% if p.cidade or p.usuario.cidade %}<div class="aluna-meta-item"><i class="ti ti-map-pin"></i> {{ p.cidade|default:p.usuario.cidade }}</div>{% endif %}
-          {% if p.escola %}<div class="aluna-meta-item"><i class="ti ti-school"></i> {{ p.escola }}</div>{% endif %}
-          <div class="aluna-meta-item"><i class="ti ti-calendar"></i> Ingressou em {{ p.ano_ingresso|default:p.usuario.date_joined.year }}</div>
+
+        <div class="alunas-toolbar-bottom">
+          <div class="alunas-segmented" role="group" aria-label="Filtrar por tipo de participação">
+            <button type="button" class="alunas-seg-btn {% if tipo == 'todas' %}active{% endif %}" data-tipo="todas" aria-pressed="{% if tipo == 'todas' %}true{% else %}false{% endif %}">Todas</button>
+            <button type="button" class="alunas-seg-btn {% if tipo == 'bolsista' %}active{% endif %}" data-tipo="bolsista" aria-pressed="{% if tipo == 'bolsista' %}true{% else %}false{% endif %}">Bolsistas</button>
+            <button type="button" class="alunas-seg-btn {% if tipo == 'cursista' %}active{% endif %}" data-tipo="cursista" aria-pressed="{% if tipo == 'cursista' %}true{% else %}false{% endif %}">Cursistas</button>
+          </div>
+
+          <div class="alunas-right-tools">
+            <span class="alunas-count-text" id="alunasCountText" aria-live="polite">
+              {{ total_resultados }} aluna{{ total_resultados|pluralize }} encontrada{{ total_resultados|pluralize }}
+            </span>
+
+            <button type="button" id="alunasClearAll" class="noticias-btn-limpar" {% if not filtros_ativos %}hidden{% endif %}>
+              <i class="ti ti-filter-off" aria-hidden="true"></i> Limpar filtros
+            </button>
+
+            <div class="alunas-view-toggle" role="group" aria-label="Modo de visualização">
+              <button type="button" class="alunas-view-btn {% if modo == 'cards' %}active{% endif %}" data-modo-btn="cards" aria-label="Visualização em cards" aria-pressed="{% if modo == 'cards' %}true{% else %}false{% endif %}" title="Visualização em cards">
+                <i class="ti ti-layout-grid" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="alunas-view-btn {% if modo == 'lista' %}active{% endif %}" data-modo-btn="lista" aria-label="Visualização em lista" aria-pressed="{% if modo == 'lista' %}true{% else %}false{% endif %}" title="Visualização em lista">
+                <i class="ti ti-list" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-      <button type="button" class="btn-toggle-details" onclick="toggleCard(this)">
-        <span class="btn-text">{% if forloop.first %}Recolher{% else %}Ver detalhes{% endif %}</span>
-        <i class="ti {% if forloop.first %}ti-chevron-up{% else %}ti-chevron-down{% endif %}"></i>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. LISTAGEM DE PARTICIPANTES -->
+  <div class="alunas-shell alunas-content-area">
+
+    <!-- Skeleton -->
+    <div id="alunasSkeleton" class="noticias-skeleton-grid" hidden aria-hidden="true">
+      <div class="noticia-skeleton-card"><div class="sk-body"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div></div></div>
+      <div class="noticia-skeleton-card"><div class="sk-body"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div></div></div>
+      <div class="noticia-skeleton-card"><div class="sk-body"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div></div></div>
+    </div>
+
+    <!-- Erro de rede -->
+    <div id="alunasErrorState" class="noticias-empty-state" hidden role="alert">
+      <div class="noticias-empty-icon"><i class="ti ti-wifi-off" aria-hidden="true"></i></div>
+      <h3>Não foi possível carregar as participantes</h3>
+      <p>Verifique sua conexão e tente novamente.</p>
+      <button type="button" class="btn-estado-acao" id="alunasRetryBtn">
+        <i class="ti ti-refresh" aria-hidden="true"></i> Tentar novamente
       </button>
     </div>
 
-    <div class="aluna-card-body">
-      {% if p.usuario.bio %}
-      <div class="aluna-bio-box">
-        {{ p.usuario.bio }}
-      </div>
-      {% endif %}
-
-      <div class="aluna-details-grid-4">
-        <div class="aluna-detail-item">
-          <span class="aluna-detail-label">Participação</span>
-          <span class="aluna-detail-value">{{ p.get_tipo_participacao_display }}</span>
-        </div>
-        <div class="aluna-detail-item">
-          <span class="aluna-detail-label">Cidade</span>
-          <span class="aluna-detail-value">{{ p.cidade|default:p.usuario.cidade|default:"—" }}</span>
-        </div>
-        <div class="aluna-detail-item">
-          <span class="aluna-detail-label">Escola</span>
-          <span class="aluna-detail-value">{{ p.escola|default:"—" }}</span>
-        </div>
-        <div class="aluna-detail-item">
-          <span class="aluna-detail-label">Ano de ingresso</span>
-          <span class="aluna-detail-value">{{ p.ano_ingresso|default:p.usuario.date_joined.year }}</span>
-        </div>
-      </div>
-
-      <div class="timeline-section-title">Trajetória e relatos recentes</div>
-      <div class="timeline-list">
-        {% for relato in p.usuario.relatos.all|slice:":2" %}
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <span class="timeline-date">{{ relato.criado_em|date:"d/m/Y" }} &middot; Relato</span>
-            <span class="timeline-text">{{ relato.conteudo|truncatewords:26 }}</span>
-          </div>
-        </div>
-        {% endfor %}
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <span class="timeline-date">{{ p.ano_ingresso|default:p.usuario.date_joined.year }}</span>
-            <span class="timeline-text">Ingresso no projeto como {{ p.get_tipo_participacao_display|lower }}{% if p.eixos.all %} — {% for e in p.eixos.all %}{{ e.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="aluna-card-footer">
-        <div class="aluna-social-links">
-          {% if p.usuario.link_github %}
-            <a href="{{ p.usuario.link_github }}" target="_blank" rel="noopener" class="aluna-social-pill"><i class="ti ti-brand-github"></i> GitHub</a>
-          {% endif %}
-          {% if p.usuario.link_lattes %}
-            <a href="{{ p.usuario.link_lattes }}" target="_blank" rel="noopener" class="aluna-social-pill"><i class="ti ti-file-certificate"></i> Lattes</a>
-          {% endif %}
-          {% if p.usuario.link_linkedin %}
-            <a href="{{ p.usuario.link_linkedin }}" target="_blank" rel="noopener" class="aluna-social-pill"><i class="ti ti-brand-linkedin"></i> LinkedIn</a>
-          {% endif %}
-          {% if p.usuario.link_instagram %}
-            <a href="{{ p.usuario.link_instagram }}" target="_blank" rel="noopener" class="aluna-social-pill"><i class="ti ti-brand-instagram"></i> Instagram</a>
-          {% endif %}
-        </div>
-        <a href="{% url 'perfil_aluna' p.usuario.pk %}" class="btn-ver-perfil-completo">
-          <i class="ti ti-user"></i> Ver perfil completo
-        </a>
-      </div>
+    <!-- Coleção (Cards ou Lista) -->
+    <div
+      id="alunasCollection"
+      class="alunas-collection {% if modo == 'lista' %}is-list{% elif total_resultados == 1 %}alunas-collection--few-1{% elif total_resultados == 2 %}alunas-collection--few-2{% endif %}"
+      {% if total_resultados == 0 %}hidden{% endif %}
+    >
+      {% for p in perfis %}
+        {% include "publico/alunas_partials/_card_aluna.html" with p=p voltar_query=voltar_query %}
+      {% endfor %}
     </div>
+
+    <!-- Paginação Carregar Mais -->
+    <div class="noticias-loadmore-wrap" id="alunasLoadMoreWrap" {% if not page.has_next %}hidden{% endif %}>
+      <button
+        type="button"
+        class="btn-carregar-mais"
+        id="btnCarregarMaisAlunas"
+        data-next-page="{% if page.has_next %}{{ page.next_page_number }}{% endif %}"
+      >
+        <i class="ti ti-plus" aria-hidden="true"></i>
+        <span>Carregar mais alunas</span>
+      </button>
+    </div>
+
+    <!-- Estado Vazio -->
+    <div id="alunasEmptyState" class="noticias-empty-state" {% if total_resultados > 0 %}hidden{% endif %}>
+      <div class="noticias-empty-icon"><i class="ti ti-users" aria-hidden="true"></i></div>
+      <h3 id="alunasEmptyTitle">Nenhuma aluna encontrada</h3>
+      <p id="alunasEmptyText">Tente utilizar outro nome ou alterar os filtros selecionados.</p>
+      <button type="button" class="btn-estado-acao" id="alunasEmptyClearBtn" {% if not filtros_ativos %}hidden{% endif %}>
+        <i class="ti ti-filter-off" aria-hidden="true"></i> Limpar filtros
+      </button>
+    </div>
+
   </div>
-  {% empty %}
-  <div style="text-align: center; padding: 60px 24px; background: var(--branco); border-radius: 12px; border: 1px dashed rgba(0,0,0,0.15);">
-    <i class="ti ti-mood-empty" style="font-size: 56px; color: #ccc; margin-bottom: 16px; display: block;"></i>
-    <h3 style="font-size: 20px; color: var(--preto); margin-bottom: 8px;">Nenhuma aluna encontrada</h3>
-    <p style="color: #666; font-size: 15px;">Tente buscar por outro nome ou limpar os filtros atuais.</p>
-  </div>
-  {% endfor %}
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/historico.js' %}"></script>
+<script src="{% static 'js/historico.js' %}?v=3" defer></script>
 {% endblock %}

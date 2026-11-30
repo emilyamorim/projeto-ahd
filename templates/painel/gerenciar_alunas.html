@@ -1,294 +1,492 @@
 {% extends "painel/base_painel.html" %}
 {% load static %}
 
-{% block title %}Gerenciar Alunas - Ampliando Horizontes Digitais{% endblock %}
-
+{% block title %}Gerenciar alunas | Painel da Coordenação{% endblock %}
 {% block nav_alunas %}active{% endblock %}
 
 {% block extra_painel_css %}
 <style>
-  .panel-card {
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 32px;
-    margin-bottom: 24px;
-  }
-  
-  .panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 4px solid var(--rosa, #981869);
-    padding-left: 12px;
-    margin-bottom: 24px;
-  }
-  
-  .panel-header h3 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-  }
-
-  .filters-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  .search-box {
-    position: relative;
-    width: 300px;
-  }
-  
-  .search-box input {
-    width: 100%;
-    padding: 10px 16px 10px 40px;
-    border: 1px solid #ccc;
-    border-radius: 20px;
-    font-size: 14px;
-    outline: none;
-  }
-
-  .search-box i {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #888;
-  }
-
-  .filter-btns {
-    display: flex;
-    gap: 12px;
-  }
-
-  .filter-btn {
-    background: white;
-    border: 1px solid #ccc;
-    border-radius: 20px;
-    padding: 8px 20px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    color: #333;
-    transition: 0.2s;
-  }
-
-  .filter-btn.active, .filter-btn:hover {
-    border-color: #333;
-    background: #f9f9f9;
-  }
-
-  .table-header {
-    display: grid;
-    grid-template-columns: 2fr 1.5fr 1fr 100px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid #eee;
-    font-weight: bold;
-    font-size: 14px;
-  }
-
-  .table-row {
-    display: grid;
-    grid-template-columns: 2fr 1.5fr 1fr 100px;
-    align-items: center;
-    padding: 16px 0;
-    border-bottom: 1px solid #eee;
-  }
-
-  .table-row:last-child {
-    border-bottom: none;
-  }
-
-  .user-info {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .user-avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    display: flex;
+  .aluna-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 18, 24, 0.55);
+    z-index: 9999;
     align-items: center;
     justify-content: center;
-    font-weight: bold;
-    font-size: 15px;
+    padding: 20px;
   }
-
-  .avatar-rosa {
-    border: 1px solid var(--rosa, #981869);
-    color: var(--rosa, #981869);
-    background: #fdf5f8;
+  .aluna-modal-backdrop.open { display: flex; }
+  .aluna-modal-box {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 520px;
+    padding: 26px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    max-height: 90vh;
+    overflow-y: auto;
   }
-
-  .avatar-azul {
-    border: 1px solid var(--azul, #336699);
-    color: var(--azul, #336699);
-    background: #f4f8fb;
-  }
-
-  .user-text {
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  .eixo-text {
-    font-size: 14px;
-    color: #555;
-    line-height: 1.4;
-  }
-
-  .badge-success {
-    background: #e6f6ec;
-    color: #0e8a43;
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    display: inline-block;
-  }
-
-  .badge-warning {
-    background: #fdf3e8;
-    color: #d48806;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    display: inline-block;
-  }
-
-  .row-actions {
+  .aluna-modal-header {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .aluna-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #1F2937;
+    display: flex;
+    align-items: center;
     gap: 8px;
   }
-
-  .btn-icon {
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #333;
-    transition: 0.2s;
+  .aluna-field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
-
-  .btn-icon:hover {
-    background: #f5f5f5;
+  .aluna-field { margin-bottom: 14px; }
+  .aluna-field label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1F2937;
+    margin-bottom: 6px;
   }
-
-  .load-more {
-    text-align: center;
-    margin-top: 24px;
+  .aluna-field input,
+  .aluna-field select,
+  .aluna-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid rgba(40, 27, 64, 0.16);
+    border-radius: 10px;
+    font-family: inherit;
     font-size: 14px;
-    color: #555;
+    background: #FAF9FC;
   }
-
-  .load-more a {
-    color: var(--azul, #336699);
-    font-weight: bold;
-    text-decoration: none;
+  .aluna-field input:focus,
+  .aluna-field select:focus,
+  .aluna-field textarea:focus {
+    outline: none;
+    border-color: #951568;
+    background: #fff;
   }
-
-  /* Responsividade */
-  @media (max-width: 768px) {
-    .filters-row {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 16px;
-    }
-    .search-box {
-      width: 100%;
-    }
-    .filter-btns {
-      width: 100%;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      white-space: nowrap;
-    }
-    .table-container {
-      overflow-x: auto;
-    }
-    .table-header, .table-row {
-      min-width: 650px;
-    }
+  .eixos-check-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid rgba(40, 27, 64, 0.12);
+    border-radius: 10px;
+    background: #FAF9FC;
+  }
+  .eixo-check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: #1F2937;
+    cursor: pointer;
+    margin: 0 !important;
+    font-weight: 500 !important;
+  }
+  .eixo-check-item input[type="checkbox"] {
+    width: auto;
+    accent-color: #951568;
+  }
+  .aluna-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  @media (max-width: 600px) {
+    .aluna-field-grid { grid-template-columns: 1fr; }
   }
 </style>
 {% endblock %}
 
 {% block dashboard_content %}
-
-<div class="panel-card">
-  <div class="panel-header">
-    <h3>Todas as alunas &mdash; 131</h3>
-  </div>
-  
-  <div class="filters-row">
-    <div class="search-box">
-      <i class="ti ti-search"></i>
-      <input type="text" placeholder="Buscar por nome">
+<header class="painel-page-header">
+  <div>
+    <div class="painel-breadcrumb">
+      <span>Painel</span>
+      <span aria-hidden="true">/</span>
+      <strong>Gerenciar alunas</strong>
     </div>
-    <div class="filter-btns">
-      <button class="filter-btn active">Todas</button>
-      <button class="filter-btn">Bolsistas</button>
-      <button class="filter-btn">Cursista</button>
-    </div>
+    <h1 class="painel-page-title">Gerenciar alunas</h1>
+    <p class="painel-page-sub">
+      Consulte participantes aprovadas, filtre por modalidade, eixo ou status e registre atividades acadêmicas.
+    </p>
   </div>
 
-  <div class="table-container">
-    <div class="table-header">
-      <div>Nome</div>
-      <div>Eixo</div>
-      <div>Status</div>
-      <div></div>
+  <span class="p-tag p-tag--azul">
+    {{ total_geral }} aprovada{{ total_geral|pluralize }} no total
+  </span>
+</header>
+
+<section class="painel-card" aria-label="Listagem e filtros de participantes">
+  <form method="get" action="{% url 'gerenciar_alunas' %}" class="p-filter-bar">
+    <div class="p-search-wrap">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <label for="buscaAlunasPainel" class="sr-only">Buscar participante</label>
+      <input
+        type="search"
+        id="buscaAlunasPainel"
+        name="q"
+        value="{{ busca }}"
+        placeholder="Buscar por nome, e-mail, escola, cidade ou eixo..."
+      >
     </div>
-    
+
+    <label for="filtroTipoPainel" class="sr-only">Modalidade</label>
+    <select id="filtroTipoPainel" name="tipo" class="p-select" onchange="this.form.submit()">
+      <option value="todas" {% if tipo_filtro == 'todas' %}selected{% endif %}>Todas modalidades</option>
+      <option value="bolsista" {% if tipo_filtro == 'bolsista' %}selected{% endif %}>Bolsistas</option>
+      <option value="cursista" {% if tipo_filtro == 'cursista' %}selected{% endif %}>Cursistas</option>
+    </select>
+
+    <label for="filtroEixoPainel" class="sr-only">Eixo temático</label>
+    <select id="filtroEixoPainel" name="eixo" class="p-select" onchange="this.form.submit()">
+      <option value="">Todos os eixos</option>
+      {% for eixo in eixos %}
+        <option value="{{ eixo.id }}" {% if eixo_filtro == eixo.id|stringformat:"s" %}selected{% endif %}>{{ eixo.nome }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="filtroStatusPainel" class="sr-only">Status da conta</label>
+    <select id="filtroStatusPainel" name="status" class="p-select" onchange="this.form.submit()">
+      <option value="todas" {% if status_filtro == 'todas' %}selected{% endif %}>Todos status</option>
+      <option value="ativas" {% if status_filtro == 'ativas' %}selected{% endif %}>Contas ativas</option>
+      <option value="inativas" {% if status_filtro == 'inativas' %}selected{% endif %}>Contas inativas</option>
+    </select>
+
+    <button type="submit" class="p-btn p-btn-primary p-btn-sm">Filtrar</button>
+    {% if filtros_ativos %}
+      <a href="{% url 'gerenciar_alunas' %}" class="p-btn p-btn-outline p-btn-sm">Limpar</a>
+    {% endif %}
+  </form>
+
+  {% if alunas %}
+  <div class="p-person-list">
     {% for aluna in alunas %}
-    <div class="table-row">
-      <div class="user-info">
-        <div class="user-avatar {% if forloop.counter|divisibleby:2 %}avatar-azul{% else %}avatar-rosa{% endif %}">
+    <article class="p-person-row">
+      <div class="p-person-main">
+        <div class="p-avatar {% if forloop.counter|divisibleby:2 %}p-avatar--azul{% endif %}">
           {% if aluna.usuario.foto_perfil %}
-            <img src="{{ aluna.usuario.foto_perfil.url }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+            <img src="{{ aluna.usuario.foto_perfil.url }}" alt="Foto de {{ aluna.usuario.get_full_name }}" onerror="this.style.display='none';">
           {% else %}
             {{ aluna.usuario.first_name|first|upper }}{{ aluna.usuario.last_name|first|upper }}
           {% endif %}
         </div>
-        <div class="user-text">{{ aluna.usuario.first_name }}<br>{{ aluna.usuario.last_name }}</div>
+        <div class="p-person-info">
+          <div class="p-person-top">
+            <strong>{{ aluna.usuario.get_full_name|default:aluna.usuario.username }}</strong>
+            <span class="p-tag">{{ aluna.get_tipo_participacao_display }}</span>
+            {% if aluna.ano_ingresso %}
+              <span class="p-tag p-tag--muted">{{ aluna.ano_ingresso }}</span>
+            {% endif %}
+            {% if aluna.usuario.is_active %}
+              <span class="p-tag p-tag--ok">Ativa</span>
+            {% else %}
+              <span class="p-tag p-tag--muted">Inativa</span>
+            {% endif %}
+          </div>
+          <p class="p-person-sub">
+            {{ aluna.usuario.email }}
+            {% if aluna.cidade %} &middot; {{ aluna.cidade }}{% endif %}
+            {% if aluna.escola %} &middot; {{ aluna.escola }}{% endif %}
+          </p>
+          <div class="p-tags-row">
+            {% for eixo in aluna.eixos.all %}
+              <span class="p-tag p-tag--azul">{{ eixo.nome }}</span>
+            {% empty %}
+              <span class="p-tag p-tag--muted">Sem eixo definido</span>
+            {% endfor %}
+          </div>
+        </div>
       </div>
-      <div class="eixo-text">
-        {% for eixo in aluna.eixos.all %}
-          {{ eixo.nome }}<br>
-        {% empty %}
-          Sem eixo
-        {% endfor %}
+
+      <div class="p-row-actions">
+        <a
+          href="{% url 'perfil_aluna' aluna.usuario.pk %}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="p-btn p-btn-outline p-btn-sm"
+        >
+          <i class="ti ti-external-link" aria-hidden="true"></i> Perfil
+        </a>
+        <button
+          type="button"
+          class="p-btn p-btn-outline p-btn-sm"
+          data-add-ativ-url="{% url 'adicionar_atividade_aluna_painel' aluna.usuario.pk %}"
+          data-add-ativ-nome="{{ aluna.usuario.get_full_name|default:aluna.usuario.username }}"
+        >
+          <i class="ti ti-plus" aria-hidden="true"></i> Atividade
+        </button>
+        <button
+          type="button"
+          class="p-btn p-btn-outline p-btn-sm"
+          data-edit-perfil-id="{{ aluna.id }}"
+          data-edit-nome="{{ aluna.usuario.get_full_name|default:aluna.usuario.username }}"
+          data-edit-tipo="{{ aluna.tipo_participacao }}"
+          data-edit-ano="{{ aluna.ano_ingresso|default:'' }}"
+          data-edit-escola="{{ aluna.escola|default:'' }}"
+          data-edit-cidade="{{ aluna.cidade|default:'' }}"
+          data-edit-ativa="{% if aluna.usuario.is_active %}1{% else %}0{% endif %}"
+          data-edit-eixos="{% for e in aluna.eixos.all %}{{ e.id }}{% if not forloop.last %},{% endif %}{% endfor %}"
+        >
+          <i class="ti ti-pencil" aria-hidden="true"></i> Editar
+        </button>
+        <button
+          type="button"
+          class="p-btn p-btn-danger-outline p-btn-sm"
+          data-del-perfil-id="{{ aluna.id }}"
+          data-del-nome="{{ aluna.usuario.get_full_name|default:aluna.usuario.username }}"
+        >
+          <i class="ti ti-trash" aria-hidden="true"></i> Excluir
+        </button>
       </div>
-      <div><span class="badge-success">Ativa</span></div>
-      <div class="row-actions">
-        <button class="btn-icon" title="Adicionar atividade"><i class="ti ti-plus"></i></button>
-        <button class="btn-icon" title="Editar"><i class="ti ti-pencil"></i></button>
-      </div>
-    </div>
-    {% empty %}
-    <div style="padding: 24px; text-align: center; color: #666;">
-      Nenhuma aluna encontrada.
-    </div>
+    </article>
     {% endfor %}
   </div>
 
-  <div class="load-more">
-    Total: {{ alunas.count }} alunas
+  <div class="p-pagination">
+    <span>
+      Exibindo <strong>{{ alunas|length }}</strong> de <strong>{{ total_filtradas }}</strong> resultado{{ total_filtradas|pluralize }}
+      {% if filtros_ativos %} (total cadastradas: {{ total_geral }}){% endif %}
+    </span>
+
+    {% if page.paginator.num_pages > 1 %}
+    <div class="p-page-btns">
+      {% if page.has_previous %}
+        <a href="?pagina={{ page.previous_page_number }}&q={{ busca|urlencode }}&tipo={{ tipo_filtro }}&eixo={{ eixo_filtro }}&status={{ status_filtro }}" class="p-btn p-btn-outline p-btn-sm">Anterior</a>
+      {% endif %}
+      <span class="p-tag p-tag--muted">Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}
+        <a href="?pagina={{ page.next_page_number }}&q={{ busca|urlencode }}&tipo={{ tipo_filtro }}&eixo={{ eixo_filtro }}&status={{ status_filtro }}" class="p-btn p-btn-outline p-btn-sm">Próxima</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="p-empty">
+    <i class="ti ti-users-minus" aria-hidden="true"></i>
+    <h4>Nenhuma participante encontrada</h4>
+    <p>{% if filtros_ativos %}Tente ajustar os filtros ou limpar a busca.{% else %}Ainda não há participantes aprovadas registradas.{% endif %}</p>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Modal Editar Aluna -->
+<div class="aluna-modal-backdrop" id="modalEditarAluna" role="dialog" aria-modal="true" aria-label="Editar aluna">
+  <div class="aluna-modal-box">
+    <div class="aluna-modal-header">
+      <h3><i class="ti ti-user-edit" style="color: var(--p-azul);" aria-hidden="true"></i> <span id="editAlunaTitulo">Editar aluna</span></h3>
+      <button type="button" id="btnFecharEditAluna" style="border:none;background:none;font-size:20px;cursor:pointer;color:#666;" aria-label="Fechar">
+        <i class="ti ti-x" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <form method="post" action="{% url 'gerenciar_alunas' %}">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="editar">
+      <input type="hidden" name="perfil_id" id="inputEditPerfilId" value="">
+
+      <div class="aluna-field-grid">
+        <div class="aluna-field">
+          <label for="selectEditTipo">Modalidade</label>
+          <select id="selectEditTipo" name="tipo_participacao">
+            <option value="bolsista">Bolsista</option>
+            <option value="cursista">Cursista</option>
+          </select>
+        </div>
+        <div class="aluna-field">
+          <label for="inputEditAno">Ano de ingresso</label>
+          <input type="number" id="inputEditAno" name="ano_ingresso" min="2020" max="2035" placeholder="Ex.: 2026">
+        </div>
+      </div>
+
+      <div class="aluna-field-grid">
+        <div class="aluna-field">
+          <label for="inputEditCidade">Município</label>
+          <input type="text" id="inputEditCidade" name="cidade" placeholder="Cidade">
+        </div>
+        <div class="aluna-field">
+          <label for="selectEditAtiva">Status da conta</label>
+          <select id="selectEditAtiva" name="is_active">
+            <option value="1">Ativa</option>
+            <option value="0">Inativa (bloqueia acesso)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="aluna-field">
+        <label for="inputEditEscola">Escola / Instituição</label>
+        <input type="text" id="inputEditEscola" name="escola" placeholder="Ex.: IFRN Campus Canguaretama">
+      </div>
+
+      <div class="aluna-field">
+        <label>Eixos de atuação</label>
+        <div class="eixos-check-list" id="eixosCheckList">
+          {% for eixo in eixos %}
+          <label class="eixo-check-item">
+            <input type="checkbox" name="eixos" value="{{ eixo.id }}">
+            <span><strong>{{ eixo.nome }}</strong></span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="aluna-modal-footer">
+        <button type="button" class="p-btn p-btn-outline p-btn-sm" id="btnCancelarEditAluna">Cancelar</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm"><i class="ti ti-check" aria-hidden="true"></i> Salvar alterações</button>
+      </div>
+    </form>
   </div>
 </div>
 
+<!-- Modal Adicionar Atividade à Aluna -->
+<div class="aluna-modal-backdrop" id="modalNovaAtividade" role="dialog" aria-modal="true" aria-label="Adicionar atividade">
+  <div class="aluna-modal-box">
+    <div class="aluna-modal-header">
+      <h3><i class="ti ti-certificate" style="color: var(--p-magenta);" aria-hidden="true"></i> <span id="addAtivAlunaTitulo">Nova atividade</span></h3>
+      <button type="button" id="btnFecharAddAtiv" style="border:none;background:none;font-size:20px;cursor:pointer;color:#666;" aria-label="Fechar">
+        <i class="ti ti-x" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <form method="post" id="formAddAtivAluna" action="">
+      {% csrf_token %}
+      <div class="aluna-field">
+        <label for="inputPainelAtivTitulo">Título do curso ou atividade *</label>
+        <input type="text" id="inputPainelAtivTitulo" name="titulo" maxlength="160" required placeholder="Ex.: Oficina de Robótica, Participação na OBR...">
+      </div>
+      <div class="aluna-field-grid">
+        <div class="aluna-field">
+          <label for="selectPainelAtivTipo">Tipo *</label>
+          <select id="selectPainelAtivTipo" name="tipo">
+            {% for valor, rotulo in tipos_atividade %}
+              <option value="{{ valor }}">{{ rotulo }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="aluna-field">
+          <label for="inputPainelAtivData">Data *</label>
+          <input type="date" id="inputPainelAtivData" name="data" value="{{ data_hoje }}" required>
+        </div>
+      </div>
+      <div class="aluna-field">
+        <label for="textareaPainelAtivDesc">Descrição (opcional)</label>
+        <textarea id="textareaPainelAtivDesc" name="descricao" rows="3" placeholder="Detalhes sobre a participação, curso ou premiação..."></textarea>
+      </div>
+      <div class="aluna-modal-footer">
+        <button type="button" class="p-btn p-btn-outline p-btn-sm" id="btnCancelarAddAtiv">Cancelar</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm"><i class="ti ti-plus" aria-hidden="true"></i> Registrar atividade</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Excluir Aluna -->
+<div class="aluna-modal-backdrop" id="modalExcluirAluna" role="dialog" aria-modal="true" aria-label="Excluir aluna">
+  <div class="aluna-modal-box" style="max-width: 420px;">
+    <div class="aluna-modal-header">
+      <h3><i class="ti ti-trash" style="color: var(--p-error);" aria-hidden="true"></i> Excluir aluna</h3>
+      <button type="button" id="btnFecharDelAluna" style="border:none;background:none;font-size:20px;cursor:pointer;color:#666;" aria-label="Fechar">
+        <i class="ti ti-x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p style="margin: 0 0 18px; font-size: 14.5px; color: #52525E; line-height: 1.55;">
+      Tem certeza que deseja excluir a conta de <strong id="delAlunaNome"></strong>? Essa ação remove também seus relatos e fotos.
+    </p>
+    <form method="post" action="{% url 'gerenciar_alunas' %}">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="excluir">
+      <input type="hidden" name="perfil_id" id="inputDelPerfilId" value="">
+      <div class="aluna-modal-footer">
+        <button type="button" class="p-btn p-btn-outline p-btn-sm" id="btnCancelarDelAluna">Cancelar</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm"><i class="ti ti-trash" aria-hidden="true"></i> Confirmar exclusão</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var modalEdit = document.getElementById('modalEditarAluna');
+  var editTitulo = document.getElementById('editAlunaTitulo');
+  var inputPerfilId = document.getElementById('inputEditPerfilId');
+  var selectTipo = document.getElementById('selectEditTipo');
+  var inputAno = document.getElementById('inputEditAno');
+  var inputCidade = document.getElementById('inputEditCidade');
+  var inputEscola = document.getElementById('inputEditEscola');
+  var selectAtiva = document.getElementById('selectEditAtiva');
+  var checkboxes = document.querySelectorAll('#eixosCheckList input[type="checkbox"]');
+  function fecharEdit() { modalEdit.classList.remove('open'); }
+
+  document.querySelectorAll('[data-edit-perfil-id]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      inputPerfilId.value = btn.getAttribute('data-edit-perfil-id');
+      editTitulo.textContent = 'Editar — ' + (btn.getAttribute('data-edit-nome') || 'Aluna');
+      selectTipo.value = btn.getAttribute('data-edit-tipo') || 'cursista';
+      inputAno.value = btn.getAttribute('data-edit-ano') || '';
+      inputCidade.value = btn.getAttribute('data-edit-cidade') || '';
+      inputEscola.value = btn.getAttribute('data-edit-escola') || '';
+      selectAtiva.value = btn.getAttribute('data-edit-ativa') || '1';
+      var ids = (btn.getAttribute('data-edit-eixos') || '').split(',').filter(Boolean);
+      checkboxes.forEach(function(cb) { cb.checked = ids.indexOf(cb.value) !== -1; });
+      modalEdit.classList.add('open');
+    });
+  });
+
+  document.getElementById('btnFecharEditAluna').addEventListener('click', fecharEdit);
+  document.getElementById('btnCancelarEditAluna').addEventListener('click', fecharEdit);
+  modalEdit.addEventListener('click', function(e) { if (e.target === modalEdit) fecharEdit(); });
+
+  var modalDel = document.getElementById('modalExcluirAluna');
+  var delNome = document.getElementById('delAlunaNome');
+  var inputDelId = document.getElementById('inputDelPerfilId');
+  function fecharDel() { modalDel.classList.remove('open'); }
+
+  document.querySelectorAll('[data-del-perfil-id]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      inputDelId.value = btn.getAttribute('data-del-perfil-id');
+      delNome.textContent = btn.getAttribute('data-del-nome') || '';
+      modalDel.classList.add('open');
+    });
+  });
+
+  document.getElementById('btnFecharDelAluna').addEventListener('click', fecharDel);
+  document.getElementById('btnCancelarDelAluna').addEventListener('click', fecharDel);
+  modalDel.addEventListener('click', function(e) { if (e.target === modalDel) fecharDel(); });
+
+  var modalAddAtiv = document.getElementById('modalNovaAtividade');
+  var formAddAtiv = document.getElementById('formAddAtivAluna');
+  var addAtivTitulo = document.getElementById('addAtivAlunaTitulo');
+  var inputPainelAtivTitulo = document.getElementById('inputPainelAtivTitulo');
+  function fecharAddAtiv() { modalAddAtiv.classList.remove('open'); }
+
+  document.querySelectorAll('[data-add-ativ-url]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      formAddAtiv.action = btn.getAttribute('data-add-ativ-url');
+      addAtivTitulo.textContent = 'Atividade — ' + (btn.getAttribute('data-add-ativ-nome') || 'Aluna');
+      inputPainelAtivTitulo.value = '';
+      modalAddAtiv.classList.add('open');
+      setTimeout(function() { inputPainelAtivTitulo.focus(); }, 50);
+    });
+  });
+
+  document.getElementById('btnFecharAddAtiv').addEventListener('click', fecharAddAtiv);
+  document.getElementById('btnCancelarAddAtiv').addEventListener('click', fecharAddAtiv);
+  modalAddAtiv.addEventListener('click', function(e) { if (e.target === modalAddAtiv) fecharAddAtiv(); });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { fecharEdit(); fecharDel(); fecharAddAtiv(); }
+  });
+});
+</script>
 {% endblock %}

@@ -1,82 +1,63 @@
-document.addEventListener('DOMContentLoaded', function() {
-  const carousel = document.querySelector('.foto-carousel');
-  if (!carousel) return;
-  
-  let isHovered = false;
+/**
+ * Página inicial — Lightbox acessível da galeria editorial.
+ */
+document.addEventListener('DOMContentLoaded', function () {
+  const lightbox = document.getElementById('homeLightbox');
+  const triggers = Array.from(document.querySelectorAll('[data-home-lightbox]'));
+  if (!lightbox || !triggers.length) return;
 
-  // Pausar o carrossel se o mouse estiver por cima
-  carousel.addEventListener('mouseenter', () => isHovered = true);
-  carousel.addEventListener('mouseleave', () => isHovered = false);
-  // Pausar também no touch
-  carousel.addEventListener('touchstart', () => isHovered = true);
-  carousel.addEventListener('touchend', () => {
-    setTimeout(() => isHovered = false, 2000); // Volta 2s depois de soltar
+  const imgEl = document.getElementById('homeLightboxImg');
+  const captionEl = document.getElementById('homeLightboxCaption');
+  const closeBtn = document.getElementById('homeLightboxClose');
+  const prevBtn = document.getElementById('homeLightboxPrev');
+  const nextBtn = document.getElementById('homeLightboxNext');
+
+  let currentIndex = 0;
+  let lastTrigger = null;
+
+  function showSlide(index) {
+    currentIndex = (index + triggers.length) % triggers.length;
+    const item = triggers[currentIndex];
+    imgEl.src = item.dataset.src || '';
+    imgEl.alt = item.dataset.caption || 'Registro do projeto';
+    captionEl.textContent = item.dataset.caption || '';
+    const multi = triggers.length > 1;
+    if (prevBtn) prevBtn.hidden = !multi;
+    if (nextBtn) nextBtn.hidden = !multi;
+  }
+
+  function openLightbox(index, trigger) {
+    lastTrigger = trigger || null;
+    showSlide(index);
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeLightbox() {
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+    if (lastTrigger) lastTrigger.focus();
+  }
+
+  triggers.forEach(function (btn, idx) {
+    btn.addEventListener('click', function () {
+      openLightbox(idx, btn);
+    });
   });
 
-  setInterval(() => {
-    if (isHovered) return;
-    
-    // Só rola se houver imagens a mais (scroll)
-    if (carousel.scrollWidth <= carousel.clientWidth) return;
-    
-    const cell = carousel.querySelector('.foto-strip-cell');
-    const scrollStep = cell ? cell.clientWidth : 300;
-    
-    // Se chegou no final (com margem de erro de 10px), volta para o início
-    if (carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 10) {
-      carousel.scrollTo({ left: 0, behavior: 'smooth' });
-    } else {
-      // Passa para a próxima imagem
-      carousel.scrollBy({ left: scrollStep, behavior: 'smooth' });
-    }
-  }, 3500); // Passa a cada 3.5 segundos
+  if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+  if (prevBtn) prevBtn.addEventListener('click', function () { showSlide(currentIndex - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { showSlide(currentIndex + 1); });
 
-  // --- ANIMAÇÃO DOS NÚMEROS (STATS) ---
-  const statNums = document.querySelectorAll('.stat-num');
-  
-  const animateStats = (entries, observer) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const target = parseInt(entry.target.innerText);
-        if (isNaN(target)) return;
-        
-        // Pára de observar o elemento para não animar de novo
-        observer.unobserve(entry.target);
-        
-        const duration = 2000; // 2 segundos de animação
-        let startTimestamp = null;
-        
-        const step = (timestamp) => {
-          if (!startTimestamp) startTimestamp = timestamp;
-          // Calcula o progresso de 0 a 1
-          const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-          
-          // Função ease-out (começa rápido e desacelera no final)
-          const easeOut = 1 - Math.pow(1 - progress, 4);
-          
-          entry.target.innerText = Math.floor(easeOut * target);
-          
-          if (progress < 1) {
-            window.requestAnimationFrame(step);
-          } else {
-            // Garante que termina exatamente no número alvo
-            entry.target.innerText = target;
-          }
-        };
-        
-        entry.target.innerText = '0';
-        window.requestAnimationFrame(step);
-      }
-    });
-  };
+  lightbox.addEventListener('click', function (e) {
+    if (e.target === lightbox) closeLightbox();
+  });
 
-  if ('IntersectionObserver' in window && statNums.length > 0) {
-    const statsObserver = new IntersectionObserver(animateStats, {
-      threshold: 0.5 // Inicia quando estiver 50% visível na tela
-    });
-    
-    statNums.forEach(num => {
-      statsObserver.observe(num);
-    });
-  }
+  document.addEventListener('keydown', function (e) {
+    if (lightbox.hidden) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') showSlide(currentIndex - 1);
+    else if (e.key === 'ArrowRight') showSlide(currentIndex + 1);
+  });
 });

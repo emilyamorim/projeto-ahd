@@ -52,6 +52,25 @@ class Usuario(AbstractUser):
         """Permissão para publicar notícias e gerenciar fotos/álbuns (coordenação + eixo Divulgação)."""
         return self.eh_coordenacao() or self.eh_equipe_divulgacao()
 
+    def progresso_perfil(self):
+        """Retorna percentual de preenchimento do perfil da aluna e próximo passo sugerido."""
+        itens = [
+            (bool(self.foto_perfil), 'Adicionar foto de perfil', 'meu_perfil'),
+            (bool((self.bio or '').strip()), 'Escrever sua apresentação', 'meu_perfil'),
+            (self.atividades.exists(), 'Registrar um curso ou atividade', 'minhas_atividades'),
+            (self.relatos.exists(), 'Publicar seu primeiro relato', 'meus_relatos'),
+        ]
+        feitos = sum(1 for ok, _, _ in itens if ok)
+        percentual = int((feitos / len(itens)) * 100)
+        proximo = next(((rotulo, rota) for ok, rotulo, rota in itens if not ok), None)
+        return {
+            'percentual': percentual,
+            'feitos': feitos,
+            'total': len(itens),
+            'proximo_rotulo': proximo[0] if proximo else '',
+            'proximo_rota': proximo[1] if proximo else '',
+        }
+
 
 class Eixo(models.Model):
     nome = models.CharField(max_length=100)

@@ -1,0 +1,91 @@
+{% load static %}
+{% if carrossel %}
+<section class="home-band home-band--white" aria-labelledby="galeria-titulo">
+  <div class="home-shell">
+    <div class="home-sec-head">
+      <div>
+        <span class="home-sec-eyebrow">O PROJETO EM AÇÃO</span>
+        <h2 class="home-sec-title" id="galeria-titulo">Momentos que constroem o futuro</h2>
+        <p class="home-sec-desc">
+          Conheça alguns momentos das nossas atividades, encontros e experiências de aprendizagem.
+        </p>
+      </div>
+      <a href="{% url 'fotos' %}" class="home-sec-action">
+        Explorar galeria <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    {% if carrossel|length >= 4 %}
+    <div class="home-gallery-editorial">
+      {% with foto0=carrossel.0 foto1=carrossel.1 foto2=carrossel.2 foto3=carrossel.3 %}
+        <button type="button" class="home-gallery-tile home-gallery-tile--featured"
+                data-home-lightbox
+                data-src="{% if foto0.estatico %}{% static foto0.url %}{% else %}{{ foto0.url }}{% endif %}"
+                data-caption="{{ foto0.legenda }}"
+                aria-label="Ampliar foto: {{ foto0.legenda }}">
+          <img src="{% if foto0.estatico %}{% static foto0.url %}{% else %}{{ foto0.url }}{% endif %}" alt="{{ foto0.legenda }}" loading="lazy" decoding="async">
+          <span class="home-gallery-overlay">
+            <span class="home-gallery-caption">{{ foto0.legenda }}</span>
+            <span class="home-gallery-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+          </span>
+        </button>
+
+        <button type="button" class="home-gallery-tile"
+                data-home-lightbox
+                data-src="{% if foto1.estatico %}{% static foto1.url %}{% else %}{{ foto1.url }}{% endif %}"
+                data-caption="{{ foto1.legenda }}"
+                aria-label="Ampliar foto: {{ foto1.legenda }}">
+          <img src="{% if foto1.estatico %}{% static foto1.url %}{% else %}{{ foto1.url }}{% endif %}" alt="{{ foto1.legenda }}" loading="lazy" decoding="async">
+          <span class="home-gallery-overlay">
+            <span class="home-gallery-caption">{{ foto1.legenda }}</span>
+            <span class="home-gallery-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+          </span>
+        </button>
+
+        <div class="home-gallery-subgrid">
+          <button type="button" class="home-gallery-tile"
+                  data-home-lightbox
+                  data-src="{% if foto2.estatico %}{% static foto2.url %}{% else %}{{ foto2.url }}{% endif %}"
+                  data-caption="{{ foto2.legenda }}"
+                  aria-label="Ampliar foto: {{ foto2.legenda }}">
+            <img src="{% if foto2.estatico %}{% static foto2.url %}{% else %}{{ foto2.url }}{% endif %}" alt="{{ foto2.legenda }}" loading="lazy" decoding="async">
+            <span class="home-gallery-overlay">
+              <span class="home-gallery-caption">{{ foto2.legenda }}</span>
+              <span class="home-gallery-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+            </span>
+          </button>
+
+          <button type="button" class="home-gallery-tile"
+                  data-home-lightbox
+                  data-src="{% if foto3.estatico %}{% static foto3.url %}{% else %}{{ foto3.url }}{% endif %}"
+                  data-caption="{{ foto3.legenda }}"
+                  aria-label="Ampliar foto: {{ foto3.legenda }}">
+            <img src="{% if foto3.estatico %}{% static foto3.url %}{% else %}{{ foto3.url }}{% endif %}" alt="{{ foto3.legenda }}" loading="lazy" decoding="async">
+            <span class="home-gallery-overlay">
+              <span class="home-gallery-caption">{{ foto3.legenda }}</span>
+              <span class="home-gallery-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+            </span>
+          </button>
+        </div>
+      {% endwith %}
+    </div>
+    {% else %}
+    <div class="home-gallery-editorial home-gallery-editorial--pair">
+      {% for item in carrossel %}
+      <button type="button" class="home-gallery-tile"
+              data-home-lightbox
+              data-src="{% if item.estatico %}{% static item.url %}{% else %}{{ item.url }}{% endif %}"
+              data-caption="{{ item.legenda }}"
+              aria-label="Ampliar foto: {{ item.legenda }}">
+        <img src="{% if item.estatico %}{% static item.url %}{% else %}{{ item.url }}{% endif %}" alt="{{ item.legenda }}" loading="lazy" decoding="async">
+        <span class="home-gallery-overlay">
+          <span class="home-gallery-caption">{{ item.legenda }}</span>
+          <span class="home-gallery-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+        </span>
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

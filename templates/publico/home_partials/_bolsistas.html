@@ -1,0 +1,56 @@
+{% if bolsistas %}
+<section class="home-band home-band--white" aria-labelledby="bolsistas-titulo">
+  <div class="home-shell">
+    <div class="home-sec-head">
+      <div>
+        <span class="home-sec-eyebrow">PROTAGONISTAS DO FUTURO</span>
+        <h2 class="home-sec-title" id="bolsistas-titulo">Conheça nossas bolsistas</h2>
+        <p class="home-sec-desc">
+          Meninas e jovens mulheres que constroem novas possibilidades através da ciência, da tecnologia e da educação.
+        </p>
+      </div>
+      <a href="{% url 'historico' %}" class="home-sec-action">
+        Conhecer todas as alunas <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="{% if bolsistas|length <= 3 %}home-bolsistas-grid--few{% else %}home-bolsistas-grid{% endif %}">
+      {% for perfil in bolsistas %}
+      <a href="{% url 'perfil_aluna' perfil.usuario.pk %}" class="home-bolsista-card">
+        <div class="home-bolsista-avatar">
+          <div class="home-bolsista-avatar-inner">
+            {% if perfil.usuario.foto_perfil %}
+              <img src="{{ perfil.usuario.foto_perfil.url }}"
+                   alt="{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}"
+                   loading="lazy"
+                   onerror="this.style.display='none'; this.parentElement.textContent='{{ perfil.usuario.first_name|first|upper }}{{ perfil.usuario.last_name|first|upper }}';">
+            {% else %}
+              {{ perfil.usuario.first_name|first|upper }}{{ perfil.usuario.last_name|first|upper }}
+            {% endif %}
+          </div>
+        </div>
+        <h3 class="home-bolsista-name">{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}</h3>
+        <span class="home-bolsista-eixo">
+          {% with eixos=perfil.eixos.all %}{% if eixos %}{{ eixos.0.nome }}{% else %}Bolsista{% endif %}{% endwith %}
+        </span>
+        <span class="home-bolsista-cta">
+          Ver perfil <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </span>
+      </a>
+      {% endfor %}
+
+      {% if bolsistas_restantes > 0 %}
+      <a href="{% url 'historico' %}" class="home-bolsista-card" style="justify-content:center;">
+        <div class="home-bolsista-avatar">
+          <div class="home-bolsista-avatar-inner" style="font-size:28px;">+{{ bolsistas_restantes }}</div>
+        </div>
+        <h3 class="home-bolsista-name">Mais bolsistas</h3>
+        <span class="home-bolsista-cta">
+          Ver todas <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}

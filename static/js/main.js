@@ -13,20 +13,57 @@ function toggleSidebar() {
   }
 }
 
-function toggleMobileMenu() {
+function setMobileMenuState(open, restoreFocus) {
   const overlay = document.querySelector('.menu-overlay');
-  const isActive = document.body.classList.toggle('menu-open');
-  if (overlay) overlay.classList.toggle('active', isActive);
+  const btn = document.querySelector('.mobile-menu-btn');
+  const closeBtn = document.querySelector('.drawer-close-btn');
+  document.body.classList.toggle('menu-open', open);
+  if (overlay) overlay.classList.toggle('active', open);
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && closeBtn) {
+    window.setTimeout(function () { closeBtn.focus(); }, 60);
+  } else if (!open && restoreFocus && btn) {
+    btn.focus();
+  }
+}
+
+function toggleMobileMenu() {
+  const isOpen = document.body.classList.contains('menu-open');
+  setMobileMenuState(!isOpen, isOpen);
 }
 
 // Fechar o menu mobile ao clicar fora dele
-document.addEventListener('click', function(e) {
+document.addEventListener('click', function (e) {
   const collapse = document.querySelector('.navbar-collapse');
   const btn = document.querySelector('.mobile-menu-btn');
 
-  if (document.body.classList.contains('menu-open') && collapse && !collapse.contains(e.target) && !btn.contains(e.target)) {
-    document.body.classList.remove('menu-open');
-    const overlay = document.querySelector('.menu-overlay');
-    if (overlay) overlay.classList.remove('active');
+  if (
+    document.body.classList.contains('menu-open') &&
+    collapse &&
+    !collapse.contains(e.target) &&
+    btn &&
+    !btn.contains(e.target)
+  ) {
+    setMobileMenuState(false, false);
+  }
+});
+
+// Fechar o menu mobile com Escape e ao clicar em links de navegação
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
+    setMobileMenuState(false, true);
+  }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+  const collapse = document.querySelector('.navbar-collapse');
+  if (collapse) {
+    collapse.querySelectorAll('a[href]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        if (document.body.classList.contains('menu-open')) {
+          setMobileMenuState(false, false);
+        }
+      });
+    });
   }
 });

@@ -1,0 +1,115 @@
+{% load noticias_tags %}
+{% with tipo=categoria_slug|placeholder_categoria %}
+<div class="noticia-placeholder noticia-placeholder--{{ tipo }}" aria-hidden="true">
+  <svg viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="bg-{{ tipo }}-{{ uid|default:'p' }}" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+        {% if tipo == 'conquistas' %}
+          <stop offset="0%" stop-color="#951568"/>
+          <stop offset="52%" stop-color="#4A1B56"/>
+          <stop offset="100%" stop-color="#221538"/>
+        {% elif tipo == 'eventos' %}
+          <stop offset="0%" stop-color="#281B40"/>
+          <stop offset="54%" stop-color="#5B1958"/>
+          <stop offset="100%" stop-color="#951568"/>
+        {% elif tipo == 'oficinas' %}
+          <stop offset="0%" stop-color="#1A2E4C"/>
+          <stop offset="55%" stop-color="#326596"/>
+          <stop offset="100%" stop-color="#281B40"/>
+        {% elif tipo == 'olimpiadas' %}
+          <stop offset="0%" stop-color="#2B5683"/>
+          <stop offset="52%" stop-color="#452463"/>
+          <stop offset="100%" stop-color="#8A1762"/>
+        {% elif tipo == 'pesquisa' %}
+          <stop offset="0%" stop-color="#221638"/>
+          <stop offset="52%" stop-color="#294877"/>
+          <stop offset="100%" stop-color="#326596"/>
+        {% elif tipo == 'avisos' %}
+          <stop offset="0%" stop-color="#80165C"/>
+          <stop offset="56%" stop-color="#3C2054"/>
+          <stop offset="100%" stop-color="#2C5784"/>
+        {% else %}
+          <stop offset="0%" stop-color="#951568"/>
+          <stop offset="54%" stop-color="#281B40"/>
+          <stop offset="100%" stop-color="#326596"/>
+        {% endif %}
+      </linearGradient>
+      <radialGradient id="glow-{{ tipo }}-{{ uid|default:'p' }}" cx="50%" cy="50%" r="48%">
+        <stop offset="0%" stop-color="#F3D9E9" stop-opacity="0.24"/>
+        <stop offset="100%" stop-color="#F3D9E9" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="dots-{{ tipo }}-{{ uid|default:'p' }}" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.2" fill="rgba(255,255,255,0.12)"/>
+      </pattern>
+    </defs>
+
+    <rect width="640" height="360" fill="url(#bg-{{ tipo }}-{{ uid|default:'p' }})"/>
+    <rect x="0" y="0" width="220" height="360" fill="url(#dots-{{ tipo }}-{{ uid|default:'p' }})" opacity="0.6"/>
+    <circle cx="320" cy="180" r="165" fill="url(#glow-{{ tipo }}-{{ uid|default:'p' }})"/>
+
+    <!-- Órbitas científicas sutis -->
+    <circle cx="536" cy="56" r="138" stroke="rgba(255,255,255,0.10)" stroke-width="1.25"/>
+    <circle cx="536" cy="56" r="92" stroke="rgba(243,217,233,0.16)" stroke-width="1" stroke-dasharray="4 7"/>
+    <circle cx="96" cy="316" r="112" stroke="rgba(255,255,255,0.08)" stroke-width="1.25"/>
+    <path d="M88 64l2.8 8.2 8.2 2.8-8.2 2.8-2.8 8.2-2.8-8.2-8.2-2.8 8.2-2.8 2.8-8.2z" fill="rgba(243,217,233,0.65)"/>
+    <path d="M554 282l2.2 6.8 6.8 2.2-6.8 2.2-2.2 6.8-2.2-6.8-6.8-2.2 6.8-2.2 2.2-6.8z" fill="rgba(255,255,255,0.52)"/>
+    <circle cx="176" cy="288" r="2.8" fill="rgba(243,217,233,0.45)"/>
+    <circle cx="484" cy="96" r="2.8" fill="rgba(255,255,255,0.5)"/>
+
+    <!-- Emblema vítreo central -->
+    <rect x="262" y="122" width="116" height="116" rx="28" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+
+    {% if tipo == 'avisos' %}
+      <g stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M288 169h20l42-24v70l-42-24h-20a9 9 0 0 1-9-9v-4a9 9 0 0 1 9-9z"/>
+        <path d="M303 191l5 22a5 5 0 0 1-5 6h-4"/>
+        <path d="M362 167c6 4 10 9 10 13s-4 9-10 13"/>
+      </g>
+    {% elif tipo == 'conquistas' %}
+      <g stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M296 148h48v24a24 24 0 0 1-48 0v-24z"/>
+        <path d="M296 155h-14a11 11 0 0 0 11 18h3"/>
+        <path d="M344 155h14a11 11 0 0 1-11 18h-3"/>
+        <path d="M320 196v18"/>
+        <path d="M302 214h36"/>
+        <path d="M320 158l2.8 6.4 6.8.9-5 4.7 1.3 6.7-5.9-3.2-5.9 3.2 1.3-6.7-5-4.7 6.8-.9 2.8-6.4z" fill="#F3D9E9" stroke="none"/>
+      </g>
+    {% elif tipo == 'eventos' %}
+      <g stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <rect x="284" y="150" width="72" height="64" rx="11"/>
+        <path d="M284 171h72"/>
+        <path d="M303 141v16M337 141v16"/>
+        <circle cx="305" cy="188" r="3" fill="#F3D9E9" stroke="none"/>
+        <circle cx="320" cy="188" r="3" fill="#F3D9E9" stroke="none"/>
+        <circle cx="335" cy="188" r="3" fill="#F3D9E9" stroke="none"/>
+        <circle cx="305" cy="201" r="3" fill="#FFFFFF" stroke="none"/>
+        <circle cx="320" cy="201" r="3" fill="#FFFFFF" stroke="none"/>
+      </g>
+    {% elif tipo == 'oficinas' %}
+      <g stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <rect x="297" y="157" width="46" height="46" rx="9"/>
+        <rect x="310" y="170" width="20" height="20" rx="4" fill="rgba(243,217,233,0.35)"/>
+        <path d="M310 144v13M330 144v13M310 203v13M330 203v13M284 170h13M284 190h13M343 170h13M343 190h13"/>
+      </g>
+    {% elif tipo == 'olimpiadas' %}
+      <g stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M302 141l13 28h10l13-28"/>
+        <circle cx="320" cy="191" r="23"/>
+        <path d="M320 180l3 6.4 7 .9-5.1 4.8 1.3 6.9-6.2-3.3-6.2 3.3 1.3-6.9-5.1-4.8 7-.9 3-6.4z" fill="#F3D9E9" stroke="none"/>
+      </g>
+    {% elif tipo == 'pesquisa' %}
+      <g stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <ellipse cx="320" cy="180" rx="40" ry="15" transform="rotate(30 320 180)"/>
+        <ellipse cx="320" cy="180" rx="40" ry="15" transform="rotate(-30 320 180)"/>
+        <ellipse cx="320" cy="180" rx="40" ry="15" transform="rotate(90 320 180)"/>
+        <circle cx="320" cy="180" r="6.5" fill="#F3D9E9" stroke="none"/>
+      </g>
+    {% else %}
+      <g fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round">
+        <path d="M320 145l9 26 26 9-26 9-9 26-9-26-26-9 26-9 9-26z" fill="rgba(243,217,233,0.28)"/>
+        <circle cx="320" cy="180" r="5.5" fill="#FFFFFF" stroke="none"/>
+      </g>
+    {% endif %}
+  </svg>
+</div>
+{% endwith %}

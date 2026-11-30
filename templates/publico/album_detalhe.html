@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ album.nome }} — Galeria de Fotos | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Registros fotográficos do álbum {{ album.nome }} no projeto Ampliando Horizontes Digitais (IFRN Campus Canguaretama).{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'css/fotos.css' %}?v=4">
+{% endblock %}
+
+{% block content %}
+<div class="galeria-page">
+  <div class="galeria-shell" style="padding-top: 24px; padding-bottom: 80px;">
+
+    <!-- Breadcrumb -->
+    <nav class="artigo-breadcrumb" aria-label="Caminho de navegação">
+      <a href="{% url 'home' %}">Início</a>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <a href="{{ voltar_url }}">Fotos</a>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span class="crumb-current" aria-current="page">{{ album.nome }}</span>
+    </nav>
+
+    <!-- Cabeçalho editorial do álbum -->
+    <header class="album-detail-header">
+      <div>
+        <span class="noticia-badge">Álbum fotográfico</span>
+        <h1>{{ album.nome }}</h1>
+        <div class="album-detail-meta">
+          <span><i class="ti ti-photo" aria-hidden="true"></i> {{ fotos|length }} fotografia{{ fotos|length|pluralize }}</span>
+          <span><i class="ti ti-calendar" aria-hidden="true"></i> Atualizado em {{ capa.enviado_em|date:"d/m/Y" }}</span>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="share-btn share-btn--copy" data-copy-album="{{ url_absoluta }}">
+          <i class="ti ti-link" aria-hidden="true"></i>
+          <span>Copiar link</span>
+        </button>
+        <a href="{{ voltar_url }}" class="btn-voltar-noticias">
+          <i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar à galeria
+        </a>
+      </div>
+    </header>
+
+    <!-- Galeria do álbum -->
+    <section aria-label="Fotografias do álbum">
+      <div class="fotos-mosaico-grid {% if fotos|length >= 3 %}album-mosaico-destaque{% endif %}">
+        {% for foto in fotos %}
+        <figure class="foto-tile-card">
+          <button type="button"
+                  class="foto-tile-btn"
+                  data-galeria-lightbox
+                  data-src="{{ foto.imagem.url }}"
+                  data-caption="{{ foto.nome_original|default:album.nome }}"
+                  aria-label="Ampliar fotografia {{ forloop.counter }} de {{ fotos|length }}: {{ foto.nome_original|default:album.nome }}">
+            <img src="{{ foto.imagem.url }}"
+                 alt="{{ foto.nome_original|default:album.nome }}"
+                 loading="{% if forloop.counter <= 3 %}eager{% else %}lazy{% endif %}"
+                 decoding="async"
+                 onerror="this.style.display='none'; this.nextElementSibling.hidden=false;">
+            <span class="foto-broken-fallback" hidden aria-hidden="true"><i class="ti ti-photo-off"></i><span>Imagem indisponível</span></span>
+            <span class="foto-tile-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+          </button>
+          <figcaption>
+            <span class="foto-tile-title">{{ foto.nome_original|default:album.nome }}</span>
+            <span class="foto-tile-date">{{ foto.enviado_em|date:"d/m/Y" }}</span>
+          </figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Álbuns relacionados -->
+    {% if albuns_relacionados %}
+    <section style="margin-top: 56px;" aria-label="Outros álbuns do projeto">
+      <div class="noticias-section-head">
+        <h2 class="noticias-section-title">Continue explorando nossas memórias</h2>
+      </div>
+      <div class="albuns-grid {% if albuns_relacionados|length == 1 %}albuns-grid--few-1{% elif albuns_relacionados|length == 2 %}albuns-grid--few-2{% endif %}">
+        {% for item in albuns_relacionados %}
+        <a href="{% url 'album_detalhe' item.album.id %}" class="album-editorial-card">
+          <div class="album-card-media">
+            <img src="{{ item.capa.imagem.url }}" alt="{{ item.album.nome }}" loading="lazy" decoding="async">
+            <span class="album-count-pill"><i class="ti ti-photo" aria-hidden="true"></i> {{ item.total_fotos }}</span>
+          </div>
+          <div class="album-card-body">
+            <h3 class="album-card-title">{{ item.album.nome }}</h3>
+            <div class="album-card-meta"><i class="ti ti-calendar" aria-hidden="true"></i> {{ item.ultima_data|date:"d/m/Y" }}</div>
+            <span class="album-card-cta">Explorar álbum <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- Lightbox acessível -->
+<div class="noticia-lightbox" id="galeriaLightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da fotografia" hidden>
+  <button type="button" class="noticia-lightbox-close" id="galeriaLbClose" aria-label="Fechar visualização">
+    <i class="ti ti-x" aria-hidden="true"></i>
+  </button>
+  <button type="button" class="noticia-lightbox-nav noticia-lightbox-prev" id="galeriaLbPrev" aria-label="Fotografia anterior">
+    <i class="ti ti-chevron-left" aria-hidden="true"></i>
+  </button>
+  <div class="noticia-lightbox-inner">
+    <img src="" alt="" class="noticia-lightbox-img" id="galeriaLbImg">
+    <div class="noticia-lightbox-caption" id="galeriaLbCaption"></div>
+    <div class="lightbox-counter" id="galeriaLbCounter"></div>
+  </div>
+  <button type="button" class="noticia-lightbox-nav noticia-lightbox-next" id="galeriaLbNext" aria-label="Próxima fotografia">
+    <i class="ti ti-chevron-right" aria-hidden="true"></i>
+  </button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/fotos.js' %}?v=3" defer></script>
+{% endblock %}

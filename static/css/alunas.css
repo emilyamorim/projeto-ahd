@@ -1,0 +1,773 @@
+/* ============================================================
+   Página de Alunas e Trajetórias — Ampliando Horizontes Digitais
+   Coerente com o Design System da Home e do Portal de Notícias
+   ============================================================ */
+
+.alunas-page {
+  background-color: var(--ahd-fundo, #F7F5F9);
+  color: var(--ahd-texto, #1F1F23);
+  font-family: var(--fonte-corpo, 'Inter', sans-serif);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 70vh;
+}
+
+.alunas-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ------------------------------------------------------------
+   1. Banner Editorial (degradê magenta → roxo → azul + estrelas)
+   ------------------------------------------------------------ */
+.alunas-banner {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 65% 90% at 88% 15%, rgba(50, 101, 150, 0.56) 0%, transparent 64%),
+    radial-gradient(ellipse 50% 80% at 12% 90%, rgba(149, 21, 104, 0.55) 0%, transparent 62%),
+    linear-gradient(122deg, #8B1461 0%, #431854 48%, #281B40 76%, #244770 100%);
+  color: #FFFFFF;
+  padding: 60px 0 84px;
+}
+
+.alunas-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.06) 55%, rgba(0, 0, 0, 0.32) 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.06) 55%, rgba(0, 0, 0, 0.32) 100%);
+  pointer-events: none;
+}
+
+.alunas-banner-orbit {
+  position: absolute;
+  right: -90px;
+  top: -120px;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.10);
+  pointer-events: none;
+}
+
+.alunas-banner-orbit::after {
+  content: '';
+  position: absolute;
+  inset: 54px;
+  border-radius: 50%;
+  border: 1px dashed rgba(243, 217, 233, 0.20);
+}
+
+.alunas-banner-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+}
+
+.alunas-banner h1 {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  margin: 0 0 14px;
+  font-size: clamp(2.05rem, 4.2vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #FFFFFF;
+}
+
+.alunas-banner-sub {
+  margin: 0;
+  font-size: clamp(1rem, 1.45vw, 1.125rem);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.90);
+  max-width: 600px;
+}
+
+/* ------------------------------------------------------------
+   2. Estação de Pesquisa, Filtros, Ordenação e Modo de Visualização
+   ------------------------------------------------------------ */
+.alunas-controls-wrap {
+  margin-top: -38px;
+  position: relative;
+  z-index: 5;
+  margin-bottom: 32px;
+}
+
+.alunas-controls-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(40, 27, 64, 0.10);
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(40, 27, 64, 0.06), 0 18px 40px rgba(40, 27, 64, 0.08);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.alunas-toolbar-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.alunas-search-box {
+  position: relative;
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+}
+
+.alunas-search-icon {
+  position: absolute;
+  left: 14px;
+  color: #52525B;
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.alunas-search-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 42px 0 42px;
+  border: 1px solid rgba(40, 27, 64, 0.15);
+  border-radius: 12px;
+  background: #FAF9FC;
+  color: #1F1F23;
+  font-family: inherit;
+  font-size: 15px;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.alunas-search-input:focus {
+  outline: none;
+  background: #FFFFFF;
+  border-color: #951568;
+  box-shadow: 0 0 0 4px rgba(149, 21, 104, 0.12);
+}
+
+.alunas-search-clear {
+  position: absolute;
+  right: 9px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: #ECE8F2;
+  color: #1F1F23;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.alunas-search-clear:hover {
+  background: #951568;
+  color: #FFFFFF;
+}
+
+.alunas-search-clear[hidden] {
+  display: none;
+}
+
+.alunas-select {
+  height: 46px;
+  padding: 0 38px 0 14px;
+  border: 1px solid rgba(40, 27, 64, 0.15);
+  border-radius: 12px;
+  background-color: #FAF9FC;
+  color: #1F1F23;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2352525B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  max-width: 100%;
+}
+
+.alunas-select:focus {
+  outline: none;
+  background-color: #FFFFFF;
+  border-color: #951568;
+  box-shadow: 0 0 0 4px rgba(149, 21, 104, 0.12);
+}
+
+.alunas-toolbar-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid rgba(40, 27, 64, 0.06);
+}
+
+/* Controle segmentado Todas | Bolsistas | Cursistas */
+.alunas-segmented {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: #F3EFF7;
+  border: 1px solid rgba(40, 27, 64, 0.08);
+  gap: 4px;
+}
+
+.alunas-seg-btn {
+  border: none;
+  background: transparent;
+  color: #4A4A55;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.alunas-seg-btn:hover {
+  color: #951568;
+}
+
+.alunas-seg-btn.active {
+  background: #951568;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(149, 21, 104, 0.24);
+}
+
+.alunas-right-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.alunas-count-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #52525B;
+}
+
+.alunas-view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: #F3EFF7;
+  border: 1px solid rgba(40, 27, 64, 0.08);
+  gap: 3px;
+}
+
+.alunas-view-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #52525B;
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.alunas-view-btn.active {
+  background: #FFFFFF;
+  color: #951568;
+  box-shadow: 0 2px 6px rgba(40, 27, 64, 0.10);
+}
+
+/* ------------------------------------------------------------
+   3. Grade de Cards & Modo Lista
+   ------------------------------------------------------------ */
+.alunas-content-area {
+  padding-bottom: 80px;
+}
+
+.alunas-collection {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.alunas-collection--few-1 {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+
+.alunas-collection--few-2 {
+  grid-template-columns: repeat(2, minmax(0, 480px));
+  justify-content: center;
+}
+
+.alunas-collection.is-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* Card de Participante */
+.aluna-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(40, 27, 64, 0.10);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(40, 27, 64, 0.05);
+  display: flex;
+  flex-direction: column;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.aluna-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(149, 21, 104, 0.28);
+  box-shadow: 0 14px 34px rgba(149, 21, 104, 0.11);
+}
+
+.aluna-card-cover {
+  height: 76px;
+  background: linear-gradient(135deg, #FBF0F7 0%, #EFEAF8 100%);
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 12px 16px;
+}
+
+.aluna-card--cursista .aluna-card-cover {
+  background: linear-gradient(135deg, #EDF4FB 0%, #F1EFF9 100%);
+}
+
+.aluna-tipo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #FFFFFF;
+  color: #70104E;
+  border: 1px solid rgba(149, 21, 104, 0.20);
+}
+
+.aluna-card--cursista .aluna-tipo-pill {
+  color: #1E4B7A;
+  border-color: rgba(50, 101, 150, 0.24);
+}
+
+.aluna-card-main {
+  padding: 0 24px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.aluna-avatar-wrap {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  margin-top: -42px;
+  margin-bottom: 14px;
+  padding: 3px;
+  background: linear-gradient(135deg, #951568, #326596);
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.aluna-avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #FBF2F8;
+  color: #70104E;
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 3px solid #FFFFFF;
+}
+
+.aluna-avatar-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.aluna-card-name {
+  margin: 0 0 10px;
+  font-family: var(--fonte-corpo, 'Inter', sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: #1F1F23;
+}
+
+.aluna-card-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.aluna-card-name a:hover {
+  color: #951568;
+}
+
+.aluna-eixos-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.aluna-eixo-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #F3D9E9;
+  color: #70104E;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.aluna-eixo-chip--extra {
+  background: #EFEBF6;
+  color: #4A4A55;
+}
+
+.aluna-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+  font-size: 14px;
+  color: #52525B;
+}
+
+.aluna-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aluna-meta-line i {
+  color: #326596;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.aluna-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid rgba(40, 27, 64, 0.07);
+  margin-top: auto;
+}
+
+.btn-aluna-trajetoria {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(149, 21, 104, 0.28);
+  background: #FBF2F8;
+  color: #70104E;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.btn-aluna-trajetoria:hover,
+.btn-aluna-trajetoria[aria-expanded="true"] {
+  background: #951568;
+  border-color: #951568;
+  color: #FFFFFF;
+}
+
+.btn-aluna-perfil {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #326596;
+  text-decoration: none;
+  transition: color 180ms ease, gap 180ms ease;
+}
+
+.btn-aluna-perfil:hover {
+  color: #951568;
+  gap: 8px;
+}
+
+/* Modo Lista: header horizontal compacto */
+.alunas-collection.is-list .aluna-card-cover {
+  display: none;
+}
+
+.alunas-collection.is-list .aluna-card-main {
+  padding: 22px 24px;
+}
+
+.alunas-collection.is-list .aluna-card-top-layout {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.alunas-collection.is-list .aluna-avatar-wrap {
+  margin-top: 0;
+  margin-bottom: 0;
+  width: 72px;
+  height: 72px;
+}
+
+.alunas-collection.is-list .aluna-card-identity {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.alunas-collection.is-list .aluna-meta-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 0;
+}
+
+.alunas-collection.is-list .aluna-card-actions {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* ------------------------------------------------------------
+   4. Painel Expandido: Indicadores, Relato e Linha do Tempo
+   ------------------------------------------------------------ */
+.aluna-details-panel {
+  border-top: 1px solid rgba(40, 27, 64, 0.08);
+  background: #FAF8FC;
+  padding: 22px 24px 24px;
+}
+
+.aluna-details-panel[hidden] {
+  display: none;
+}
+
+.aluna-bio-editorial {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-left: 3px solid #951568;
+  background: #FFFFFF;
+  border-radius: 0 12px 12px 0;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: #363640;
+}
+
+.aluna-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.aluna-metric-box {
+  background: #FFFFFF;
+  border: 1px solid rgba(40, 27, 64, 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.aluna-metric-val {
+  display: block;
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: #281B40;
+  line-height: 1.1;
+}
+
+.aluna-metric-lbl {
+  display: block;
+  font-size: 12px;
+  color: #52525B;
+  margin-top: 2px;
+}
+
+.aluna-timeline-heading {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #52525B;
+  margin: 0 0 14px;
+}
+
+.aluna-timeline {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0 0 0 16px;
+  border-left: 2px solid #E5DCEA;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aluna-timeline-item {
+  position: relative;
+  padding-left: 16px;
+}
+
+.aluna-timeline-dot {
+  position: absolute;
+  left: -28px;
+  top: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #951568;
+  color: #951568;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.aluna-timeline-dot--azul {
+  border-color: #326596;
+  color: #326596;
+}
+
+.aluna-timeline-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(40, 27, 64, 0.08);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.aluna-timeline-card--relato {
+  background: #FBF2F8;
+  border-color: rgba(149, 21, 104, 0.18);
+}
+
+.aluna-timeline-meta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #52525B;
+  margin-bottom: 4px;
+}
+
+.aluna-timeline-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1F1F23;
+  margin: 0 0 4px;
+}
+
+.aluna-timeline-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #3F3F46;
+}
+
+.aluna-details-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.aluna-socials {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.aluna-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(40, 27, 64, 0.12);
+  background: #FFFFFF;
+  color: #374151;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.aluna-social-link:hover {
+  border-color: #326596;
+  color: #326596;
+}
+
+/* Responsividade */
+@media (max-width: 1023px) {
+  .alunas-collection,
+  .alunas-collection--few-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .alunas-shell {
+    padding: 0 16px;
+  }
+
+  .alunas-banner {
+    padding: 42px 0 64px;
+  }
+
+  .alunas-controls-card {
+    padding: 16px;
+  }
+
+  .alunas-select {
+    width: 100%;
+  }
+
+  .alunas-collection,
+  .alunas-collection--few-2,
+  .alunas-collection--few-1 {
+    grid-template-columns: 1fr;
+  }
+
+  .alunas-collection.is-list .aluna-card-actions {
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(40, 27, 64, 0.07);
+  }
+}

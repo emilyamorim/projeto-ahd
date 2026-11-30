@@ -1,0 +1,28 @@
+{% if noticias %}
+<section class="home-band home-band--neutral" aria-labelledby="noticias-home-titulo">
+  <div class="home-shell">
+    <div class="home-sec-head">
+      <div>
+        <span class="home-sec-eyebrow">FIQUE POR DENTRO</span>
+        <h2 class="home-sec-title" id="noticias-home-titulo">Últimas novidades</h2>
+        <p class="home-sec-desc">
+          Acompanhe nossas atividades, descobertas, eventos e conquistas.
+        </p>
+      </div>
+      <a href="{% url 'noticias' %}" class="home-sec-action">
+        Ver todas as notícias <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    {% if noticias|length == 1 %}
+      {% include "publico/noticias_partials/_featured_noticia.html" with noticia=noticias.0 voltar_query="" %}
+    {% else %}
+      <div class="noticias-grid-editorial {% if noticias|length == 2 %}home-noticias-grid--2{% endif %}">
+        {% for n in noticias %}
+          {% include "publico/noticias_partials/_card_noticia.html" with n=n voltar_query="" %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

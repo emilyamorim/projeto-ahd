@@ -1,0 +1,43 @@
+<article class="noticia-card-editorial">
+  <a href="{{ n.get_absolute_url }}{% if voltar_query %}?{{ voltar_query }}{% endif %}" class="noticia-card-link">
+    <div class="noticia-card-media">
+      {% if n.imagem_capa %}
+        <img
+          src="{{ n.imagem_capa.url }}"
+          alt="{{ n.alt_capa|default:n.titulo }}"
+          loading="lazy"
+          decoding="async"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        >
+        <div class="noticia-fallback-wrap" style="display:none;">
+          {% include "publico/noticias_partials/_placeholder_svg.html" with categoria_slug=n.slug_categoria uid=n.pk %}
+        </div>
+      {% else %}
+        {% include "publico/noticias_partials/_placeholder_svg.html" with categoria_slug=n.slug_categoria uid=n.pk %}
+      {% endif %}
+    </div>
+
+    <div class="noticia-card-body">
+      <div class="noticia-card-meta">
+        <span class="noticia-badge">{{ n.nome_categoria }}</span>
+        <div class="noticia-meta-infos">
+          <time datetime="{{ n.data|date:'Y-m-d' }}">
+            <i class="ti ti-calendar" aria-hidden="true"></i>
+            {{ n.data|date:"d/m/Y" }}
+          </time>
+          <span class="meta-dot" aria-hidden="true">&middot;</span>
+          <span class="meta-leitura">{{ n.tempo_leitura }} min</span>
+        </div>
+      </div>
+
+      <h3 class="noticia-card-titulo">{{ n.titulo }}</h3>
+      <p class="noticia-card-resumo">{{ n.resumo_exibicao }}</p>
+
+      <div class="noticia-card-footer">
+        <span class="noticia-card-cta">
+          Ler notícia <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </span>
+      </div>
+    </div>
+  </a>
+</article>

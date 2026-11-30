@@ -17,6 +17,7 @@ from django.urls import include, path, re_path
 from django.conf import settings
 from django.views.generic.base import RedirectView
 from django.views.static import serve
+from apps.conteudo.views import robots_txt_view, sitemap_xml_view
 
 
 def health_check(request):
@@ -30,8 +31,10 @@ def health_check(request):
 
 
 urlpatterns = [
-    # Verificação de saúde / keep-alive
+    # Verificação de saúde / keep-alive e SEO
     path("health/", health_check, name="health"),
+    path("sitemap.xml", sitemap_xml_view, name="sitemap_xml"),
+    path("robots.txt", robots_txt_view, name="robots_txt"),
     path("favicon.ico", RedirectView.as_view(url="/static/img/favicon.ico", permanent=True)),
 
     # Painel de administração padrão do Django

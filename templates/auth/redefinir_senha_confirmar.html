@@ -1,78 +1,186 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Nova senha - Ampliando Horizontes Digitais{% endblock %}
+{% block title %}Redefinir senha | Ampliando Horizontes Digitais{% endblock %}
+{% block meta_description %}Crie uma nova senha segura para voltar a acessar a plataforma Ampliando Horizontes Digitais.{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/login.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
-<div class="auth-container">
-  <div class="auth-card">
-    {% if validlink %}
-    <div class="auth-header">
-      <h2><i class="ti ti-lock"></i> Criar nova senha</h2>
-      <p>Escolha uma senha segura para a sua conta.</p>
-    </div>
-    <div class="auth-body">
-      <form class="auth-form" method="POST">
+<div class="login-page">
+  {% if validlink %}
+  <div class="login-shell login-shell--compact">
+
+    <!-- COLUNA ESQUERDA: CONTEXTO DE SEGURANÇA -->
+    <aside class="login-aside" aria-label="Orientações para criar uma nova senha">
+      <div class="page-header-sparkles" aria-hidden="true">
+        <svg class="page-header-sparkle" style="top:12%; left:8%; width:15px; --dur:6.4s; --delay:0s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+        <svg class="page-header-sparkle soft" style="bottom:20%; right:12%; width:13px; --dur:7.5s; --delay:1.4s;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+      </div>
+
+      <div class="login-aside-content">
+        <span class="login-aside-kicker">
+          <i class="ti ti-shield-lock" aria-hidden="true"></i>
+          NOVA SENHA
+        </span>
+
+        <h2 class="login-aside-title">
+          Proteja sua <span>conta com segurança.</span>
+        </h2>
+
+        <p class="login-aside-desc">
+          Escolha uma nova senha exclusiva para voltar a acessar sua área no
+          <strong>Ampliando Horizontes Digitais</strong>.
+        </p>
+
+        <div class="login-aside-tips">
+          <ul>
+            <li><i class="ti ti-check" aria-hidden="true"></i><span>Mínimo de 8 caracteres (frases-senha são recomendadas).</span></li>
+            <li><i class="ti ti-check" aria-hidden="true"></i><span>Evite senhas comuns ou sequências numéricas simples.</span></li>
+            <li><i class="ti ti-check" aria-hidden="true"></i><span>Ao salvar, este link deixa de ser válido automaticamente.</span></li>
+          </ul>
+        </div>
+
+        <div class="login-aside-badges" aria-label="Realização e apoio">
+          <span><i class="ti ti-building-community" aria-hidden="true"></i> IFRN Campus Canguaretama</span>
+          <span><i class="ti ti-award" aria-hidden="true"></i> Apoio CNPq</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUNA DIREITA: FORMULÁRIO DE NOVA SENHA -->
+    <section class="login-card" aria-labelledby="newpass-heading">
+      <div class="login-card-header">
+        <h1 id="newpass-heading" class="login-card-title">Crie sua nova senha</h1>
+        <p class="login-card-subtitle">
+          Escolha uma senha segura para voltar a acessar sua conta.
+        </p>
+      </div>
+
+      {% if form.errors %}
+      <div id="resetServerError" class="login-alert-error" role="alert" aria-live="assertive" tabindex="-1">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <div>
+          {% for campo in form %}{% for erro in campo.errors %}<p>{{ erro }}</p>{% endfor %}{% endfor %}
+          {% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <form id="resetConfirmForm" class="login-form" method="post" novalidate>
         {% csrf_token %}
-        {% if form.errors %}
-          <div style="background-color:#fdf5f8;border:1px solid var(--rosa);color:var(--rosa);padding:12px;border-radius:8px;margin-bottom:20px;font-size:14px;">
-            {% for campo in form %}{% for erro in campo.errors %}<div>{{ erro }}</div>{% endfor %}{% endfor %}
-            {% for erro in form.non_field_errors %}<div>{{ erro }}</div>{% endfor %}
-          </div>
-        {% endif %}
-        <div class="form-group">
-          <label for="id_new_password1">Nova senha <span class="required">*</span></label>
-          <div class="password-wrapper">
-            <input type="password" id="id_new_password1" name="new_password1" autocomplete="new-password" required>
-            <button type="button" class="btn-toggle-password" data-target="id_new_password1" aria-label="Mostrar senha">
-              <i class="ti ti-eye"></i>
+
+        <div class="login-field" id="field-newpass1">
+          <label for="id_new_password1" class="login-label">
+            Nova senha <span class="login-required" aria-hidden="true">*</span>
+          </label>
+          <div class="login-input-wrap login-input-wrap--password">
+            <i class="ti ti-lock login-input-icon" aria-hidden="true"></i>
+            <input
+              type="password"
+              id="id_new_password1"
+              name="new_password1"
+              class="login-input"
+              minlength="8"
+              placeholder="Mínimo de 8 caracteres"
+              autocomplete="new-password"
+              required
+              aria-required="true"
+              aria-describedby="newpass1-error resetPassStatus"
+            >
+            <button
+              type="button"
+              class="login-toggle-password"
+              data-target="id_new_password1"
+              aria-label="Mostrar senha"
+              aria-pressed="false"
+              aria-controls="id_new_password1"
+            >
+              <i class="ti ti-eye" aria-hidden="true"></i>
             </button>
           </div>
+          <div class="login-pass-meter" aria-live="polite">
+            <div class="login-pass-bar" aria-hidden="true">
+              <div id="resetPassFill" class="login-pass-bar-fill"></div>
+            </div>
+            <p id="resetPassStatus" class="login-pass-status">
+              Mínimo de 8 caracteres. Frases-senha são bem-vindas.
+            </p>
+          </div>
+          <p id="newpass1-error" class="login-field-error" role="alert" hidden></p>
         </div>
-        <div class="form-group">
-          <label for="id_new_password2">Confirmar nova senha <span class="required">*</span></label>
-          <div class="password-wrapper">
-            <input type="password" id="id_new_password2" name="new_password2" autocomplete="new-password" required>
-            <button type="button" class="btn-toggle-password" data-target="id_new_password2" aria-label="Mostrar senha">
-              <i class="ti ti-eye"></i>
+
+        <div class="login-field" id="field-newpass2">
+          <label for="id_new_password2" class="login-label">
+            Confirmar nova senha <span class="login-required" aria-hidden="true">*</span>
+          </label>
+          <div class="login-input-wrap login-input-wrap--password">
+            <i class="ti ti-lock-check login-input-icon" aria-hidden="true"></i>
+            <input
+              type="password"
+              id="id_new_password2"
+              name="new_password2"
+              class="login-input"
+              minlength="8"
+              placeholder="Repita a nova senha"
+              autocomplete="new-password"
+              required
+              aria-required="true"
+              aria-describedby="newpass2-error"
+            >
+            <button
+              type="button"
+              class="login-toggle-password"
+              data-target="id_new_password2"
+              aria-label="Mostrar senha"
+              aria-pressed="false"
+              aria-controls="id_new_password2"
+            >
+              <i class="ti ti-eye" aria-hidden="true"></i>
             </button>
           </div>
+          <p id="newpass2-match" class="login-pass-status" aria-live="polite" hidden></p>
+          <p id="newpass2-error" class="login-field-error" role="alert" hidden></p>
         </div>
-        <button type="submit" class="btn-auth-outline"><i class="ti ti-device-floppy"></i> Salvar nova senha</button>
+
+        <button type="submit" id="resetSaveBtn" class="login-submit-btn">
+          <span class="login-btn-label">Redefinir minha senha</span>
+          <i class="ti ti-check login-btn-icon" aria-hidden="true"></i>
+          <span class="login-btn-spinner" aria-hidden="true" hidden></span>
+        </button>
       </form>
-    </div>
-    {% else %}
-    <div class="auth-header">
-      <h2><i class="ti ti-alert-circle"></i> Link inválido ou expirado</h2>
-      <p>Este link de redefinição não funciona mais. Peça um novo para continuar.</p>
-    </div>
-    <div class="auth-body">
-      <a href="{% url 'redefinir_senha' %}" class="btn-auth-outline" style="text-align:center;text-decoration:none;display:block;">Pedir novo link</a>
-    </div>
-    {% endif %}
+    </section>
+
   </div>
+  {% else %}
+  <!-- ESTADO: LINK INVÁLIDO, EXPIRADO OU JÁ UTILIZADO -->
+  <section class="login-status-card" aria-labelledby="invalid-link-title">
+    <div class="login-status-icon login-status-icon--warn" aria-hidden="true">
+      <i class="ti ti-link-off"></i>
+    </div>
+
+    <h1 id="invalid-link-title" class="login-card-title">Este link não está mais disponível.</h1>
+    <p class="login-card-subtitle">
+      O link de recuperação pode ter expirado, já ter sido utilizado ou estar incompleto.
+      Solicite um novo link para continuar com segurança.
+    </p>
+
+    <div class="login-btn-stack">
+      <a href="{% url 'redefinir_senha' %}" class="login-submit-btn">
+        Solicitar novo link <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+      <a href="{% url 'login' %}" class="login-register-btn">
+        Voltar para o login
+      </a>
+    </div>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".btn-toggle-password[data-target]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var input = document.getElementById(btn.getAttribute("data-target"));
-        var icon = btn.querySelector("i");
-        if (!input || !icon) return;
-        var mostrar = input.getAttribute("type") === "password";
-        input.setAttribute("type", mostrar ? "text" : "password");
-        icon.classList.toggle("ti-eye", !mostrar);
-        icon.classList.toggle("ti-eye-off", mostrar);
-        btn.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
-      });
-    });
-  });
-</script>
+<script src="{% static 'js/recuperar_senha.js' %}?v=2"></script>
 {% endblock %}
