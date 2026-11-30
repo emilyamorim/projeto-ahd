@@ -199,7 +199,7 @@ function toggleSidebar() {
   // ============================================================
   function initAhdSelects() {
     const selects = Array.from(
-      document.querySelectorAll('.alunas-select, .noticias-sort-select, .galeria-select, .p-select')
+      document.querySelectorAll('.alunas-select, .noticias-sort-select, .galeria-select, .p-select, .painel-area select')
     );
     if (!selects.length) return;
 
@@ -381,12 +381,12 @@ function toggleSidebar() {
       }
     });
 
-    // Sincroniza quando botões de "Limpar filtros" alteram select.value via JS sem disparar change
+    // Sincroniza quando botões de "Limpar filtros" ou de abrir modal alteram select.value via JS
     document.addEventListener('click', function (e) {
-      if (e.target.closest('#alunasResetBtn, #alunasEmptyReset, #noticiasLimparFiltros, #galeriaLimparFiltros')) {
+      if (e.target.closest('#alunasResetBtn, #alunasEmptyReset, #noticiasLimparFiltros, #galeriaLimparFiltros, .btn-editar-foto, [data-edit-id], [data-editar-aluna], [data-atividade-aluna]')) {
         window.setTimeout(function () {
           instances.forEach(function (inst) { inst.sync(); });
-        }, 20);
+        }, 25);
       }
     });
   }
