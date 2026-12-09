@@ -218,6 +218,7 @@ CARROSSEL_PADRAO = [
 
 def _selecionar_fotos_carrossel(limite=4):
     """Seleciona até `limite` fotos aprovadas priorizando fotos horizontais de álbuns distintos."""
+    from django.conf import settings as django_settings
     from apps.galeria.models import Foto
 
     candidatas = list(
@@ -227,16 +228,21 @@ def _selecionar_fotos_carrossel(limite=4):
         .order_by('-enviado_em')[:120]
     )
 
+    storage_remoto = getattr(django_settings, 'USA_ARMAZENAMENTO_EXTERNO', False)
     horizontais = []
     outras = []
     for f in candidatas:
-        try:
-            w, h = f.imagem.width, f.imagem.height
-            if w and h and (w / h) >= 1.15:
-                horizontais.append(f)
-            else:
-                outras.append(f)
-        except Exception:
+        w, h = f.largura, f.altura
+        # Em armazenamento externo (S3/Supabase/R2), nunca baixar a imagem pela rede na requisição
+        if (not w or not h) and not storage_remoto:
+            try:
+                w, h = f.imagem.width, f.imagem.height
+            except Exception:
+                w, h = None, None
+
+        if w and h and (w / h) >= 1.15:
+            horizontais.append(f)
+        else:
             outras.append(f)
 
     # Prioriza variedade entre álbuns diferentes, mantendo apenas horizontais quando houver suficientes
