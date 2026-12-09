@@ -49,31 +49,36 @@ def enviar_foto(request):
         messages.warning(request, 'Seu cadastro ainda está em análise pela coordenação. Aguarde a aprovação para acessar sua conta.')
         return redirect('login')
 
+    eh_divulgacao = request.user.pode_gerenciar_divulgacao()
+    destino = "gerenciar_fotos" if (eh_divulgacao and request.POST.get("origem") == "painel") else "minhas_fotos"
+    max_fotos = 30 if eh_divulgacao else MAX_FOTOS_POR_ENVIO
+    limite_hora = 60 if eh_divulgacao else 20
+
     if excedeu_limite(
         request,
         "upload_foto",
-        limite=20,
+        limite=limite_hora,
         janela_segundos=3600,
         identificador_extra=f"user:{request.user.pk}",
     ):
         messages.error(request, "Você atingiu o limite temporário de envios de fotos. Tente novamente mais tarde.")
-        return redirect("minhas_fotos")
+        return redirect(destino)
 
     album = None
     album_id = (request.POST.get("album") or "").strip()
     if album_id:
         if not album_id.isdigit():
             messages.error(request, "Álbum inválido.")
-            return redirect("minhas_fotos")
+            return redirect(destino)
         album = get_object_or_404(Album, id=int(album_id))
 
     arquivos = request.FILES.getlist("imagens")
     if not arquivos:
         messages.error(request, "Selecione ao menos uma foto.")
-        return redirect("minhas_fotos")
-    if len(arquivos) > MAX_FOTOS_POR_ENVIO:
-        messages.error(request, f"Você pode enviar no máximo {MAX_FOTOS_POR_ENVIO} fotos por vez.")
-        return redirect("minhas_fotos")
+        return redirect(destino)
+    if len(arquivos) > max_fotos:
+        messages.error(request, f"Você pode enviar no máximo {max_fotos} fotos por vez.")
+        return redirect(destino)
 
     titulo_base = request.POST.get("titulo", "").strip()
     total_arquivos = len(arquivos)
@@ -103,17 +108,17 @@ def enviar_foto(request):
             imagem=arquivo_otimizado,
             nome_original=nome_exibicao[:255],
             # Fotos da coordenação e da equipe de divulgação já entram publicadas
-            aprovada=request.user.pode_gerenciar_divulgacao(),
+            aprovada=eh_divulgacao,
         )
         enviados += 1
 
     if enviados:
         cache.delete("home_dados_publicos")
-        if request.user.pode_gerenciar_divulgacao():
+        if eh_divulgacao:
             messages.success(request, f"{enviados} foto(s) publicada(s) com sucesso.")
         else:
             messages.success(request, f"{enviados} foto(s) enviada(s)! Elas aparecerão na galeria após a aprovação da coordenação.")
-    return redirect("minhas_fotos")
+    return redirect(destino)
 
 
 @login_required

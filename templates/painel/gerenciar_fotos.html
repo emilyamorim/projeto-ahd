@@ -24,6 +24,82 @@
     margin-bottom: 24px;
   }
   
+  .panel-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .painel-select-std {
+    width: 100%;
+    box-sizing: border-box;
+    height: 44px;
+    padding: 0 38px 0 14px;
+    border: 1.5px solid #D8CAD6;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: #2A162B;
+    background-color: #FFFFFF;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23951568' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px;
+    cursor: pointer;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .painel-select-std:focus {
+    outline: none;
+    border-color: #951568;
+    box-shadow: 0 0 0 3px rgba(149, 21, 104, 0.12);
+  }
+
+  .painel-file-std {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1.5px dashed #D8CAD6;
+    border-radius: 12px;
+    background: #FDFBFD;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: #4A3852;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease;
+  }
+
+  .painel-file-std:hover,
+  .painel-file-std:focus {
+    outline: none;
+    border-color: #951568;
+    background: #FCF5FA;
+  }
+
+  .painel-file-std::file-selector-button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #FFFFFF;
+    background: linear-gradient(135deg, #951568, #B21C7C);
+    border: none;
+    border-radius: 999px;
+    padding: 8px 16px;
+    margin-right: 12px;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+
+  .painel-file-std::file-selector-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(149, 21, 104, 0.25);
+  }
+
   .panel-header h3 {
     margin: 0;
     font-size: 18px;
@@ -566,9 +642,14 @@ Ver galeria pública
 <div class="panel-card">
   <div class="panel-header">
     <h3 class="painel-card-title"><i class="ti ti-folders" aria-hidden="true"></i> Álbuns do projeto</h3>
-    <button type="button" class="p-btn p-btn-primary p-btn-sm" id="btnNovoAlbum">
-Novo álbum
-    </button>
+    <div class="panel-header-actions">
+      <button type="button" class="p-btn p-btn-outline p-btn-sm" id="btnAdicionarFotos">
+        Adicionar fotos
+      </button>
+      <button type="button" class="p-btn p-btn-primary p-btn-sm" id="btnNovoAlbum">
+        Novo álbum
+      </button>
+    </div>
   </div>
 
   {% for album in albuns %}
@@ -579,6 +660,12 @@ Novo álbum
         <p>{{ album.fotos.count }} foto{{ album.fotos.count|pluralize }}</p>
       </div>
       <div class="album-actions">
+        <button type="button"
+                title="Adicionar fotos neste álbum"
+                aria-label="Adicionar fotos neste álbum"
+                data-add-foto-album="{{ album.id }}">
+          <i class="ti ti-photo-plus"></i>
+        </button>
         <button type="button"
                 title="Renomear álbum"
                 aria-label="Renomear álbum"
@@ -741,6 +828,63 @@ Editar / Álbum
   {% else %}
   <p style="text-align: center; color: #666; padding: 24px;">Nenhuma foto publicada ainda.</p>
   {% endif %}
+</div>
+
+<!-- Modal Adicionar Fotos -->
+<div class="mod-modal-backdrop" id="modalAdicionarFotos" role="dialog" aria-modal="true" aria-label="Adicionar fotos">
+  <div class="mod-reject-box" style="max-width: 500px;">
+    <div class="mod-reject-header">
+      <h4><i class="ti ti-photo-plus" style="color: var(--rosa, #981869);"></i> Adicionar fotos à galeria</h4>
+      <button type="button" id="btnFecharAdicionarFotos" style="border:none;background:none;font-size:20px;cursor:pointer;color:#666;" aria-label="Fechar">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <form method="post" id="formAdicionarFotos" action="{% url 'enviar_foto' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="origem" value="painel">
+
+      <label for="selectAlbumUpload" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#333;">
+        Álbum de destino
+      </label>
+      <select id="selectAlbumUpload" name="album" class="painel-select-std" style="margin-bottom:14px;">
+        <option value="">Sem álbum definido</option>
+        {% for album in albuns %}
+          <option value="{{ album.id }}">{{ album.nome }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="inputTituloUpload" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#333;">
+        Legenda / título base (opcional)
+      </label>
+      <input type="text"
+             id="inputTituloUpload"
+             name="titulo"
+             maxlength="200"
+             placeholder="Ex.: Oficina de Robótica 2026"
+             style="width:100%;box-sizing:border-box;height:44px;padding:10px 14px;border:1.5px solid #D8CAD6;border-radius:12px;font-family:inherit;font-size:14px;margin-bottom:14px;">
+
+      <label for="inputArquivosUpload" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#333;">
+        Selecionar fotos *
+      </label>
+      <input type="file"
+             id="inputArquivosUpload"
+             name="imagens"
+             class="painel-file-std"
+             accept="image/jpeg,image/png,image/webp"
+             multiple
+             required>
+      <p id="uploadCountHint" style="font-size:12.5px;color:#6A5770;margin:8px 0 18px;line-height:1.45;">
+        JPG, PNG ou WEBP · Até 30 fotos por envio (máx. 5MB cada). As fotos enviadas pela coordenação são publicadas imediatamente.
+      </p>
+
+      <div class="mod-reject-footer">
+        <button type="button" class="btn-outline-action" id="btnCancelarAdicionarFotos">Cancelar</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm" id="btnEnviarFotosPainel">
+          Publicar fotos
+        </button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <!-- Modal Criar / Renomear Álbum -->
@@ -1024,6 +1168,53 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('btnCancelarEditarFoto').addEventListener('click', fecharEditFoto);
   modalEditFoto.addEventListener('click', function(e) { if (e.target === modalEditFoto) fecharEditFoto(); });
 
+  // Modal Adicionar Fotos
+  const modalAddFotos = document.getElementById('modalAdicionarFotos');
+  const btnAddFotos = document.getElementById('btnAdicionarFotos');
+  const selectAlbumUpload = document.getElementById('selectAlbumUpload');
+  const inputTituloUpload = document.getElementById('inputTituloUpload');
+  const inputArquivosUpload = document.getElementById('inputArquivosUpload');
+  const uploadCountHint = document.getElementById('uploadCountHint');
+
+  function abrirModalAddFotos(albumId) {
+    if (!modalAddFotos) return;
+    if (selectAlbumUpload) selectAlbumUpload.value = albumId || '';
+    if (inputTituloUpload) inputTituloUpload.value = '';
+    if (inputArquivosUpload) inputArquivosUpload.value = '';
+    if (uploadCountHint) {
+      uploadCountHint.textContent = 'JPG, PNG ou WEBP · Até 30 fotos por envio (máx. 5MB cada). As fotos enviadas pela coordenação são publicadas imediatamente.';
+    }
+    modalAddFotos.classList.add('open');
+  }
+  function fecharModalAddFotos() {
+    if (modalAddFotos) modalAddFotos.classList.remove('open');
+  }
+  if (btnAddFotos) {
+    btnAddFotos.addEventListener('click', function() { abrirModalAddFotos(''); });
+  }
+  document.querySelectorAll('[data-add-foto-album]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      abrirModalAddFotos(btn.getAttribute('data-add-foto-album') || '');
+    });
+  });
+  if (inputArquivosUpload && uploadCountHint) {
+    inputArquivosUpload.addEventListener('change', function() {
+      const qtd = inputArquivosUpload.files ? inputArquivosUpload.files.length : 0;
+      if (qtd > 30) {
+        uploadCountHint.textContent = qtd + ' fotos selecionadas — selecione no máximo 30 fotos por envio.';
+      } else if (qtd > 0) {
+        uploadCountHint.textContent = qtd + (qtd === 1 ? ' foto selecionada.' : ' fotos selecionadas.') + ' Serão publicadas imediatamente na galeria.';
+      }
+    });
+  }
+  const btnFecharAddFotos = document.getElementById('btnFecharAdicionarFotos');
+  const btnCancelarAddFotos = document.getElementById('btnCancelarAdicionarFotos');
+  if (btnFecharAddFotos) btnFecharAddFotos.addEventListener('click', fecharModalAddFotos);
+  if (btnCancelarAddFotos) btnCancelarAddFotos.addEventListener('click', fecharModalAddFotos);
+  if (modalAddFotos) {
+    modalAddFotos.addEventListener('click', function(e) { if (e.target === modalAddFotos) fecharModalAddFotos(); });
+  }
+
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
       fecharLightbox();
@@ -1031,6 +1222,7 @@ document.addEventListener('DOMContentLoaded', function() {
       fecharModalAlbum();
       fecharDelAlbum();
       fecharEditFoto();
+      fecharModalAddFotos();
     }
   });
 });
