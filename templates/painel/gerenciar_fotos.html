@@ -639,7 +639,7 @@ Ver galeria pública
 </header>
 
 <!-- Álbuns do Projeto -->
-<div class="panel-card">
+<div class="panel-card" id="secao-albuns">
   <div class="panel-header">
     <h3 class="painel-card-title"><i class="ti ti-folders" aria-hidden="true"></i> Álbuns do projeto</h3>
     <div class="panel-header-actions">
@@ -704,14 +704,29 @@ Ver galeria pública
   {% empty %}
   <p style="text-align: center; color: #666; padding: 24px;">Nenhum álbum criado.</p>
   {% endfor %}
+
+  {% if albuns_page.paginator.num_pages > 1 %}
+  <div class="p-pagination">
+    <span>Exibindo <strong>{{ albuns|length }}</strong> de <strong>{{ total_albuns }}</strong> álbuns</span>
+    <div class="p-page-btns">
+      {% if albuns_page.has_previous %}
+        <a href="?pag_albuns={{ albuns_page.previous_page_number }}&pag_pendentes={{ pendentes_page.number }}&pag_aprovadas={{ aprovadas_page.number }}{% if album_pub_filtro %}&album_pub={{ album_pub_filtro }}{% endif %}#secao-albuns" class="p-btn p-btn-outline p-btn-sm">Anterior</a>
+      {% endif %}
+      <span class="p-tag p-tag--muted">Página {{ albuns_page.number }} de {{ albuns_page.paginator.num_pages }}</span>
+      {% if albuns_page.has_next %}
+        <a href="?pag_albuns={{ albuns_page.next_page_number }}&pag_pendentes={{ pendentes_page.number }}&pag_aprovadas={{ aprovadas_page.number }}{% if album_pub_filtro %}&album_pub={{ album_pub_filtro }}{% endif %}#secao-albuns" class="p-btn p-btn-outline p-btn-sm">Próxima</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
 </div>
 
 <!-- Fotos aguardando aprovação -->
-<div class="panel-card">
+<div class="panel-card" id="secao-pendentes">
   <div class="panel-header">
     <h3 class="painel-card-title"><i class="ti ti-photo-check" aria-hidden="true"></i> Fotos enviadas por alunas</h3>
-    {% if fotos_pendentes %}
-      <span class="p-tag">{{ fotos_pendentes|length }} pendente{{ fotos_pendentes|length|pluralize }}</span>
+    {% if total_pendentes %}
+      <span class="p-tag">{{ total_pendentes }} pendente{{ total_pendentes|pluralize }}</span>
     {% else %}
       <span class="p-tag p-tag--ok">Tudo em dia</span>
     {% endif %}
@@ -756,7 +771,7 @@ Ver galeria pública
               <label for="pendAlbum{{ foto.id }}">Álbum</label>
               <select id="pendAlbum{{ foto.id }}" name="album" class="pending-edit-select">
                 <option value="">Sem álbum definido</option>
-                {% for album in albuns %}
+                {% for album in todos_albuns %}
                   <option value="{{ album.id }}" {% if foto.album_id == album.id %}selected{% endif %}>{{ album.nome }}</option>
                 {% endfor %}
               </select>
@@ -782,18 +797,46 @@ Recusar
     </div>
     {% endfor %}
   </div>
+  {% if pendentes_page.paginator.num_pages > 1 %}
+  <div class="p-pagination">
+    <span>Exibindo <strong>{{ fotos_pendentes|length }}</strong> de <strong>{{ total_pendentes }}</strong> pendente{{ total_pendentes|pluralize }}</span>
+    <div class="p-page-btns">
+      {% if pendentes_page.has_previous %}
+        <a href="?pag_albuns={{ albuns_page.number }}&pag_pendentes={{ pendentes_page.previous_page_number }}&pag_aprovadas={{ aprovadas_page.number }}{% if album_pub_filtro %}&album_pub={{ album_pub_filtro }}{% endif %}#secao-pendentes" class="p-btn p-btn-outline p-btn-sm">Anterior</a>
+      {% endif %}
+      <span class="p-tag p-tag--muted">Página {{ pendentes_page.number }} de {{ pendentes_page.paginator.num_pages }}</span>
+      {% if pendentes_page.has_next %}
+        <a href="?pag_albuns={{ albuns_page.number }}&pag_pendentes={{ pendentes_page.next_page_number }}&pag_aprovadas={{ aprovadas_page.number }}{% if album_pub_filtro %}&album_pub={{ album_pub_filtro }}{% endif %}#secao-pendentes" class="p-btn p-btn-outline p-btn-sm">Próxima</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
   {% else %}
   <p style="text-align: center; color: #666; padding: 24px;">Nenhuma foto aguardando aprovação.</p>
   {% endif %}
 </div>
 
 <!-- Fotos publicadas — organizar em álbuns e renomear -->
-<div class="panel-card">
-  <div class="panel-header">
+<div class="panel-card" id="secao-publicadas">
+  <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
     <h3 class="painel-card-title"><i class="ti ti-photo-edit" aria-hidden="true"></i> Fotos publicadas</h3>
-    {% if fotos_aprovadas %}
-      <span class="p-tag p-tag--azul">{{ fotos_aprovadas|length }} foto{{ fotos_aprovadas|length|pluralize }}</span>
-    {% endif %}
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <form method="get" action="#secao-publicadas" style="display:flex; align-items:center; gap:8px; margin:0;">
+        <input type="hidden" name="pag_albuns" value="{{ albuns_page.number }}">
+        <input type="hidden" name="pag_pendentes" value="{{ pendentes_page.number }}">
+        <label for="filtroAlbumPub" class="skip-link">Filtrar fotos por álbum</label>
+        <select id="filtroAlbumPub" name="album_pub" class="painel-select-std" style="height:36px; width:auto; min-width:190px; font-size:13px;" onchange="this.form.submit()">
+          <option value="">Todos os álbuns</option>
+          <option value="sem" {% if album_pub_filtro == 'sem' %}selected{% endif %}>Sem álbum</option>
+          {% for album in todos_albuns %}
+            <option value="{{ album.id }}" {% if album_pub_filtro == album.id|stringformat:"s" %}selected{% endif %}>{{ album.nome }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      {% if total_aprovadas %}
+        <span class="p-tag p-tag--azul">{{ total_aprovadas }} foto{{ total_aprovadas|pluralize }}</span>
+      {% endif %}
+    </div>
   </div>
 
   {% if fotos_aprovadas %}
@@ -825,8 +868,22 @@ Editar / Álbum
     </div>
     {% endfor %}
   </div>
+  <div class="p-pagination">
+    <span>Exibindo <strong>{{ fotos_aprovadas|length }}</strong> de <strong>{{ total_aprovadas }}</strong> foto{{ total_aprovadas|pluralize }} publicada{{ total_aprovadas|pluralize }}</span>
+    {% if aprovadas_page.paginator.num_pages > 1 %}
+    <div class="p-page-btns">
+      {% if aprovadas_page.has_previous %}
+        <a href="?pag_albuns={{ albuns_page.number }}&pag_pendentes={{ pendentes_page.number }}&pag_aprovadas={{ aprovadas_page.previous_page_number }}{% if album_pub_filtro %}&album_pub={{ album_pub_filtro }}{% endif %}#secao-publicadas" class="p-btn p-btn-outline p-btn-sm">Anterior</a>
+      {% endif %}
+      <span class="p-tag p-tag--muted">Página {{ aprovadas_page.number }} de {{ aprovadas_page.paginator.num_pages }}</span>
+      {% if aprovadas_page.has_next %}
+        <a href="?pag_albuns={{ albuns_page.number }}&pag_pendentes={{ pendentes_page.number }}&pag_aprovadas={{ aprovadas_page.next_page_number }}{% if album_pub_filtro %}&album_pub={{ album_pub_filtro }}{% endif %}#secao-publicadas" class="p-btn p-btn-outline p-btn-sm">Próxima</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
   {% else %}
-  <p style="text-align: center; color: #666; padding: 24px;">Nenhuma foto publicada ainda.</p>
+  <p style="text-align: center; color: #666; padding: 24px;">{% if album_pub_filtro %}Nenhuma foto encontrada neste filtro.{% else %}Nenhuma foto publicada ainda.{% endif %}</p>
   {% endif %}
 </div>
 
@@ -848,7 +905,7 @@ Editar / Álbum
       </label>
       <select id="selectAlbumUpload" name="album" class="painel-select-std" style="margin-bottom:14px;">
         <option value="">Sem álbum definido</option>
-        {% for album in albuns %}
+        {% for album in todos_albuns %}
           <option value="{{ album.id }}">{{ album.nome }}</option>
         {% endfor %}
       </select>
@@ -978,7 +1035,7 @@ Confirmar exclusão
               name="album"
               style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-family:inherit;font-size:14px;margin-bottom:18px;background:#fff;">
         <option value="">Sem álbum definido (Outras fotos)</option>
-        {% for album in albuns %}
+        {% for album in todos_albuns %}
           <option value="{{ album.id }}">{{ album.nome }}</option>
         {% endfor %}
       </select>

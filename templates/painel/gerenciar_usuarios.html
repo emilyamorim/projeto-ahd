@@ -170,6 +170,20 @@ Excluir
     </article>
     {% endfor %}
   </div>
+  {% if page.paginator.num_pages > 1 %}
+  <div class="p-pagination">
+    <span>Exibindo <strong>{{ usuarios|length }}</strong> de <strong>{{ total_usuarios }}</strong> usuário{{ total_usuarios|pluralize }}</span>
+    <div class="p-page-btns">
+      {% if page.has_previous %}
+        <a href="?pagina={{ page.previous_page_number }}{% if busca %}&q={{ busca|urlencode }}{% endif %}" class="p-btn p-btn-outline p-btn-sm">Anterior</a>
+      {% endif %}
+      <span class="p-tag p-tag--muted">Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}
+        <a href="?pagina={{ page.next_page_number }}{% if busca %}&q={{ busca|urlencode }}{% endif %}" class="p-btn p-btn-outline p-btn-sm">Próxima</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
   {% else %}
   <div class="p-empty">
     <i class="ti ti-user-search" aria-hidden="true"></i>

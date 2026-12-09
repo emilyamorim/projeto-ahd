@@ -918,17 +918,20 @@ def aprovar_cadastros_view(request):
 
         return redirect('aprovar_cadastros')
 
-    pendentes = (
+    from django.core.paginator import Paginator
+    pendentes_qs = (
         AlunaPerfil.objects
         .filter(is_aprovada=False)
         .select_related('usuario')
         .prefetch_related('eixos')
         .order_by('-usuario__date_joined')
     )
+    pendentes_page = Paginator(pendentes_qs, 15).get_page(request.GET.get('pagina', 1))
 
     response = render(request, 'painel/aprovar_cadastros.html', {
-        'pendentes': pendentes,
-        'total_pendentes': pendentes.count(),
+        'pendentes': pendentes_page.object_list,
+        'page': pendentes_page,
+        'total_pendentes': pendentes_page.paginator.count,
     })
     response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
@@ -1313,6 +1316,7 @@ def gerenciar_usuarios_view(request):
             messages.success(request, f'Usuário "{nome_alvo}" excluído.')
             return redirect('gerenciar_usuarios')
 
+    from django.core.paginator import Paginator
     busca = request.GET.get('q', '').strip()
     qs_usr = Usuario.objects.filter(tipo__in=['professor', 'admin']).order_by('first_name', 'last_name')
     if busca:
@@ -1322,10 +1326,12 @@ def gerenciar_usuarios_view(request):
             | Q(email__icontains=busca)
             | Q(cargo__icontains=busca)
         )
+    usr_page = Paginator(qs_usr, 15).get_page(request.GET.get('pagina', 1))
     response = render(request, 'painel/gerenciar_usuarios.html', {
-        'usuarios': qs_usr,
+        'usuarios': usr_page.object_list,
+        'page': usr_page,
         'busca': busca,
-        'total_usuarios': qs_usr.count(),
+        'total_usuarios': usr_page.paginator.count,
     })
     response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response

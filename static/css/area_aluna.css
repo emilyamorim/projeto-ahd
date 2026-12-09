@@ -1506,3 +1506,61 @@
     padding: 18px 16px;
   }
 }
+
+
+/* Paginação da Área da Aluna */
+.aluna-pagination {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(149, 21, 104, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.aluna-pagination-info {
+  font-size: 13.5px;
+  color: #5C4962;
+}
+
+.aluna-pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aluna-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1.5px solid #D8CAD6;
+  color: #3A1F40;
+  background: #FFFFFF;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+
+.aluna-page-btn:hover {
+  border-color: #951568;
+  color: #951568;
+  background: #FCF5FA;
+  transform: translateY(-1px);
+}
+
+.aluna-page-btn--primary {
+  background: linear-gradient(135deg, #951568, #B21C7C);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.aluna-page-btn--primary:hover {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #83115B, #A11870);
+  box-shadow: 0 5px 14px rgba(149, 21, 104, 0.24);
+}

@@ -112,3 +112,19 @@
   </section>
   {% endif %}
 {% endif %}
+
+{% if galeria_page and galeria_page.paginator.num_pages > 1 %}
+<nav class="galeria-pagination" aria-label="Paginação da galeria">
+  <span class="galeria-pagination-info">
+    Página <strong>{{ galeria_page.number }}</strong> de <strong>{{ galeria_page.paginator.num_pages }}</strong>
+  </span>
+  <div class="galeria-pagination-actions">
+    {% if galeria_page.has_previous %}
+      <a href="?pagina={{ galeria_page.previous_page_number }}{% if voltar_query %}&{{ voltar_query }}{% endif %}" class="galeria-page-btn">Anterior</a>
+    {% endif %}
+    {% if galeria_page.has_next %}
+      <a href="?pagina={{ galeria_page.next_page_number }}{% if voltar_query %}&{{ voltar_query }}{% endif %}" class="galeria-page-btn galeria-page-btn--primary">Próxima</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}

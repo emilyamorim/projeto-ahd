@@ -239,14 +239,17 @@ def publicar_noticia_view(request):
                 messages.success(request, 'Notícia publicada com sucesso!')
             return redirect('publicar_noticia')
 
-    noticias = (
+    noticias_qs = (
         Noticia.objects.select_related('autor', 'categoria_obj')
         .prefetch_related('galeria')
         .order_by('-destaque', '-data', '-criado_em')
     )
+    noticias_page = Paginator(noticias_qs, 10).get_page(request.GET.get('pagina', 1))
     categorias = CategoriaNoticia.objects.annotate(total_noticias=Count('noticias')).order_by('ordem', 'nome')
     return render(request, 'painel/publicar_noticia.html', {
-        'noticias': noticias,
+        'noticias': noticias_page.object_list,
+        'noticias_page': noticias_page,
+        'total_noticias': noticias_page.paginator.count,
         'categorias': categorias,
         'noticia_edit': noticia_edit,
         'status_choices': Noticia.STATUS_CHOICES,
@@ -415,9 +418,12 @@ def meus_relatos_view(request):
             return redirect('meus_relatos')
         messages.error(request, 'Escreva seu relato antes de publicar.')
 
-    relatos = Relato.objects.filter(autor=request.user).order_by('-criado_em')
+    relatos_qs = Relato.objects.filter(autor=request.user).order_by('-criado_em')
+    relatos_page = Paginator(relatos_qs, 10).get_page(request.GET.get('pagina', 1))
     context = {
-        'relatos': relatos
+        'relatos': relatos_page.object_list,
+        'page': relatos_page,
+        'total_relatos': relatos_page.paginator.count,
     }
     return render(request, 'aluna/meus_relatos.html', context)
 
@@ -736,9 +742,12 @@ def minhas_atividades_view(request):
             return redirect('minhas_atividades')
         messages.error(request, 'Preencha pelo menos o título e a data da atividade.')
 
-    atividades = AtividadeAluna.objects.filter(aluna=request.user)
+    atividades_qs = AtividadeAluna.objects.filter(aluna=request.user)
+    atividades_page = Paginator(atividades_qs, 10).get_page(request.GET.get('pagina', 1))
     return render(request, 'aluna/minhas_atividades.html', {
-        'atividades': atividades,
+        'atividades': atividades_page.object_list,
+        'page': atividades_page,
+        'total_atividades': atividades_page.paginator.count,
         'tipos': AtividadeAluna.TIPOS,
         'data_hoje': timezone.localdate().isoformat(),
     })

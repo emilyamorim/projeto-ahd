@@ -6,6 +6,7 @@ from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.mail import send_mail
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -31,12 +32,16 @@ def minhas_fotos(request):
         messages.warning(request, 'Seu cadastro ainda está em análise pela coordenação. Aguarde a aprovação para acessar sua conta.')
         return redirect('login')
 
-    fotos = Foto.objects.filter(usuario=request.user)
+    fotos_qs = Foto.objects.filter(usuario=request.user).select_related("album").order_by("-enviado_em")
+    total_fotos = fotos_qs.count()
+    paginator = Paginator(fotos_qs, 12)
+    page = paginator.get_page(request.GET.get("pagina", 1))
     form = UploadFotoForm(usuario=request.user)
     contexto = {
-        "fotos": fotos,
+        "fotos": page.object_list,
+        "page": page,
         "form": form,
-        "total_fotos": fotos.count(),
+        "total_fotos": total_fotos,
     }
     return render(request, "aluna/minhas_fotos.html", contexto)
 
@@ -169,14 +174,35 @@ def gerenciar_fotos_view(request):
         messages.error(request, 'Acesso restrito à coordenação.')
         return redirect('home')
 
-    albuns = Album.objects.all().prefetch_related('fotos').order_by('-id')
-    fotos_pendentes = Foto.objects.filter(aprovada=False, recusada=False).select_related('usuario', 'album').order_by('-enviado_em')
-    fotos_aprovadas = Foto.objects.filter(aprovada=True).select_related('usuario', 'album').order_by('-enviado_em')
+    todos_albuns = list(Album.objects.all().order_by('nome'))
+    albuns_qs = Album.objects.all().prefetch_related('fotos').order_by('-id')
+    pendentes_qs = Foto.objects.filter(aprovada=False, recusada=False).select_related('usuario', 'album').order_by('-enviado_em')
+    aprovadas_qs = Foto.objects.filter(aprovada=True).select_related('usuario', 'album').order_by('-enviado_em')
+
+    album_pub_filtro = (request.GET.get('album_pub') or '').strip()
+    if album_pub_filtro == 'sem':
+        aprovadas_qs = aprovadas_qs.filter(album__isnull=True)
+    elif album_pub_filtro.isdigit():
+        aprovadas_qs = aprovadas_qs.filter(album_id=int(album_pub_filtro))
+    else:
+        album_pub_filtro = ''
+
+    albuns_page = Paginator(albuns_qs, 6).get_page(request.GET.get('pag_albuns', 1))
+    pendentes_page = Paginator(pendentes_qs, 12).get_page(request.GET.get('pag_pendentes', 1))
+    aprovadas_page = Paginator(aprovadas_qs, 16).get_page(request.GET.get('pag_aprovadas', 1))
 
     context = {
-        'albuns': albuns,
-        'fotos_pendentes': fotos_pendentes,
-        'fotos_aprovadas': fotos_aprovadas,
+        'todos_albuns': todos_albuns,
+        'albuns': albuns_page.object_list,
+        'albuns_page': albuns_page,
+        'total_albuns': albuns_page.paginator.count,
+        'fotos_pendentes': pendentes_page.object_list,
+        'pendentes_page': pendentes_page,
+        'total_pendentes': pendentes_page.paginator.count,
+        'fotos_aprovadas': aprovadas_page.object_list,
+        'aprovadas_page': aprovadas_page,
+        'total_aprovadas': aprovadas_page.paginator.count,
+        'album_pub_filtro': album_pub_filtro,
     }
     return render(request, 'painel/gerenciar_fotos.html', context)
 
@@ -434,6 +460,16 @@ def fotos_publicas_view(request):
         params_volta['modo'] = modo
     voltar_query = urlencode(params_volta)
 
+    pagina_num = request.GET.get('pagina', 1)
+    if modo == 'fotos':
+        galeria_page = Paginator(lista_fotos, 24).get_page(pagina_num)
+        todas_fotos_exibidas = galeria_page.object_list
+        albuns_grade_exibidos = albuns_grade
+    else:
+        galeria_page = Paginator(albuns_grade, 9).get_page(pagina_num)
+        albuns_grade_exibidos = galeria_page.object_list
+        todas_fotos_exibidas = lista_fotos
+
     is_json = (
         request.GET.get('formato') == 'json'
         or request.headers.get('X-Requested-With') == 'XMLHttpRequest'
@@ -442,11 +478,12 @@ def fotos_publicas_view(request):
         conteudo_html = render_to_string(
             'publico/galeria_partials/_conteudo_galeria.html',
             {
-                'album_destaque': album_destaque,
+                'album_destaque': album_destaque if galeria_page.number == 1 else None,
                 'albuns': albuns,
-                'albuns_grade': albuns_grade,
-                'soltas': soltas,
-                'todas_fotos': lista_fotos,
+                'albuns_grade': albuns_grade_exibidos,
+                'soltas': soltas if galeria_page.number == 1 else [],
+                'todas_fotos': todas_fotos_exibidas,
+                'galeria_page': galeria_page,
                 'modo': modo,
                 'voltar_query': voltar_query,
             },
@@ -461,11 +498,12 @@ def fotos_publicas_view(request):
         })
 
     return render(request, 'publico/fotos.html', {
-        'album_destaque': album_destaque,
+        'album_destaque': album_destaque if galeria_page.number == 1 else None,
         'albuns': albuns,
-        'albuns_grade': albuns_grade,
-        'soltas': soltas,
-        'todas_fotos': lista_fotos,
+        'albuns_grade': albuns_grade_exibidos,
+        'soltas': soltas if galeria_page.number == 1 else [],
+        'todas_fotos': todas_fotos_exibidas,
+        'galeria_page': galeria_page,
         'todos_albuns': todos_albuns,
         'anos_disponiveis': anos_disponiveis,
         'album_filtro': album_filtro,
@@ -486,14 +524,18 @@ def album_detalhe_view(request, album_id):
     from django.http import Http404
 
     album = get_object_or_404(Album, id=album_id)
-    fotos = list(
+    fotos_qs = (
         Foto.objects.filter(album=album, aprovada=True)
         .exclude(imagem='')
         .select_related('usuario')
         .order_by('-enviado_em')
     )
-    if not fotos:
+    total_fotos = fotos_qs.count()
+    if not total_fotos:
         raise Http404('Álbum não encontrado ou sem fotografias públicas.')
+
+    album_page = Paginator(fotos_qs, 24).get_page(request.GET.get('pagina', 1))
+    fotos = album_page.object_list
 
     outros_albuns_qs = (
         Album.objects
@@ -519,15 +561,19 @@ def album_detalhe_view(request, album_id):
         v = request.GET.get(k, '').strip()
         if v and not (k == 'ordem' and v == 'recentes') and not (k == 'modo' and v == 'albuns'):
             params_volta[k] = v
+    voltar_query = urlencode(params_volta)
     voltar_url = reverse('fotos')
-    if params_volta:
-        voltar_url = f"{voltar_url}?{urlencode(params_volta)}"
+    if voltar_query:
+        voltar_url = f"{voltar_url}?{voltar_query}"
 
     return render(request, 'publico/album_detalhe.html', {
         'album': album,
         'fotos': fotos,
-        'capa': fotos[0],
+        'album_page': album_page,
+        'total_fotos': total_fotos,
+        'capa': fotos_qs.first(),
         'albuns_relacionados': albuns_relacionados,
         'voltar_url': voltar_url,
+        'voltar_query': voltar_query,
         'url_absoluta': request.build_absolute_uri(reverse('album_detalhe', kwargs={'album_id': album.id})),
     })

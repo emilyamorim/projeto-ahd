@@ -329,6 +329,19 @@ Salvar alterações
     </div>
     {% endfor %}
   </div>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="aluna-pagination" aria-label="Paginação dos meus relatos">
+    <span class="aluna-pagination-info">Exibindo <strong>{{ relatos|length }}</strong> de <strong>{{ total_relatos }}</strong> relatos · Página <strong>{{ page.number }}</strong> de <strong>{{ page.paginator.num_pages }}</strong></span>
+    <div class="aluna-pagination-actions">
+      {% if page.has_previous %}
+        <a href="?pagina={{ page.previous_page_number }}" class="aluna-page-btn">Anterior</a>
+      {% endif %}
+      {% if page.has_next %}
+        <a href="?pagina={{ page.next_page_number }}" class="aluna-page-btn aluna-page-btn--primary">Próxima</a>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
   {% else %}
   <div class="relatos-empty">
     <div class="relatos-empty-icon"><i class="ti ti-message-circle"></i></div>

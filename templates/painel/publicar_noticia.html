@@ -1006,6 +1006,20 @@ Nova categoria
     </div>
     {% endfor %}
   </div>
+  {% if noticias_page.paginator.num_pages > 1 %}
+  <div class="p-pagination">
+    <span>Exibindo <strong>{{ noticias|length }}</strong> de <strong>{{ total_noticias }}</strong> notícia{{ total_noticias|pluralize }}</span>
+    <div class="p-page-btns">
+      {% if noticias_page.has_previous %}
+        <a href="?pagina={{ noticias_page.previous_page_number }}" class="p-btn p-btn-outline p-btn-sm">Anterior</a>
+      {% endif %}
+      <span class="p-tag p-tag--muted">Página {{ noticias_page.number }} de {{ noticias_page.paginator.num_pages }}</span>
+      {% if noticias_page.has_next %}
+        <a href="?pagina={{ noticias_page.next_page_number }}" class="p-btn p-btn-outline p-btn-sm">Próxima</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
   {% else %}
   <p style="text-align: center; color: #666; padding: 20px 0;">Nenhuma notícia publicada ainda.</p>
   {% endif %}

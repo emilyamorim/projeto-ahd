@@ -394,6 +394,19 @@ Adicionar ao histórico
     </div>
     {% endfor %}
   </div>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="aluna-pagination" aria-label="Paginação das minhas atividades">
+    <span class="aluna-pagination-info">Exibindo <strong>{{ atividades|length }}</strong> de <strong>{{ total_atividades }}</strong> atividades · Página <strong>{{ page.number }}</strong> de <strong>{{ page.paginator.num_pages }}</strong></span>
+    <div class="aluna-pagination-actions">
+      {% if page.has_previous %}
+        <a href="?pagina={{ page.previous_page_number }}" class="aluna-page-btn">Anterior</a>
+      {% endif %}
+      {% if page.has_next %}
+        <a href="?pagina={{ page.next_page_number }}" class="aluna-page-btn aluna-page-btn--primary">Próxima</a>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
   {% else %}
   <p style="text-align: center; color: #777; padding: 20px 0; margin: 0;">
     Nenhuma atividade registrada ainda. Use o formulário acima para adicionar seus cursos, oficinas e conquistas!

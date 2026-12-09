@@ -7,7 +7,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/fotos.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'css/fotos.css' %}?v=5">
 {% endblock %}
 
 {% block content %}
@@ -27,7 +27,7 @@ Voltar para Fotos
         <span class="noticia-badge">Álbum fotográfico</span>
         <h1>{{ album.nome }}</h1>
         <div class="album-detail-meta">
-          <span><i class="ti ti-photo" aria-hidden="true"></i> {{ fotos|length }} fotografia{{ fotos|length|pluralize }}</span>
+          <span><i class="ti ti-photo" aria-hidden="true"></i> {{ total_fotos|default:fotos|length }} fotografia{{ total_fotos|default:fotos|length|pluralize }}</span>
           <span><i class="ti ti-calendar" aria-hidden="true"></i> Atualizado em {{ capa.enviado_em|date:"d/m/Y" }}</span>
         </div>
       </div>
@@ -69,6 +69,22 @@ Voltar à galeria
         </figure>
         {% endfor %}
       </div>
+
+      {% if album_page and album_page.paginator.num_pages > 1 %}
+      <nav class="galeria-pagination" aria-label="Paginação do álbum">
+        <span class="galeria-pagination-info">
+          Exibindo <strong>{{ fotos|length }}</strong> de <strong>{{ total_fotos }}</strong> fotos · Página <strong>{{ album_page.number }}</strong> de <strong>{{ album_page.paginator.num_pages }}</strong>
+        </span>
+        <div class="galeria-pagination-actions">
+          {% if album_page.has_previous %}
+            <a href="?pagina={{ album_page.previous_page_number }}{% if voltar_query %}&{{ voltar_query }}{% endif %}" class="galeria-page-btn">Anterior</a>
+          {% endif %}
+          {% if album_page.has_next %}
+            <a href="?pagina={{ album_page.next_page_number }}{% if voltar_query %}&{{ voltar_query }}{% endif %}" class="galeria-page-btn galeria-page-btn--primary">Próxima</a>
+          {% endif %}
+        </div>
+      </nav>
+      {% endif %}
     </section>
 
     <!-- Álbuns relacionados -->

@@ -443,6 +443,19 @@ Selecionar fotos
     </div>
     {% endfor %}
   </div>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="aluna-pagination" aria-label="Paginação das minhas fotos">
+    <span class="aluna-pagination-info">Exibindo <strong>{{ fotos|length }}</strong> de <strong>{{ total_fotos }}</strong> fotos · Página <strong>{{ page.number }}</strong> de <strong>{{ page.paginator.num_pages }}</strong></span>
+    <div class="aluna-pagination-actions">
+      {% if page.has_previous %}
+        <a href="?pagina={{ page.previous_page_number }}" class="aluna-page-btn">Anterior</a>
+      {% endif %}
+      {% if page.has_next %}
+        <a href="?pagina={{ page.next_page_number }}" class="aluna-page-btn aluna-page-btn--primary">Próxima</a>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
   {% else %}
   <div class="fotos-empty">
     <div class="fotos-empty-icon"><i class="ti ti-photo"></i></div>
