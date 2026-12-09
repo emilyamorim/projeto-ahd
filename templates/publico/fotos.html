@@ -168,21 +168,6 @@ Tentar novamente
 Limpar filtros
       </button>
     </div>
-
-    {% if user.is_authenticated %}
-    <!-- Chamada para contribuição (apenas para usuárias autenticadas) -->
-    <section class="galeria-contrib-box" aria-label="Contribuir com a galeria">
-      <div>
-        <h2>Faça parte dessa memória coletiva.</h2>
-        <p>Compartilhe os registros das suas experiências e ajude a preservar a história do Ampliando Horizontes Digitais.</p>
-      </div>
-      {% if user.tipo == 'aluna' %}
-        <a href="{% url 'minhas_fotos' %}" class="btn-galeria-upload">Enviar fotografia</a>
-      {% elif user.pode_gerenciar_divulgacao %}
-        <a href="{% url 'gerenciar_fotos' %}" class="btn-galeria-upload">Gerenciar galeria</a>
-      {% endif %}
-    </section>
-    {% endif %}
   </div>
 
   {% else %}
