@@ -25,7 +25,8 @@ elif Usuario.objects.filter(email=email).exists():
 else:
     Usuario.objects.create_superuser(
         username=email, email=email, password=password,
-        tipo='admin', first_name='Coordenação', last_name='AHD',
+        tipo='admin', first_name='Tatiana', last_name='Amaral Sorrentino',
+        cargo='Coordenadora do projeto',
     )
     print(f'Superusuario {email} criado com sucesso!')
 "

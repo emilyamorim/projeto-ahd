@@ -434,14 +434,33 @@ def sobre_view(request):
         Usuario.objects.filter(tipo__in=['professor', 'admin'], is_active=True)
         .order_by('first_name', 'last_name')
     )
+
+    def _eh_conta_generica_coordenacao(u):
+        nome_slug = _slugify(u.get_full_name() or u.username or '')
+        return nome_slug in ('coordenacao-ahd', 'coordenacao', 'admin', 'administrador')
+
     contas_usadas_ids = set()
     equipe = []
     for idx, (nome, cargo, email) in enumerate(EQUIPE_PROJETO):
         conta = _encontrar_conta_equipe(nome, email, contas_ativas)
+        # Se a Coordenação Geral (Tatiana) ainda estiver com a conta admin/superuser genérica, vincula a ela
+        if not conta and idx == 0:
+            admins = [u for u in contas_ativas if (u.tipo == 'admin' or u.is_superuser)]
+            admins.sort(key=lambda u: (not bool(u.foto_perfil), not u.is_superuser, u.pk))
+            if admins:
+                conta = admins[0]
         if conta:
             contas_usadas_ids.add(conta.pk)
-        nome_exibicao = (conta.get_full_name().strip() if conta else '') or nome
-        cargo_exibicao = (conta.cargo.strip() if (conta and conta.cargo) else '') or cargo
+        nome_conta = (conta.get_full_name().strip() if conta else '')
+        if conta and _eh_conta_generica_coordenacao(conta):
+            nome_exibicao = nome
+        else:
+            nome_exibicao = nome_conta or nome
+        cargo_conta = (conta.cargo.strip() if (conta and conta.cargo) else '')
+        if cargo_conta.lower() in ('professor(a)', 'professor', 'admin', 'administrador'):
+            cargo_exibicao = cargo
+        else:
+            cargo_exibicao = cargo_conta or cargo
         slug_membro = _slugify(nome)
         equipe.append({
             'nome': nome_exibicao,
@@ -454,9 +473,12 @@ def sobre_view(request):
             'destaque': idx == 0,
         })
 
-    # Inclui eventuais outros docentes/admins cadastrados no banco além da lista base
+    # Inclui eventuais outros docentes cadastrados no banco além da lista base
+    # (oculta contas genéricas de sistema como "Coordenação AHD" para não duplicar a Coordenação Geral)
     for conta in contas_ativas:
         if conta.pk in contas_usadas_ids:
+            continue
+        if _eh_conta_generica_coordenacao(conta):
             continue
         nome_exibicao = conta.get_full_name().strip() or conta.username
         equipe.append({
