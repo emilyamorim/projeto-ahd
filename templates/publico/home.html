@@ -30,7 +30,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=5">
-<link rel="stylesheet" href="{% static 'css/home.css' %}?v=12">
+<link rel="stylesheet" href="{% static 'css/home.css' %}?v=13">
 {% endblock %}
 
 {% block content %}
@@ -43,6 +43,7 @@
   {% include "publico/home_partials/_relatos.html" %}
   {% include "publico/home_partials/_bolsistas.html" %}
   {% include "publico/home_partials/_noticias.html" %}
+  {% include "publico/home_partials/_contato_parcerias.html" %}
 </div>
 
 <!-- Lightbox acessível da galeria da Home -->

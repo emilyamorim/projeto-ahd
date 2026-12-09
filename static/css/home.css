@@ -1219,3 +1219,101 @@
     border-radius: 20px;
   }
 }
+
+/* ------------------------------------------------------------
+   11. Convite de Parcerias e Contato no fim da Home
+   ------------------------------------------------------------ */
+.home-band--contato {
+  padding: 56px 0 76px;
+}
+
+.home-contato-cta {
+  padding: 38px 42px;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #8B1461 0%, #441855 52%, #281B40 80%, #23466E 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+  box-shadow: 0 14px 36px rgba(40, 27, 64, 0.16);
+}
+
+.home-contato-copy {
+  flex: 1 1 480px;
+  min-width: 0;
+}
+
+.home-contato-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #F8CBE6;
+  margin-bottom: 10px;
+}
+
+.home-contato-copy h2 {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.16;
+  margin: 0 0 10px;
+  color: #FFFFFF;
+}
+
+.home-contato-copy p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.90);
+  max-width: 640px;
+}
+
+.home-contato-email {
+  margin-top: 12px !important;
+  font-size: 14px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  word-break: break-word;
+}
+
+.home-contato-actions {
+  flex-shrink: 0;
+}
+
+.home-contato-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #951568;
+  font-size: 15.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(18, 10, 32, 0.24);
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.home-contato-btn:hover {
+  background: #FDF2F8;
+  color: #70104E;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(18, 10, 32, 0.30);
+}
+
+@media (max-width: 639px) {
+  .home-band--contato {
+    padding: 40px 0 56px;
+  }
+  .home-contato-cta {
+    padding: 28px 22px;
+  }
+  .home-contato-actions,
+  .home-contato-btn {
+    width: 100%;
+  }
+}
