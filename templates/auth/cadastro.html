@@ -6,7 +6,7 @@
 {% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{% url 'cadastro' %}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/cadastro.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/cadastro.css' %}?v=6">
 {% endblock %}
 
 {% block content %}
@@ -16,21 +16,23 @@
     <!-- COLUNA ESQUERDA: IDENTIDADE INSTITUCIONAL LIMPA -->
     <aside class="cad-aside cad-aside--clean" aria-label="Informações sobre o cadastro no projeto">
       <div class="cad-aside-content">
-        <img
-          src="{% static 'img/logo_vertical_branco.webp' %}"
-          alt="Ampliando Horizontes Digitais"
-          class="cad-aside-logo"
-        >
+        <div class="cad-aside-hero">
+          <img
+            src="{% static 'img/logo_vertical_branco.webp' %}"
+            alt="Ampliando Horizontes Digitais"
+            class="cad-aside-logo"
+          >
 
-        <h2 class="cad-aside-title">
-          Novas possibilidades.<br>
-          <span>Novos horizontes.</span>
-        </h2>
+          <h2 class="cad-aside-title">
+            Novas possibilidades.<br>
+            <span>Novos horizontes.</span>
+          </h2>
 
-        <p class="cad-aside-desc">
-          Faça parte de uma comunidade que conecta meninas e jovens mulheres do Litoral Sul Potiguar
-          à ciência e à tecnologia.
-        </p>
+          <p class="cad-aside-desc">
+            Faça parte de uma comunidade que conecta meninas e jovens mulheres do Litoral Sul Potiguar
+            à ciência e à tecnologia.
+          </p>
+        </div>
 
         <p class="cad-aside-meta">IFRN Campus Canguaretama &middot; Apoio CNPq</p>
       </div>
@@ -41,9 +43,6 @@
       <div class="cad-header">
         <div>
           <h1 id="cad-heading" class="cad-header-title">Criar meu cadastro</h1>
-          <p class="cad-header-sub">
-            Preencha as informações abaixo para solicitar seu acesso à plataforma.
-          </p>
         </div>
 
         <div class="cad-header-login">
@@ -57,7 +56,7 @@
           <li>
             <button type="button" class="cad-step-btn is-active" id="step-ind-1" aria-current="step">
               <span class="cad-step-circle">
-                <i class="ti ti-check" id="step-check-1" hidden aria-hidden="true"></i>
+                <i class="ti ti-check" id="step-check-1" aria-hidden="true" hidden></i>
                 <span id="step-num-1">1</span>
               </span>
               <span class="cad-step-meta">
@@ -69,7 +68,7 @@
           <li>
             <button type="button" class="cad-step-btn" id="step-ind-2" disabled>
               <span class="cad-step-circle">
-                <i class="ti ti-check" id="step-check-2" hidden aria-hidden="true"></i>
+                <i class="ti ti-check" id="step-check-2" aria-hidden="true" hidden></i>
                 <span id="step-num-2">2</span>
               </span>
               <span class="cad-step-meta">
@@ -81,7 +80,7 @@
           <li>
             <button type="button" class="cad-step-btn" id="step-ind-3" disabled>
               <span class="cad-step-circle">
-                <i class="ti ti-check" id="step-check-3" hidden aria-hidden="true"></i>
+                <i class="ti ti-check" id="step-check-3" aria-hidden="true" hidden></i>
                 <span id="step-num-3">3</span>
               </span>
               <span class="cad-step-meta">
@@ -113,15 +112,6 @@
              ETAPA 1: DADOS PESSOAIS
              ======================================== -->
         <div class="cad-step-pane is-active" id="step-1">
-          <div class="cad-pane-head">
-            <h2 class="cad-pane-title">Vamos conhecer você?</h2>
-            <p class="cad-pane-sub">Informe seus dados básicos para iniciar sua solicitação de acesso.</p>
-          </div>
-
-          <p class="cad-required-note">
-            Os campos marcados com <span class="cad-required">*</span> são obrigatórios.
-          </p>
-
           <div class="cad-field">
             <label for="cad_nome" class="cad-label">
               Nome completo <span class="cad-required" aria-hidden="true">*</span>
@@ -153,7 +143,6 @@
                 min="1900-01-01"
                 required
               >
-              <p class="cad-hint">Formato dd/mm/aaaa. Informação usada apenas pela coordenação.</p>
             </div>
 
             <div class="cad-field">
@@ -183,32 +172,23 @@
               id="cad_escola"
               class="cad-input"
               value="{{ dados.escola|default:'' }}"
-              placeholder="Nome da escola ou instituição em que estuda"
+              placeholder="Nome da escola ou instituição"
               required
             >
           </div>
 
-          <div class="cad-privacy-note">
-            <i class="ti ti-shield-check" aria-hidden="true"></i>
-            <span>
-              Sua data de nascimento e seu e-mail nunca são exibidos no perfil público.
-              A solicitação passa pela análise da coordenação antes de qualquer publicação.
-            </span>
-          </div>
+          <p class="cad-hint" style="margin-top:4px;">
+            Data de nascimento e e-mail ficam privados. O acesso é liberado após aprovação da coordenação.
+          </p>
         </div>
 
         <!-- ========================================
              ETAPA 2: PARTICIPAÇÃO E EIXOS
              ======================================== -->
         <div class="cad-step-pane" id="step-2" hidden>
-          <div class="cad-pane-head">
-            <h2 class="cad-pane-title">Como você participa do projeto?</h2>
-            <p class="cad-pane-sub">Selecione sua modalidade e os eixos temáticos em que atua ou deseja atuar.</p>
-          </div>
-
           <!-- Modalidade -->
           <fieldset class="cad-fieldset">
-            <legend>Modalidade de participação <span class="cad-required" aria-hidden="true">*</span></legend>
+            <legend>Modalidade <span class="cad-required" aria-hidden="true">*</span></legend>
             <div class="cad-modalidades-grid">
               <label class="cad-mod-card {% if dados.tipo_participacao == 'bolsista' %}is-selected{% endif %}">
                 <input
@@ -220,7 +200,7 @@
                 <span class="cad-mod-icon" aria-hidden="true"><i class="ti ti-award"></i></span>
                 <span class="cad-mod-body">
                   <strong>Bolsista</strong>
-                  <span>Participante selecionada com bolsa CNPq para atuar no projeto.</span>
+                  <span>Participante com bolsa CNPq no projeto.</span>
                 </span>
                 <span class="cad-mod-check" aria-hidden="true"><i class="ti ti-check"></i></span>
               </label>
@@ -235,21 +215,38 @@
                 <span class="cad-mod-icon" aria-hidden="true"><i class="ti ti-book-2"></i></span>
                 <span class="cad-mod-body">
                   <strong>Cursista</strong>
-                  <span>Participante das atividades, oficinas e cursos desenvolvidos pelo projeto.</span>
+                  <span>Participante das oficinas e cursos.</span>
                 </span>
                 <span class="cad-mod-check" aria-hidden="true"><i class="ti ti-check"></i></span>
               </label>
             </div>
           </fieldset>
 
+          <!-- Ano de ingresso no projeto -->
+          <div class="cad-field" style="max-width: 240px;">
+            <label for="cad_ano_ingresso" class="cad-label">
+              Ano de ingresso no projeto
+            </label>
+            <input
+              type="number"
+              name="ano_ingresso"
+              id="cad_ano_ingresso"
+              class="cad-input"
+              min="2025"
+              max="2035"
+              value="{{ dados.ano_ingresso|default:ano_atual }}"
+              placeholder="Ex.: 2025"
+            >
+          </div>
+
           <!-- Os 7 eixos -->
           <fieldset class="cad-fieldset">
             <div class="cad-eixos-head">
-              <legend>Escolha seus eixos de atuação <span class="cad-required" aria-hidden="true">*</span></legend>
-              <span id="eixosCounter" class="cad-eixos-counter" aria-live="polite">0 de 2 eixos selecionados</span>
+              <legend>Eixos de atuação <span class="cad-required" aria-hidden="true">*</span></legend>
+              <span id="eixosCounter" class="cad-eixos-counter" aria-live="polite">0 de 2 selecionados</span>
             </div>
             <p class="cad-eixos-hint">
-              Selecione 1 eixo principal e, se desejar, 1 eixo secundário. Você pode remover ou inverter a prioridade logo abaixo.
+              Escolha até 2 eixos (o primeiro será o principal).
             </p>
 
             <div class="cad-eixos-grid" id="eixosGrid">
@@ -273,7 +270,6 @@
                     <span class="cad-eixo-name">{{ enome }}</span>
                     <span class="cad-eixo-code">{{ eid }}</span>
                   </span>
-                  <span class="cad-eixo-desc">{{ efrase }}</span>
                 </span>
               </label>
               {% endfor %}
@@ -284,7 +280,7 @@
               <div class="cad-selecao-head">
                 <h4>Sua seleção</h4>
                 <button type="button" id="btnInverterEixos" class="cad-invert-btn" hidden>
-                  <i class="ti ti-arrows-sort" aria-hidden="true"></i>
+
                   Inverter prioridade
                 </button>
               </div>
@@ -300,15 +296,8 @@
              ETAPA 3: ACESSO, REVISÃO E ENVIO
              ======================================== -->
         <div class="cad-step-pane" id="step-3" hidden>
-          <div class="cad-pane-head">
-            <h2 class="cad-pane-title">Quase lá!</h2>
-            <p class="cad-pane-sub">Configure seu acesso e revise suas informações antes de enviar a solicitação.</p>
-          </div>
-
           <!-- Grupo 1: Credenciais -->
           <div class="cad-section-group">
-            <h3 class="cad-group-title">1. Credenciais de acesso</h3>
-
             <div class="cad-field">
               <label for="cad_email" class="cad-label">
                 E-mail <span class="cad-required" aria-hidden="true">*</span>
@@ -324,9 +313,7 @@
                 inputmode="email"
                 required
               >
-              <p class="cad-hint">
-                Utilize um e-mail que você acessa com frequência, pois as comunicações sobre o cadastro serão enviadas para esse endereço.
-              </p>
+              <p class="cad-hint">Você receberá o aviso de aprovação neste e-mail.</p>
             </div>
 
             <div class="cad-field">
@@ -360,7 +347,7 @@
                   <div id="passStrengthFill" class="cad-pass-bar-fill"></div>
                 </div>
                 <p id="passStrengthText" class="cad-pass-status">
-                  Mínimo de 8 caracteres. Frases-senha são bem-vindas.
+                  Mínimo de 8 caracteres.
                 </p>
               </div>
             </div>
@@ -368,7 +355,7 @@
 
           <!-- Grupo 2: Revisão das informações -->
           <div class="cad-section-group">
-            <h3 class="cad-group-title">2. Revise suas informações</h3>
+            <h3 class="cad-group-title">Revise suas informações</h3>
             <div class="cad-review-panel">
               <div class="cad-review-col">
                 <div class="cad-review-card-head">
@@ -398,10 +385,8 @@
             </div>
           </div>
 
-          <!-- Grupo 3: Termos, menor de idade e aprovação -->
+          <!-- Grupo 3: Termos e autorização -->
           <div class="cad-section-group">
-            <h3 class="cad-group-title">3. Termos, privacidade e envio</h3>
-
             <label class="cad-check-box">
               <input
                 type="checkbox"
@@ -412,9 +397,8 @@
                 required
               >
               <span>
-                Li e concordo com os <a href="{% url 'termos' %}" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
-                e declaro ciência da <a href="{% url 'privacidade' %}" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
-                do Ampliando Horizontes Digitais. Entendo que este cadastro solicita acesso à plataforma e não publica automaticamente fotos ou relatos sem aprovação.
+                Concordo com os <a href="{% url 'termos' %}" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
+                e a <a href="{% url 'privacidade' %}" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.
                 <span class="cad-required" aria-hidden="true">*</span>
               </span>
             </label>
@@ -429,21 +413,11 @@
                   {% if dados.aceite_responsavel %}checked{% endif %}
                 >
                 <span>
-                  <span class="cad-minor-tag">Participante menor de 18 anos</span><br>
-                  Declaro que meu responsável legal tem ciência e autoriza minha solicitação de participação na plataforma do projeto, ciente de que a coordenação poderá solicitar confirmação formal conforme as regras institucionais.
+                  <span class="cad-minor-tag">Menor de 18 anos</span><br>
+                  Declaro que meu responsável legal autoriza meu cadastro na plataforma.
                   <span class="cad-required" aria-hidden="true">*</span>
                 </span>
               </label>
-            </div>
-
-            <div class="cad-after-box">
-              <h4><i class="ti ti-route" aria-hidden="true"></i> O que acontece depois?</h4>
-              <ol class="cad-after-list">
-                <li><i class="ti ti-send" aria-hidden="true"></i><span><strong>Cadastro enviado:</strong> sua solicitação chega à equipe do projeto.</span></li>
-                <li><i class="ti ti-clipboard-check" aria-hidden="true"></i><span><strong>Análise da coordenação:</strong> conferência de dados e modalidade (prazo estimado de até 2 dias úteis).</span></li>
-                <li><i class="ti ti-mail-check" aria-hidden="true"></i><span><strong>Aviso por e-mail:</strong> você recebe a confirmação no endereço informado.</span></li>
-                <li><i class="ti ti-login" aria-hidden="true"></i><span><strong>Acesso liberado:</strong> após aprovação, entre para acessar sua área.</span></li>
-              </ol>
             </div>
           </div>
         </div>
@@ -460,16 +434,16 @@
 
           <div class="cad-nav-actions">
             <button type="button" class="cad-btn cad-btn-secondary" id="btnVoltar" hidden>
-              <i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar
+Voltar
             </button>
 
             <button type="button" class="cad-btn cad-btn-primary" id="btnAvancar">
-              Continuar <i class="ti ti-arrow-right" aria-hidden="true"></i>
+              Continuar
             </button>
 
             <button type="submit" class="cad-btn cad-btn-primary" id="btnEnviar" hidden>
               <span class="cad-btn-label">Enviar cadastro</span>
-              <i class="ti ti-send cad-btn-icon" aria-hidden="true"></i>
+
               <span class="cad-spinner" aria-hidden="true" hidden></span>
             </button>
           </div>
@@ -482,5 +456,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/cadastro.js' %}?v=2"></script>
+<script src="{% static 'js/cadastro.js' %}?v=4"></script>
 {% endblock %}

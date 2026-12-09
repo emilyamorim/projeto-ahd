@@ -24,6 +24,9 @@ document.addEventListener('DOMContentLoaded', function () {
   const clearAllBtn = document.getElementById('alunasClearAll');
   const emptyClearBtn = document.getElementById('alunasEmptyClearBtn');
   const retryBtn = document.getElementById('alunasRetryBtn');
+  const eixoBanner = document.getElementById('alunasEixoBanner');
+  const eixoBannerNome = document.getElementById('alunasEixoBannerNome');
+  const eixoBannerClear = document.getElementById('alunasEixoBannerClear');
 
   const skeleton = document.getElementById('alunasSkeleton');
   const errorState = document.getElementById('alunasErrorState');
@@ -75,6 +78,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const hasFilters = Boolean(state.q || state.eixo || state.tipo !== 'todas' || state.ordem !== 'nome');
     if (clearAllBtn) clearAllBtn.hidden = !hasFilters;
     if (emptyClearBtn) emptyClearBtn.hidden = !hasFilters;
+
+    if (eixoBanner && eixoSelect) {
+      const opt = eixoSelect.options[eixoSelect.selectedIndex];
+      const temEixo = Boolean(state.eixo && opt && opt.value);
+      eixoBanner.hidden = !temEixo;
+      if (temEixo && eixoBannerNome) {
+        eixoBannerNome.textContent = opt.textContent.trim();
+      }
+    }
 
     segBtns.forEach(function (btn) {
       const active = btn.dataset.tipo === state.tipo;
@@ -267,6 +279,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (clearAllBtn) clearAllBtn.addEventListener('click', resetFilters);
   if (emptyClearBtn) emptyClearBtn.addEventListener('click', resetFilters);
+  if (eixoBannerClear) {
+    eixoBannerClear.addEventListener('click', function () {
+      state.eixo = '';
+      if (eixoSelect) eixoSelect.value = '';
+      updateControlsUI();
+      fetchAlunas({ append: false });
+    });
+  }
   if (retryBtn) retryBtn.addEventListener('click', function () { fetchAlunas({ append: false }); });
 
   if (loadMoreBtn) {

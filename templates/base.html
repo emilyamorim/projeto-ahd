@@ -195,18 +195,16 @@
         <form method="post" action="{% url 'logout' %}" style="margin:0;">
           {% csrf_token %}
           <button type="submit" class="drawer-logout-btn" style="width:100%;font-family:inherit;cursor:pointer;">
-            <i class="ti ti-logout" aria-hidden="true"></i>
+
             <span>Sair da conta</span>
           </button>
         </form>
       {% else %}
         <div class="drawer-guest-actions">
           <a href="{% url 'login' %}" class="drawer-btn-primary"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
-            <i class="ti ti-login" aria-hidden="true"></i>
             <span>Entrar na plataforma</span>
           </a>
           <a href="{% url 'cadastro' %}" class="drawer-btn-secondary"{% if request.resolver_match.url_name == 'cadastro' %} aria-current="page"{% endif %}>
-            <i class="ti ti-user-plus" aria-hidden="true"></i>
             <span>Criar meu cadastro</span>
           </a>
         </div>
@@ -298,11 +296,9 @@
       </div>
     {% else %}
       <a href="{% url 'login' %}" class="btn-nav-entrar"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
-        <i class="ti ti-login" aria-hidden="true"></i>
         <span>Entrar</span>
       </a>
       <a href="{% url 'cadastro' %}" class="btn-nav-cadastro"{% if request.resolver_match.url_name == 'cadastro' %} aria-current="page"{% endif %}>
-        <i class="ti ti-user-plus" aria-hidden="true"></i>
         <span>Cadastrar-se</span>
       </a>
     {% endif %}

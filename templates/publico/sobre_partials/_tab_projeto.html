@@ -45,7 +45,7 @@
             >
           {% else %}
             <img
-              src="{{ foto.url %}"
+              src="{{ foto.url }}"
               alt="{{ foto.legenda }}"
               class="sobre-rotator-slide {% if forloop.counter0 == 2 or forloop.first and carrossel|length < 3 %}is-active{% endif %}"
               data-caption="{{ foto.legenda }}"
@@ -197,7 +197,7 @@
         <h2 class="sobre-section-title">Como o projeto atua na prática</h2>
       </div>
       <button type="button" class="sobre-link-tab" data-switch-tab="eixos">
-        Conhecer os 7 eixos temáticos <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        Conhecer os 7 eixos temáticos
       </button>
     </div>
 
@@ -303,6 +303,29 @@
           <p>Conselho Nacional de Desenvolvimento Científico e Tecnológico &mdash; Meninas nas Ciências Exatas, Engenharias e Computação.</p>
         </div>
         <i class="ti ti-external-link sobre-apoio-ext" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- 7. Convite para Escolas, Parcerias e Contato -->
+  <div class="sobre-block sobre-contato-cta" id="contato-projeto">
+    <div class="sobre-contato-copy">
+      <span class="sobre-contato-eyebrow">PARCERIAS E CONTATO</span>
+      <h2>Quer levar o projeto para sua escola ou instituição?</h2>
+      <p>
+        Escolas, docentes e instituições parceiras interessadas em participar ou conhecer mais sobre o
+        Ampliando Horizontes Digitais podem falar diretamente com a coordenação pelo canal oficial do projeto.
+      </p>
+      <p class="sobre-contato-email">
+        E-mail oficial: <strong>ampliandohorizontesdigitais.cang@ifrn.edu.br</strong>
+      </p>
+    </div>
+    <div class="sobre-contato-actions">
+      <a
+        href="mailto:ampliandohorizontesdigitais.cang@ifrn.edu.br?subject=Interesse%20no%20projeto%20Ampliando%20Horizontes%20Digitais"
+        class="sobre-contato-btn"
+      >
+        Entrar em contato
       </a>
     </div>
   </div>

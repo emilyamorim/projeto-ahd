@@ -39,15 +39,11 @@
 
           {% if user.is_authenticated and user.tipo == 'aluna' %}
             <a href="{% url 'minhas_fotos' %}" class="btn-galeria-upload">
-              <i class="ti ti-upload" aria-hidden="true"></i> Enviar fotografia
+              Enviar fotografia
             </a>
           {% elif user.is_authenticated and user.pode_gerenciar_divulgacao %}
             <a href="{% url 'gerenciar_fotos' %}" class="btn-galeria-upload">
-              <i class="ti ti-photo-plus" aria-hidden="true"></i> Gerenciar galeria
-            </a>
-          {% elif not user.is_authenticated %}
-            <a href="{% url 'login' %}?next={% url 'minhas_fotos' %}" class="btn-galeria-upload">
-              <i class="ti ti-upload" aria-hidden="true"></i> Enviar fotografia
+Gerenciar galeria
             </a>
           {% endif %}
         </div>
@@ -122,10 +118,10 @@
         <div class="galeria-toolbar-bottom">
           <div class="galeria-segmented" role="group" aria-label="Modo de visualização da galeria">
             <button type="button" class="galeria-seg-btn {% if modo == 'albuns' %}active{% endif %}" data-galeria-modo="albuns" aria-pressed="{% if modo == 'albuns' %}true{% else %}false{% endif %}">
-              <i class="ti ti-folders" aria-hidden="true"></i> Álbuns
+Álbuns
             </button>
             <button type="button" class="galeria-seg-btn {% if modo == 'fotos' %}active{% endif %}" data-galeria-modo="fotos" aria-pressed="{% if modo == 'fotos' %}true{% else %}false{% endif %}">
-              <i class="ti ti-layout-grid" aria-hidden="true"></i> Todas as fotografias
+Todas as fotografias
             </button>
           </div>
 
@@ -135,7 +131,7 @@
               {% if albuns %} em {{ albuns|length }} {% if albuns|length == 1 %}álbum{% else %}álbuns{% endif %}{% endif %}
             </span>
             <button type="button" id="galeriaClearAll" class="noticias-btn-limpar" {% if not filtros_ativos %}hidden{% endif %}>
-              <i class="ti ti-filter-off" aria-hidden="true"></i> Limpar filtros
+Limpar filtros
             </button>
           </div>
         </div>
@@ -156,7 +152,7 @@
       <h3>Não foi possível carregar a galeria</h3>
       <p>Verifique sua conexão e tente novamente.</p>
       <button type="button" class="btn-estado-acao" id="galeriaRetryBtn">
-        <i class="ti ti-refresh" aria-hidden="true"></i> Tentar novamente
+Tentar novamente
       </button>
     </div>
 
@@ -169,24 +165,24 @@
       <h3>Nenhum registro encontrado</h3>
       <p>Tente utilizar outra palavra-chave ou limpar os filtros selecionados.</p>
       <button type="button" class="btn-estado-acao" id="galeriaEmptyClearBtn">
-        <i class="ti ti-filter-off" aria-hidden="true"></i> Limpar filtros
+Limpar filtros
       </button>
     </div>
 
-    <!-- Chamada para contribuição -->
+    {% if user.is_authenticated %}
+    <!-- Chamada para contribuição (apenas para usuárias autenticadas) -->
     <section class="galeria-contrib-box" aria-label="Contribuir com a galeria">
       <div>
         <h2>Faça parte dessa memória coletiva.</h2>
         <p>Compartilhe os registros das suas experiências e ajude a preservar a história do Ampliando Horizontes Digitais.</p>
       </div>
-      {% if user.is_authenticated and user.tipo == 'aluna' %}
-        <a href="{% url 'minhas_fotos' %}" class="btn-galeria-upload"><i class="ti ti-upload" aria-hidden="true"></i> Enviar fotografia</a>
-      {% elif user.is_authenticated and user.pode_gerenciar_divulgacao %}
-        <a href="{% url 'gerenciar_fotos' %}" class="btn-galeria-upload"><i class="ti ti-photo-plus" aria-hidden="true"></i> Gerenciar galeria</a>
-      {% else %}
-        <a href="{% url 'login' %}?next={% url 'minhas_fotos' %}" class="btn-galeria-upload"><i class="ti ti-upload" aria-hidden="true"></i> Enviar fotografia</a>
+      {% if user.tipo == 'aluna' %}
+        <a href="{% url 'minhas_fotos' %}" class="btn-galeria-upload">Enviar fotografia</a>
+      {% elif user.pode_gerenciar_divulgacao %}
+        <a href="{% url 'gerenciar_fotos' %}" class="btn-galeria-upload">Gerenciar galeria</a>
       {% endif %}
     </section>
+    {% endif %}
   </div>
 
   {% else %}
@@ -209,23 +205,21 @@
       <p>
         Em breve, você poderá conhecer os registros das experiências, atividades e conquistas do Ampliando Horizontes Digitais.
       </p>
+      {% if user.is_authenticated %}
       <div class="galeria-empty-note">
         <i class="ti ti-shield-check" aria-hidden="true"></i>
         As fotografias são disponibilizadas após a aprovação da coordenação.
       </div>
+      {% endif %}
 
       <div class="galeria-empty-actions">
         {% if user.is_authenticated and user.tipo == 'aluna' %}
           <a href="{% url 'minhas_fotos' %}" class="btn-galeria-primary">
-            <i class="ti ti-upload" aria-hidden="true"></i> Contribuir com uma fotografia
+            Contribuir com uma fotografia
           </a>
         {% elif user.is_authenticated and user.pode_gerenciar_divulgacao %}
           <a href="{% url 'gerenciar_fotos' %}" class="btn-galeria-primary">
-            <i class="ti ti-photo-plus" aria-hidden="true"></i> Gerenciar galeria
-          </a>
-        {% else %}
-          <a href="{% url 'login' %}?next={% url 'minhas_fotos' %}" class="btn-galeria-primary">
-            <i class="ti ti-upload" aria-hidden="true"></i> Contribuir com uma fotografia
+Gerenciar galeria
           </a>
         {% endif %}
         <a href="{% url 'sobre' %}" class="btn-galeria-outline">

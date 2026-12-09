@@ -568,6 +568,54 @@
 /* ------------------------------------------------------------
    4. Painel Expandido: Indicadores, Relato e Linha do Tempo
    ------------------------------------------------------------ */
+.alunas-controls-wrap {
+  scroll-margin-top: 96px;
+}
+
+.alunas-eixo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #FBF2F8;
+  border: 1px solid rgba(149, 21, 104, 0.22);
+  color: #281B40;
+  font-size: 14.5px;
+}
+
+.alunas-eixo-banner-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alunas-eixo-banner-text i {
+  color: #951568;
+  font-size: 17px;
+}
+
+.alunas-eixo-banner-clear {
+  border: 1px solid rgba(149, 21, 104, 0.30);
+  background: #FFFFFF;
+  color: #951568;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.alunas-eixo-banner-clear:hover {
+  background: #951568;
+  color: #FFFFFF;
+}
+
 .aluna-details-panel {
   border-top: 1px solid rgba(40, 27, 64, 0.08);
   background: #FAF8FC;

@@ -7,24 +7,17 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=5">
-<link rel="stylesheet" href="{% static 'css/perfil_aluna.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/perfil_aluna.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
 <div class="perfil-page">
   <div class="perfil-shell">
 
-    <!-- Breadcrumb e retorno preservando filtros -->
+    <!-- Botão de retorno preservando filtros -->
     <div class="perfil-breadcrumb-bar">
-      <nav class="perfil-breadcrumb" aria-label="Caminho de navegação">
-        <a href="{% url 'home' %}">Início</a>
-        <span aria-hidden="true">/</span>
-        <a href="{{ voltar_url|default:'/historico/' }}">Alunas</a>
-        <span aria-hidden="true">/</span>
-        <span class="crumb-current" aria-current="page">{{ aluna.get_full_name|default:aluna.username }}</span>
-      </nav>
       <a href="{{ voltar_url|default:'/historico/' }}" class="perfil-back-btn">
-        <i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar para Alunas
+Voltar para Alunas
       </a>
     </div>
 
@@ -47,7 +40,7 @@
             </div>
             {% if eh_dona %}
               <a href="{% url 'meu_perfil' %}" class="perfil-action-subtle">
-                <i class="ti ti-pencil" aria-hidden="true"></i> {% if aluna.bio %}Editar apresentação{% else %}Adicionar apresentação{% endif %}
+{% if aluna.bio %}Editar apresentação{% else %}Adicionar apresentação{% endif %}
               </a>
             {% endif %}
           </div>
@@ -84,7 +77,7 @@
             </div>
             {% if eh_dona %}
               <a href="{% url 'meus_relatos' %}" class="perfil-action-subtle">
-                <i class="ti ti-plus" aria-hidden="true"></i> Novo relato
+Novo relato
               </a>
             {% endif %}
           </div>
@@ -131,7 +124,7 @@
             </div>
             {% if eh_dona %}
               <a href="{% url 'minhas_atividades' %}" class="perfil-action-subtle">
-                <i class="ti ti-plus" aria-hidden="true"></i> Adicionar atividade
+Adicionar atividade
               </a>
             {% endif %}
           </div>
@@ -173,7 +166,12 @@
               <div class="perfil-tl-card">
                 <div class="perfil-tl-top">
                   <span class="perfil-tl-date">{{ ano_ingresso_exibicao }}</span>
-                  <span class="perfil-tl-badge perfil-tl-badge--azul">Ingresso</span>
+                  <div style="display:inline-flex; align-items:center; gap:10px;">
+                    {% if eh_dona %}
+                      <a href="{% url 'meu_perfil' %}#ano_ingresso" class="perfil-action-subtle" style="font-size:12.5px;">Editar ano</a>
+                    {% endif %}
+                    <span class="perfil-tl-badge perfil-tl-badge--azul">Ingresso</span>
+                  </div>
                 </div>
                 <h3 class="perfil-tl-title">Ingresso no Ampliando Horizontes Digitais</h3>
                 <p class="perfil-tl-desc">
@@ -196,7 +194,7 @@
             </div>
             {% if eh_dona %}
               <a href="{% url 'minhas_fotos' %}" class="perfil-action-subtle">
-                <i class="ti ti-upload" aria-hidden="true"></i> Enviar fotos
+Enviar fotos
               </a>
             {% endif %}
           </div>

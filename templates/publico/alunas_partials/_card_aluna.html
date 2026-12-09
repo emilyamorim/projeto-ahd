@@ -69,12 +69,12 @@
                 aria-expanded="false"
                 aria-controls="trajetoria-{{ p.usuario.pk }}">
           <span class="btn-trajetoria-label">Conhecer trajetória</span>
-          <i class="ti ti-chevron-down" aria-hidden="true"></i>
+
         </button>
 
         <a href="{% url 'perfil_aluna' p.usuario.pk %}{% if voltar_query %}?{{ voltar_query }}{% endif %}"
            class="btn-aluna-perfil">
-          Ver perfil completo <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          Ver perfil completo
         </a>
       </div>
     </div>
@@ -155,7 +155,7 @@
         {% endif %}
       </div>
       <a href="{% url 'perfil_aluna' p.usuario.pk %}{% if voltar_query %}?{{ voltar_query }}{% endif %}" class="btn-aluna-perfil">
-        Ver trajetória completa <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        Ver trajetória completa
       </a>
     </div>
   </div>

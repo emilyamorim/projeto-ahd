@@ -90,7 +90,7 @@
   </div>
 
   <button type="button" class="p-btn p-btn-primary" id="btnNovoUsuario">
-    <i class="ti ti-user-plus" aria-hidden="true"></i> Novo usuário
+Novo usuário
   </button>
 </header>
 
@@ -154,7 +154,7 @@
           data-edit-cargo="{{ usuario.cargo|default:'' }}"
           data-edit-self="{% if usuario.id == request.user.id %}1{% else %}0{% endif %}"
         >
-          <i class="ti ti-pencil" aria-hidden="true"></i> Editar
+Editar
         </button>
         {% if usuario.id != request.user.id %}
         <button
@@ -163,7 +163,7 @@
           data-del-id="{{ usuario.id }}"
           data-del-nome="{{ usuario.get_full_name|default:usuario.email }}"
         >
-          <i class="ti ti-trash" aria-hidden="true"></i> Excluir
+Excluir
         </button>
         {% endif %}
       </div>
@@ -225,7 +225,7 @@
       <div class="usr-modal-footer">
         <button type="button" class="p-btn p-btn-outline p-btn-sm" id="btnCancelarUsuario">Cancelar</button>
         <button type="submit" class="p-btn p-btn-primary p-btn-sm" id="btnSalvarUsuario">
-          <i class="ti ti-check" aria-hidden="true"></i> Salvar
+Salvar
         </button>
       </div>
     </form>
@@ -250,7 +250,7 @@
       <input type="hidden" name="usuario_id" id="inputDelUsrId" value="">
       <div class="usr-modal-footer">
         <button type="button" class="p-btn p-btn-outline p-btn-sm" id="btnCancelarDelUsr">Cancelar</button>
-        <button type="submit" class="p-btn p-btn-primary p-btn-sm"><i class="ti ti-trash" aria-hidden="true"></i> Confirmar exclusão</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm">Confirmar exclusão</button>
       </div>
     </form>
   </div>

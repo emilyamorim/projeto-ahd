@@ -20,7 +20,7 @@
   </div>
 
   <a href="{% url 'perfil_aluna' request.user.pk %}" class="aluna-btn-publico">
-    <i class="ti ti-external-link" aria-hidden="true"></i>
+
     <span>Ver perfil público</span>
   </a>
 </header>
@@ -87,7 +87,7 @@
             id="btn-remover-foto"
             {% if not user.foto_perfil %}hidden{% endif %}
           >
-            <i class="ti ti-trash" aria-hidden="true"></i>
+
             <span>Remover fotografia</span>
           </button>
         </div>
@@ -246,7 +246,7 @@
       <div class="aluna-bio-toolbar">
         <span id="bioCount" class="aluna-bio-count" aria-live="polite">0 / 1.000 caracteres</span>
         <button type="button" id="btnBioPreview" class="aluna-preview-toggle" aria-expanded="false" aria-controls="bioPreviewBox">
-          <i class="ti ti-eye" aria-hidden="true"></i> Ver prévia
+Ver prévia
         </button>
       </div>
 
@@ -369,7 +369,7 @@
         Descartar alterações
       </button>
       <button type="submit" class="aluna-btn-save" id="btn-salvar-perfil" disabled>
-        <i class="ti ti-device-floppy" aria-hidden="true"></i>
+
         <span>Salvar alterações</span>
       </button>
     </div>

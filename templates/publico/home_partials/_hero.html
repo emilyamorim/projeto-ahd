@@ -29,16 +29,16 @@
           {% if user.is_authenticated %}
             {% if user.eh_coordenacao %}
               <a href="{% url 'painel' %}" class="home-btn-primary">
-                Ir para o painel <i class="ti ti-arrow-right" aria-hidden="true"></i>
+                Ir para o painel
               </a>
             {% else %}
               <a href="{% url 'meu_perfil' %}" class="home-btn-primary">
-                Ir para minha área <i class="ti ti-arrow-right" aria-hidden="true"></i>
+                Ir para minha área
               </a>
             {% endif %}
           {% else %}
             <a href="{% url 'cadastro' %}" class="home-btn-primary">
-              Quero participar
+              Cadastro de alunas
             </a>
           {% endif %}
           <a href="{% url 'sobre' %}" class="home-btn-secondary">

@@ -27,21 +27,31 @@
 
   .album-select-styled {
     width: 100%;
-    height: 44px;
-    padding: 0 14px;
-    border: 1px solid #ddd;
-    border-radius: 10px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1.5px solid rgba(40, 27, 64, 0.14);
+    border-radius: 12px;
     font-family: inherit;
-    font-size: 15px;
-    color: #333;
-    background: #fcfcfd;
+    font-size: 14.5px;
+    color: #1F1F23;
+    background: #FAF9FC;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+  select.album-select-styled {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23951568' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    background-size: 18px;
   }
   .album-select-styled:focus {
-    border-color: var(--rosa, #981869);
-    background: #fff;
-    box-shadow: 0 0 0 3px rgba(152, 24, 105, 0.08);
+    border-color: #951568;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(149, 21, 104, 0.14);
   }
 
   .upload-zone-modern {
@@ -324,7 +334,7 @@
     </p>
   </div>
   <a href="{% url 'fotos' %}" class="aluna-btn-publico">
-    <i class="ti ti-external-link" aria-hidden="true"></i>
+
     <span>Ver galeria pública</span>
   </a>
 </header>
@@ -360,7 +370,7 @@
       <div class="upload-zone-subtitle" id="uploadSubtitle">JPG, PNG ou WEBP &middot; Máx. 5MB por foto</div>
       <input type="file" name="imagens" id="fileInput" style="display: none;" multiple accept="image/jpeg,image/png,image/webp">
       <button type="button" class="btn-sm-outline" style="margin: 0 auto;" id="btnSelect">
-        <i class="ti ti-plus"></i> Selecionar fotos
+Selecionar fotos
       </button>
     </div>
 
@@ -372,7 +382,7 @@
     <div class="upload-actions-bar">
       <span class="upload-actions-note"><i class="ti ti-shield-check" aria-hidden="true"></i> Envie apenas registros autorizados pelas pessoas fotografadas. As fotos passam pela aprovação da coordenação.</span>
       <button type="submit" class="btn-sm-primary" id="btnSubmitForm">
-        <i class="ti ti-send" aria-hidden="true"></i>
+
         {% if user.pode_gerenciar_divulgacao %}Publicar fotos{% else %}Enviar para análise{% endif %}
       </button>
     </div>
@@ -396,11 +406,11 @@
               data-zoom-caption="{{ foto.nome_original|default:'Foto enviada' }}">
         <img src="{{ foto.imagem.url }}" alt="{{ foto.nome_original|default:'Foto enviada' }}" loading="lazy">
         {% if foto.aprovada %}
-          <span class="foto-status-pill publicada"><i class="ti ti-circle-check"></i> Publicada</span>
+          <span class="foto-status-pill publicada">Publicada</span>
         {% elif foto.recusada %}
-          <span class="foto-status-pill recusada"><i class="ti ti-circle-x"></i> Recusada</span>
+          <span class="foto-status-pill recusada">Recusada</span>
         {% else %}
-          <span class="foto-status-pill analise"><i class="ti ti-clock"></i> Em análise</span>
+          <span class="foto-status-pill analise">Em análise</span>
         {% endif %}
       </button>
       {% else %}
@@ -460,7 +470,7 @@
       {% csrf_token %}
       <div class="aluna-confirm-footer">
         <button type="button" class="btn-sm-outline" id="btnCancelarDelFoto">Cancelar</button>
-        <button type="submit" class="btn-sm-primary" id="btnConfirmarDelFoto"><i class="ti ti-trash"></i> Excluir</button>
+        <button type="submit" class="btn-sm-primary" id="btnConfirmarDelFoto">Excluir</button>
       </div>
     </form>
   </div>

@@ -209,11 +209,76 @@ EQUIPE_PROJETO = [
 
 
 CARROSSEL_PADRAO = [
-    ('img/carrossel_1.webp', 'Reunião das Bolsistas'),
-    ('img/carrossel_2.webp', 'Visita e Confraternização'),
-    ('img/carrossel_3.webp', 'Segunda Entrega dos Certificados'),
-    ('img/carrossel_4.webp', 'Primeira Entrega dos Certificados'),
+    ('img/carrossel_1.webp', 'Certificações do Projeto'),
+    ('img/carrossel_2.webp', 'Robótica Educacional'),
+    ('img/carrossel_3.webp', 'Letramento Digital'),
+    ('img/carrossel_4.webp', 'Eventos do Projeto'),
 ]
+
+
+def _selecionar_fotos_carrossel(limite=4):
+    """Seleciona até `limite` fotos aprovadas priorizando fotos horizontais de álbuns distintos."""
+    from apps.galeria.models import Foto
+
+    candidatas = list(
+        Foto.objects.filter(aprovada=True)
+        .exclude(imagem='')
+        .select_related('album')
+        .order_by('-enviado_em')[:120]
+    )
+
+    horizontais = []
+    outras = []
+    for f in candidatas:
+        try:
+            w, h = f.imagem.width, f.imagem.height
+            if w and h and (w / h) >= 1.15:
+                horizontais.append(f)
+            else:
+                outras.append(f)
+        except Exception:
+            outras.append(f)
+
+    # Prioriza variedade entre álbuns diferentes, mantendo apenas horizontais quando houver suficientes
+    escolhidas = []
+    albuns_vistos = set()
+    ids_vistos = set()
+
+    for lista in (horizontais, outras):
+        for f in lista:
+            if len(escolhidas) >= limite:
+                break
+            if f.album_id and f.album_id not in albuns_vistos:
+                escolhidas.append(f)
+                albuns_vistos.add(f.album_id)
+                ids_vistos.add(f.pk)
+        for f in lista:
+            if len(escolhidas) >= limite:
+                break
+            if f.pk not in ids_vistos:
+                escolhidas.append(f)
+                ids_vistos.add(f.pk)
+        if len(escolhidas) >= limite:
+            break
+
+    return escolhidas
+
+
+def _encontrar_eixo_db(codigo, nome_oficial, eixos_lista):
+    """Encontra o Eixo correspondente no banco por nome normalizado ou código ('Eixo XX')."""
+    from apps.conteudo.formatting import normalizar_busca
+
+    alvo_nome = normalizar_busca(nome_oficial)
+    alvo_cod = normalizar_busca(f'Eixo {codigo}')
+    for e in eixos_lista:
+        if normalizar_busca(e.nome) == alvo_nome:
+            return e
+    for e in eixos_lista:
+        desc_norm = normalizar_busca(e.descricao or '')
+        nome_norm = normalizar_busca(e.nome or '')
+        if alvo_cod in desc_norm or alvo_cod in nome_norm or alvo_nome in nome_norm:
+            return e
+    return None
 
 
 def _carregar_dados_home():
@@ -269,17 +334,12 @@ def _carregar_dados_home():
         .order_by('-data', '-criado_em')[:3]
     )
 
-    # 5. Galeria editorial + imagens reais para Hero e Apresentação Institucional
-    fotos_reais = list(
-        Foto.objects.filter(aprovada=True)
-        .exclude(imagem='')
-        .select_related('album')
-        .order_by('-enviado_em')[:4]
-    )
+    # 5. Galeria editorial + imagens reais horizontais para Hero e Apresentação Institucional
+    fotos_reais = _selecionar_fotos_carrossel(limite=4)
     carrossel = [
         {
             'url': f.imagem.url,
-            'legenda': f.nome_original or (f.album.nome if f.album else 'Registro do projeto'),
+            'legenda': f.album.nome if f.album else (f.nome_original or 'Registro do projeto'),
             'album': f.album.nome if f.album else '',
             'estatico': False,
         }
@@ -289,19 +349,18 @@ def _carregar_dados_home():
         for caminho, legenda in CARROSSEL_PADRAO[: 4 - len(carrossel)]:
             carrossel.append({'url': caminho, 'legenda': legenda, 'album': '', 'estatico': True})
 
-    hero_foto = carrossel[0] if carrossel else {'url': 'img/carrossel_1.webp', 'legenda': 'Reunião das Bolsistas', 'estatico': True}
-    sobre_foto = carrossel[2] if len(carrossel) > 2 else {'url': 'img/carrossel_3.webp', 'legenda': 'Segunda Entrega dos Certificados', 'estatico': True}
+    hero_foto = carrossel[0] if carrossel else {'url': 'img/carrossel_1.webp', 'legenda': 'Certificações do Projeto', 'estatico': True}
+    sobre_foto = carrossel[2] if len(carrossel) > 2 else {'url': 'img/carrossel_3.webp', 'legenda': 'Letramento Digital', 'estatico': True}
 
     # 6. Os 7 Eixos ligados aos IDs reais e contagem de participantes no banco
-    eixos_db = {
-        e.nome.lower(): e
-        for e in Eixo.objects.annotate(
-            total_alunas=Count('alunaperfil', filter=Q(alunaperfil__is_aprovada=True))
+    eixos_lista = list(
+        Eixo.objects.annotate(
+            total_alunas=Count('alunaperfil', filter=Q(alunaperfil__is_aprovada=True, alunaperfil__usuario__is_active=True))
         )
-    }
+    )
     eixos_cards = []
     for eid, enome, efrase, eicone in EIXOS_INFO:
-        eixo_obj = eixos_db.get(enome.lower())
+        eixo_obj = _encontrar_eixo_db(eid, enome, eixos_lista)
         eixos_cards.append({
             'codigo': eid,
             'nome': enome,
@@ -408,15 +467,14 @@ def sobre_view(request):
         })
 
     # 2. Os 7 eixos temáticos com descrições completas e vínculo aos IDs reais do banco
-    eixos_db = {
-        e.nome.lower(): e
-        for e in Eixo.objects.annotate(
-            total_alunas=Count('alunaperfil', filter=Q(alunaperfil__is_aprovada=True))
+    eixos_lista = list(
+        Eixo.objects.annotate(
+            total_alunas=Count('alunaperfil', filter=Q(alunaperfil__is_aprovada=True, alunaperfil__usuario__is_active=True))
         )
-    }
+    )
     eixos_sobre = []
     for eid, enome, efrase, eicone in EIXOS_INFO:
-        eixo_obj = eixos_db.get(enome.lower())
+        eixo_obj = _encontrar_eixo_db(eid, enome, eixos_lista)
         det = EIXOS_SOBRE_DETALHES.get(eid, {})
         eixos_sobre.append({
             'codigo': eid,
@@ -456,18 +514,12 @@ def sobre_view(request):
             'total': len(itens),
         })
 
-    # 4. Carrossel de fotos principais (aprovadas + fallback institucional)
-    from apps.galeria.models import Foto
-    fotos_reais = list(
-        Foto.objects.filter(aprovada=True)
-        .exclude(imagem='')
-        .select_related('album')
-        .order_by('-enviado_em')[:4]
-    )
+    # 4. Carrossel de fotos principais (horizontais aprovadas + fallback institucional)
+    fotos_reais = _selecionar_fotos_carrossel(limite=4)
     carrossel = [
         {
             'url': f.imagem.url,
-            'legenda': f.nome_original or (f.album.nome if f.album else 'Registro do projeto'),
+            'legenda': f.album.nome if f.album else (f.nome_original or 'Registro do projeto'),
             'estatico': False,
         }
         for f in fotos_reais
@@ -636,6 +688,7 @@ def cadastro_view(request):
                 'dados': dados,
                 'eixos_info': EIXOS_INFO,
                 'hoje_iso': hoje_iso,
+                'ano_atual': hoje.year,
                 'passo_inicial': passo_erro or 1,
             },
         )
@@ -650,6 +703,12 @@ def cadastro_view(request):
         cidade = ' '.join(request.POST.get('cidade', '').split())
         escola = ' '.join(request.POST.get('escola', '').split())
         tipo_participacao = request.POST.get('tipo_participacao', '').strip()
+        ano_ingresso_raw = request.POST.get('ano_ingresso', '').strip()
+        ano_ingresso_val = hoje.year
+        if ano_ingresso_raw.isdigit():
+            ano_int = int(ano_ingresso_raw)
+            if 2025 <= ano_int <= 2035:
+                ano_ingresso_val = ano_int
 
         # Preserva a ordem exata de prioridade (principal -> secundário) sem duplicatas
         ordem_raw = [x.strip() for x in request.POST.get('eixos_ordem', '').split(',') if x.strip()]
@@ -672,6 +731,7 @@ def cadastro_view(request):
             'cidade': cidade,
             'escola': escola,
             'tipo_participacao': tipo_participacao,
+            'ano_ingresso': ano_ingresso_val,
             'eixos': eixos_selecionados,
             'eixos_ordem': ','.join(eixos_selecionados),
             'email': email,
@@ -752,7 +812,7 @@ def cadastro_view(request):
                     cidade=cidade,
                     escola=escola,
                     tipo_participacao=tipo_participacao,
-                    ano_ingresso=hoje.year,
+                    ano_ingresso=ano_ingresso_val,
                     is_aprovada=False,
                     aceite_lgpd_em=agora if aceite_lgpd else None,
                     aceite_responsavel_em=agora if (eh_menor and aceite_responsavel) else None,
@@ -779,7 +839,7 @@ def cadastro_view(request):
     return render(
         request,
         'auth/cadastro.html',
-        {'dados': {}, 'eixos_info': EIXOS_INFO, 'hoje_iso': hoje_iso, 'passo_inicial': 1},
+        {'dados': {}, 'eixos_info': EIXOS_INFO, 'hoje_iso': hoje_iso, 'ano_atual': hoje.year, 'passo_inicial': 1},
     )
 
 
@@ -1771,8 +1831,26 @@ def historico_view(request):
     )
     if tipo in ('bolsista', 'cursista'):
         qs = qs.filter(tipo_participacao=tipo)
-    if eixo.isdigit():
-        qs = qs.filter(eixos__id=int(eixo))
+
+    eixos_todos = list(Eixo.objects.order_by('descricao', 'id'))
+    eixo_ativo_nome = ''
+    if eixo:
+        if eixo.startswith('c') and eixo[1:] in EIXOS_OFICIAIS:
+            cod = eixo[1:]
+            nome_of = EIXOS_OFICIAIS[cod][0]
+            eixo_obj = _encontrar_eixo_db(cod, nome_of, eixos_todos)
+            eixo_ativo_nome = eixo_obj.nome if eixo_obj else nome_of
+            if eixo_obj:
+                eixo = str(eixo_obj.id)
+                qs = qs.filter(eixos__id=eixo_obj.id)
+            else:
+                qs = qs.none()
+        elif eixo.isdigit():
+            eixo_id_int = int(eixo)
+            eixo_obj = next((e for e in eixos_todos if e.id == eixo_id_int), None)
+            if eixo_obj:
+                eixo_ativo_nome = eixo_obj.nome
+            qs = qs.filter(eixos__id=eixo_id_int)
 
     # Ordenação estável (sem rankings de atividades/relatos)
     if ordem == 'nome_desc':
@@ -1852,9 +1930,10 @@ def historico_view(request):
         'perfis': page.object_list,
         'page': page,
         'total_resultados': total_resultados,
-        'eixos': Eixo.objects.order_by('descricao', 'id'),
+        'eixos': eixos_todos,
         'tipo': tipo,
         'eixo': eixo,
+        'eixo_ativo_nome': eixo_ativo_nome,
         'busca': busca,
         'ordem': ordem,
         'modo': modo,

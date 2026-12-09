@@ -64,7 +64,7 @@
           <input type="hidden" name="perfil_id" value="{{ perfil.id }}">
           <input type="hidden" name="acao" value="aprovar">
           <button type="submit" class="p-btn p-btn-primary p-btn-sm">
-            <i class="ti ti-check" aria-hidden="true"></i> Aprovar cadastro
+Aprovar cadastro
           </button>
         </form>
 
@@ -74,7 +74,7 @@
           data-recusar-perfil-id="{{ perfil.id }}"
           data-recusar-nome="{{ perfil.usuario.get_full_name|default:perfil.usuario.username }}"
         >
-          <i class="ti ti-x" aria-hidden="true"></i> Recusar
+Recusar
         </button>
       </div>
     </article>
@@ -105,7 +105,7 @@
       <div style="display:flex;justify-content:flex-end;gap:10px;">
         <button type="button" id="btnCancelarRecusarCad" class="p-btn p-btn-outline p-btn-sm">Cancelar</button>
         <button type="submit" class="p-btn p-btn-primary p-btn-sm">
-          <i class="ti ti-x" aria-hidden="true"></i> Confirmar recusa
+Confirmar recusa
         </button>
       </div>
     </form>

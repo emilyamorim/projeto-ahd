@@ -115,7 +115,7 @@
               class="noticias-btn-limpar"
               {% if not filtros_ativos and ordem_atual == 'recentes' %}hidden{% endif %}
             >
-              <i class="ti ti-filter-off" aria-hidden="true"></i> Limpar filtros
+Limpar filtros
             </button>
           </div>
         </div>
@@ -139,7 +139,7 @@
       <h3>Não foi possível carregar as notícias</h3>
       <p>Verifique sua conexão com a internet e tente novamente.</p>
       <button type="button" class="btn-estado-acao" id="noticiasRetryBtn">
-        <i class="ti ti-refresh" aria-hidden="true"></i> Tentar novamente
+Tentar novamente
       </button>
     </div>
 
@@ -185,7 +185,7 @@
           id="btnCarregarMais"
           data-next-page="{% if page.has_next %}{{ page.next_page_number }}{% endif %}"
         >
-          <i class="ti ti-plus" aria-hidden="true"></i>
+
           <span>Carregar mais notícias</span>
         </button>
       </div>
@@ -210,7 +210,7 @@
         id="noticiasEmptyClearBtn"
         {% if not filtros_ativos %}hidden{% endif %}
       >
-        <i class="ti ti-filter-off" aria-hidden="true"></i> Ver todas as notícias
+Ver todas as notícias
       </button>
     </div>
 

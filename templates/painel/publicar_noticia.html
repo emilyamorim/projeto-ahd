@@ -260,43 +260,80 @@
   }
 
   .btn-submit {
-    padding: 11px 22px;
-    background: var(--rosa, #981869);
-    color: white;
+    min-height: 44px;
+    padding: 10px 26px;
+    background: linear-gradient(135deg, #951568 0%, #B21C7C 100%);
+    color: #FFFFFF;
     border: none;
-    border-radius: 8px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(149, 21, 104, 0.22);
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease;
+  }
+  .btn-submit:hover {
+    background: linear-gradient(135deg, #741052 0%, #951568 100%);
+    box-shadow: 0 10px 22px rgba(149, 21, 104, 0.30);
+    transform: translateY(-1px);
+  }
+
+  .btn-draft {
+    min-height: 44px;
+    padding: 10px 22px;
+    background: #FFFFFF;
+    color: #281B40;
+    border: 1px solid rgba(40, 27, 64, 0.16);
+    border-radius: 999px;
+    font-family: inherit;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    transition: 0.2s;
-  }
-  .btn-submit:hover {
-    background: #7a1354;
-  }
-
-  .btn-draft {
-    padding: 11px 18px;
-    background: white;
-    color: #444;
-    border: 1px solid #d4d4d8;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
     text-decoration: none;
-    transition: 0.2s;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
   }
   .btn-draft:hover {
-    background: #f5f5f7;
-    color: #222;
+    background: #FAF0F6;
+    border-color: rgba(149, 21, 104, 0.30);
+    color: #951568;
+  }
+
+  input[type="file"].form-input-clean,
+  .noticia-file-input {
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #FAF9FC;
+    border: 1.5px solid rgba(40, 27, 64, 0.14);
+    font-size: 13.5px;
+    color: #52525B;
+    cursor: pointer;
+  }
+  input[type="file"]::file-selector-button,
+  input[type="file"]::-webkit-file-upload-button {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #951568;
+    background: #FAF0F6;
+    border: 1px solid rgba(149, 21, 104, 0.24);
+    border-radius: 999px;
+    padding: 7px 16px;
+    margin-right: 12px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+  input[type="file"]::file-selector-button:hover,
+  input[type="file"]::-webkit-file-upload-button:hover {
+    background: #951568;
+    border-color: #951568;
+    color: #FFFFFF;
   }
 
   /* Lista de notícias publicadas */
@@ -635,7 +672,7 @@
   </div>
 
   <a href="{% url 'noticias' %}" target="_blank" rel="noopener noreferrer" class="p-btn p-btn-outline">
-    <i class="ti ti-external-link" aria-hidden="true"></i> Ver portal de notícias
+Ver portal de notícias
   </a>
 </header>
 
@@ -651,7 +688,7 @@
       <h3 class="painel-card-title"><i class="ti ti-pencil-plus" aria-hidden="true"></i> {% if noticia_edit %}Editar notícia{% else %}Nova notícia{% endif %}</h3>
       {% if noticia_edit %}
         <a href="{% url 'publicar_noticia' %}" class="p-btn p-btn-outline p-btn-sm">
-          <i class="ti ti-x" aria-hidden="true"></i> Cancelar edição
+Cancelar edição
         </a>
       {% endif %}
     </div>
@@ -747,25 +784,25 @@
       <div class="rich-editor">
         <div class="editor-toolbar">
           <button type="button" class="toolbar-btn" id="btnAddH2" title="Inserir subtítulo (H2)">
-            <i class="ti ti-h-2"></i> Subtítulo
+Subtítulo
           </button>
           <button type="button" class="toolbar-btn" id="btnAddBold" title="Negrito">
-            <i class="ti ti-bold"></i> Negrito
+Negrito
           </button>
           <button type="button" class="toolbar-btn" id="btnAddItalic" title="Itálico">
-            <i class="ti ti-italic"></i> Itálico
+Itálico
           </button>
           <button type="button" class="toolbar-btn" id="btnAddBullet" title="Adicionar item com marcador">
-            <i class="ti ti-list"></i> Marcador
+Marcador
           </button>
           <button type="button" class="toolbar-btn" id="btnAddNumber" title="Adicionar item numerado">
-            <i class="ti ti-list-numbers"></i> Lista
+Lista
           </button>
           <button type="button" class="toolbar-btn" id="btnAddQuote" title="Inserir bloco de citação">
-            <i class="ti ti-quote"></i> Citação
+Citação
           </button>
           <button type="button" class="toolbar-btn" id="btnAddLink" title="Inserir link">
-            <i class="ti ti-link"></i> Link
+Link
           </button>
           <span class="editor-counter" id="conteudoCounter">0 caracteres</span>
         </div>
@@ -841,11 +878,11 @@
       <span class="draft-status" id="draftStatus"><i class="ti ti-check"></i> <span></span></span>
       {% if not noticia_edit %}
         <button type="button" class="btn-draft" id="btnSalvarRascunho">
-          <i class="ti ti-device-floppy"></i> Salvar rascunho
+Salvar rascunho
         </button>
       {% endif %}
       <button type="submit" class="btn-submit" id="btnPublicarNoticia">
-        <i class="ti ti-send"></i> {% if noticia_edit %}Salvar alterações{% else %}Publicar notícia{% endif %}
+{% if noticia_edit %}Salvar alterações{% else %}Publicar notícia{% endif %}
       </button>
     </div>
   </div>
@@ -877,7 +914,7 @@
   <div class="panel-header">
     <h3 class="painel-card-title"><i class="ti ti-tags" aria-hidden="true"></i> Categorias de notícias</h3>
     <button type="button" class="p-btn p-btn-primary p-btn-sm" id="btnNovaCategoria">
-      <i class="ti ti-plus" aria-hidden="true"></i> Nova categoria
+Nova categoria
     </button>
   </div>
 
@@ -990,7 +1027,7 @@
              style="margin-bottom: 18px;">
       <div class="noticia-modal-footer">
         <button type="button" class="btn-draft" id="btnCancelarCat">Cancelar</button>
-        <button type="submit" class="btn-submit"><i class="ti ti-check"></i> Salvar</button>
+        <button type="submit" class="btn-submit">Salvar</button>
       </div>
     </form>
   </div>
@@ -1005,7 +1042,7 @@
       {% csrf_token %}
       <div class="noticia-modal-footer">
         <button type="button" class="btn-draft" id="btnCancelarDelCat">Cancelar</button>
-        <button type="submit" class="btn-submit"><i class="ti ti-trash"></i> Excluir</button>
+        <button type="submit" class="btn-submit">Excluir</button>
       </div>
     </form>
   </div>
@@ -1020,7 +1057,7 @@
       {% csrf_token %}
       <div class="noticia-modal-footer">
         <button type="button" class="btn-draft" id="btnCancelarDelNoticia">Cancelar</button>
-        <button type="submit" class="btn-submit" id="btnConfirmarDelNoticia"><i class="ti ti-trash"></i> Excluir</button>
+        <button type="submit" class="btn-submit" id="btnConfirmarDelNoticia">Excluir</button>
       </div>
     </form>
   </div>

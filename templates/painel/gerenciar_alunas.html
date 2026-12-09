@@ -217,7 +217,7 @@
           rel="noopener noreferrer"
           class="p-btn p-btn-outline p-btn-sm"
         >
-          <i class="ti ti-external-link" aria-hidden="true"></i> Perfil
+Perfil
         </a>
         <button
           type="button"
@@ -225,7 +225,7 @@
           data-add-ativ-url="{% url 'adicionar_atividade_aluna_painel' aluna.usuario.pk %}"
           data-add-ativ-nome="{{ aluna.usuario.get_full_name|default:aluna.usuario.username }}"
         >
-          <i class="ti ti-plus" aria-hidden="true"></i> Atividade
+Atividade
         </button>
         <button
           type="button"
@@ -239,7 +239,7 @@
           data-edit-ativa="{% if aluna.usuario.is_active %}1{% else %}0{% endif %}"
           data-edit-eixos="{% for e in aluna.eixos.all %}{{ e.id }}{% if not forloop.last %},{% endif %}{% endfor %}"
         >
-          <i class="ti ti-pencil" aria-hidden="true"></i> Editar
+Editar
         </button>
         <button
           type="button"
@@ -247,7 +247,7 @@
           data-del-perfil-id="{{ aluna.id }}"
           data-del-nome="{{ aluna.usuario.get_full_name|default:aluna.usuario.username }}"
         >
-          <i class="ti ti-trash" aria-hidden="true"></i> Excluir
+Excluir
         </button>
       </div>
     </article>
@@ -343,7 +343,7 @@
 
       <div class="aluna-modal-footer">
         <button type="button" class="p-btn p-btn-outline p-btn-sm" id="btnCancelarEditAluna">Cancelar</button>
-        <button type="submit" class="p-btn p-btn-primary p-btn-sm"><i class="ti ti-check" aria-hidden="true"></i> Salvar alterações</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm">Salvar alterações</button>
       </div>
     </form>
   </div>
@@ -385,7 +385,7 @@
       </div>
       <div class="aluna-modal-footer">
         <button type="button" class="p-btn p-btn-outline p-btn-sm" id="btnCancelarAddAtiv">Cancelar</button>
-        <button type="submit" class="p-btn p-btn-primary p-btn-sm"><i class="ti ti-plus" aria-hidden="true"></i> Registrar atividade</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm">Registrar atividade</button>
       </div>
     </form>
   </div>
@@ -409,7 +409,7 @@
       <input type="hidden" name="perfil_id" id="inputDelPerfilId" value="">
       <div class="aluna-modal-footer">
         <button type="button" class="p-btn p-btn-outline p-btn-sm" id="btnCancelarDelAluna">Cancelar</button>
-        <button type="submit" class="p-btn p-btn-primary p-btn-sm"><i class="ti ti-trash" aria-hidden="true"></i> Confirmar exclusão</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm">Confirmar exclusão</button>
       </div>
     </form>
   </div>

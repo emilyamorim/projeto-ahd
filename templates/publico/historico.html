@@ -9,7 +9,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=5">
-<link rel="stylesheet" href="{% static 'css/alunas.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/alunas.css' %}?v=2">
 {% endblock %}
 
 {% block content %}
@@ -41,7 +41,7 @@
   </header>
 
   <!-- 2. ESTAÇÃO DE PESQUISA, FILTROS, ORDENAÇÃO E VISUALIZAÇÃO -->
-  <section class="alunas-controls-wrap" aria-label="Pesquisa e filtros de alunas">
+  <section class="alunas-controls-wrap" id="participantes" aria-label="Pesquisa e filtros de alunas">
     <div class="alunas-shell">
       <form method="get" action="{% url 'historico' %}" class="alunas-controls-card" id="alunasFilterForm">
         <input type="hidden" name="tipo" id="alunasTipoInput" value="{{ tipo }}">
@@ -101,7 +101,7 @@
             </span>
 
             <button type="button" id="alunasClearAll" class="noticias-btn-limpar" {% if not filtros_ativos %}hidden{% endif %}>
-              <i class="ti ti-filter-off" aria-hidden="true"></i> Limpar filtros
+Limpar filtros
             </button>
 
             <div class="alunas-view-toggle" role="group" aria-label="Modo de visualização">
@@ -121,6 +121,17 @@
   <!-- 3. LISTAGEM DE PARTICIPANTES -->
   <div class="alunas-shell alunas-content-area">
 
+    <!-- Destaque do eixo filtrado -->
+    <div id="alunasEixoBanner" class="alunas-eixo-banner" {% if not eixo_ativo_nome %}hidden{% endif %} role="status">
+      <div class="alunas-eixo-banner-text">
+        <i class="ti ti-filter" aria-hidden="true"></i>
+        <span>Mostrando apenas participantes do eixo: <strong id="alunasEixoBannerNome">{{ eixo_ativo_nome }}</strong></span>
+      </div>
+      <button type="button" id="alunasEixoBannerClear" class="alunas-eixo-banner-clear">
+        Ver todas as alunas
+      </button>
+    </div>
+
     <!-- Skeleton -->
     <div id="alunasSkeleton" class="noticias-skeleton-grid" hidden aria-hidden="true">
       <div class="noticia-skeleton-card"><div class="sk-body"><div class="sk-line w-40"></div><div class="sk-line w-90"></div><div class="sk-line w-75"></div></div></div>
@@ -134,7 +145,7 @@
       <h3>Não foi possível carregar as participantes</h3>
       <p>Verifique sua conexão e tente novamente.</p>
       <button type="button" class="btn-estado-acao" id="alunasRetryBtn">
-        <i class="ti ti-refresh" aria-hidden="true"></i> Tentar novamente
+Tentar novamente
       </button>
     </div>
 
@@ -157,7 +168,7 @@
         id="btnCarregarMaisAlunas"
         data-next-page="{% if page.has_next %}{{ page.next_page_number }}{% endif %}"
       >
-        <i class="ti ti-plus" aria-hidden="true"></i>
+
         <span>Carregar mais alunas</span>
       </button>
     </div>
@@ -168,7 +179,7 @@
       <h3 id="alunasEmptyTitle">Nenhuma aluna encontrada</h3>
       <p id="alunasEmptyText">Tente utilizar outro nome ou alterar os filtros selecionados.</p>
       <button type="button" class="btn-estado-acao" id="alunasEmptyClearBtn" {% if not filtros_ativos %}hidden{% endif %}>
-        <i class="ti ti-filter-off" aria-hidden="true"></i> Limpar filtros
+Limpar filtros
       </button>
     </div>
 
@@ -177,5 +188,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/historico.js' %}?v=3" defer></script>
+<script src="{% static 'js/historico.js' %}?v=4" defer></script>
 {% endblock %}

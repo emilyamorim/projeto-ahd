@@ -6,7 +6,7 @@
 
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=20">
-  <link rel="stylesheet" href="{% static 'css/area_aluna.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/area_aluna.css' %}?v=7">
   {% block extra_aluna_css %}{% endblock %}
 {% endblock %}
 
@@ -152,7 +152,7 @@
               </div>
               {% if prog.proximo_rota %}
               <a href="{% url prog.proximo_rota %}" class="aluna-prog-link">
-                <i class="ti ti-arrow-right" aria-hidden="true"></i> {{ prog.proximo_rotulo }}
+                {{ prog.proximo_rotulo }}
               </a>
               {% endif %}
             </div>
@@ -161,17 +161,14 @@
 
             <div class="aluna-metrics-grid aluna-metrics-grid--3">
               <a href="{% url 'meus_relatos' %}" class="aluna-metric-box">
-                <i class="ti ti-message-circle aluna-metric-icon aluna-metric-icon--azul" aria-hidden="true"></i>
                 <div class="aluna-metric-val aluna-metric-val--azul">{{ user.relatos.count }}</div>
                 <div class="aluna-metric-lbl">Relatos</div>
               </a>
               <a href="{% url 'minhas_atividades' %}" class="aluna-metric-box">
-                <i class="ti ti-certificate aluna-metric-icon" aria-hidden="true"></i>
                 <div class="aluna-metric-val">{{ user.atividades.count }}</div>
                 <div class="aluna-metric-lbl">Atividades</div>
               </a>
               <a href="{% url 'minhas_fotos' %}" class="aluna-metric-box">
-                <i class="ti ti-photo aluna-metric-icon" aria-hidden="true"></i>
                 <div class="aluna-metric-val">{{ user.fotos.count }}</div>
                 <div class="aluna-metric-lbl">Fotos</div>
               </a>

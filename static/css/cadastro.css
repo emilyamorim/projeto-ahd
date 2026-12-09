@@ -35,9 +35,9 @@
     var(--c-bg);
   min-height: calc(100vh - 150px);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding: 36px 24px 64px;
+  padding: 32px 24px 48px;
 }
 
 .cad-page *,
@@ -82,24 +82,24 @@
 }
 
 .cad-aside--clean {
-  padding: 46px 36px;
+  padding: 44px 34px;
 }
 
-.cad-aside--clean::before,
-.cad-aside--clean::after {
-  display: none;
+.cad-aside-hero {
+  margin: auto 0;
+  padding: 12px 0 24px;
 }
 
 .cad-aside-logo {
   width: 144px;
   height: auto;
   display: block;
-  margin-bottom: 34px;
+  margin-bottom: 28px;
 }
 
 .cad-aside-meta {
-  margin: auto 0 0;
-  padding-top: 24px;
+  margin: 0;
+  padding-top: 20px;
   font-size: 13.5px;
   font-weight: 600;
   color: rgba(243, 217, 233, 0.9);
@@ -726,9 +726,9 @@
 .cad-eixo-card {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
-  padding: 14px;
+  padding: 12px 14px;
   border-radius: 14px;
   border: 1.5px solid var(--c-border);
   background: #FFFFFF;
@@ -1148,8 +1148,8 @@
 }
 
 .cad-check-box--minor {
-  background: var(--c-warn-bg);
-  border-color: rgba(181, 71, 8, 0.25);
+  background: var(--c-azul-soft);
+  border-color: rgba(50, 101, 150, 0.28);
 }
 
 .cad-minor-tag {
@@ -1158,7 +1158,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--c-warn);
+  color: var(--c-azul);
   margin-bottom: 4px;
 }
 

@@ -103,7 +103,7 @@ class HomePageTests(TestCase):
         resp_anon = self.client.get(reverse('home'))
         html_anon = resp_anon.content.decode('utf-8')
         self.assertIn('home-bolsistas-grid--few', html_anon)
-        self.assertIn('Quero participar', html_anon)
+        self.assertIn('Cadastro de alunas', html_anon)
 
         self.client.force_login(aluna1)
         resp_auth = self.client.get(reverse('home'))

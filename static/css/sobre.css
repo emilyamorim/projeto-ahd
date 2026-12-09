@@ -1071,16 +1071,40 @@
 .sobre-perfil-link-sm {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: var(--s-magenta-soft);
+  border: 1px solid rgba(149, 21, 104, 0.22);
   font-size: 13.5px;
   font-weight: 700;
   color: var(--s-magenta);
   text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
 }
 
 .sobre-perfil-link:hover,
 .sobre-perfil-link-sm:hover {
-  text-decoration: underline;
+  background: var(--s-magenta);
+  border-color: var(--s-magenta);
+  color: #FFFFFF;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+/* Seção de professores coordenadores e colaboradores (sem caixa externa) */
+.sobre-docentes-section {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.sobre-docentes-header {
+  margin-bottom: 22px;
+}
+
+.sobre-docentes-header .sobre-sub-title {
+  margin-bottom: 0;
 }
 
 /* Grid professores centralizada (3 + 2 equilibrados sem buraco à direita) */
@@ -1088,59 +1112,65 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 20px;
+  gap: 22px;
 }
 
 .sobre-time-card {
-  flex: 1 1 280px;
-  max-width: 364px;
+  flex: 1 1 260px;
+  max-width: 340px;
   background: var(--s-surface);
-  border: 1px solid var(--s-border);
-  border-radius: var(--s-radius);
-  padding: 26px 22px;
+  border: 1px solid rgba(40, 27, 64, 0.08);
+  border-radius: 22px;
+  padding: 30px 24px 26px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 6px 22px rgba(40, 27, 64, 0.05);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .sobre-time-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(149, 21, 104, 0.25);
+  transform: translateY(-4px);
+  border-color: rgba(149, 21, 104, 0.28);
+  box-shadow: 0 14px 32px rgba(149, 21, 104, 0.10);
 }
 
 .sobre-time-avatar {
-  width: 76px;
-  height: 76px;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--s-azul-soft);
+  background: linear-gradient(135deg, #E8F1FA 0%, #D8E8F7 100%);
   color: var(--s-azul);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 14px rgba(50, 101, 150, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 23px;
+  font-size: 24px;
   font-weight: 700;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .sobre-time-card:nth-child(even) .sobre-time-avatar {
-  background: var(--s-magenta-soft);
+  background: linear-gradient(135deg, #FCECF6 0%, #F5D9EB 100%);
   color: var(--s-magenta);
+  box-shadow: 0 4px 14px rgba(149, 21, 104, 0.16);
 }
 
 .sobre-time-name {
-  font-size: 16.5px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--s-text);
-  margin: 0 0 4px;
+  margin: 0 0 6px;
 }
 
 .sobre-time-role {
-  font-size: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--s-muted);
-  margin: 0 0 14px;
+  margin: 0 0 18px;
 }
 
 .sobre-time-footer {
@@ -1896,5 +1926,97 @@
   .sobre-time-card,
   .sobre-cta-btn-primary {
     transition: none;
+  }
+}
+
+/* ------------------------------------------------------------
+   Convite de Parcerias e Contato (Aba Projeto)
+   ------------------------------------------------------------ */
+.sobre-contato-cta {
+  margin-top: 32px;
+  padding: 36px 40px;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #8B1461 0%, #441855 52%, #281B40 80%, #23466E 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+  box-shadow: 0 12px 32px rgba(40, 27, 64, 0.14);
+}
+
+.sobre-contato-copy {
+  flex: 1 1 460px;
+  min-width: 0;
+}
+
+.sobre-contato-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #F8CBE6;
+  margin-bottom: 10px;
+}
+
+.sobre-contato-copy h2 {
+  font-family: var(--fonte-titulo, 'Share', sans-serif);
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  line-height: 1.18;
+  margin: 0 0 10px;
+  color: #FFFFFF;
+}
+
+.sobre-contato-copy p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.90);
+  max-width: 640px;
+}
+
+.sobre-contato-email {
+  margin-top: 12px !important;
+  font-size: 14px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  word-break: break-word;
+}
+
+.sobre-contato-actions {
+  flex-shrink: 0;
+}
+
+.sobre-contato-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #951568;
+  font-size: 15.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(18, 10, 32, 0.24);
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.sobre-contato-btn:hover {
+  background: #FDF2F8;
+  color: #70104E;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(18, 10, 32, 0.30);
+}
+
+@media (max-width: 639px) {
+  .sobre-contato-cta {
+    padding: 28px 22px;
+  }
+  .sobre-contato-actions,
+  .sobre-contato-btn {
+    width: 100%;
   }
 }

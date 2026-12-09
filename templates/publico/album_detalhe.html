@@ -6,7 +6,7 @@
 {% block extra_head %}<meta name="robots" content="noindex, follow">{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/fotos.css' %}?v=4">
 {% endblock %}
 
@@ -14,14 +14,12 @@
 <div class="galeria-page">
   <div class="galeria-shell" style="padding-top: 24px; padding-bottom: 80px;">
 
-    <!-- Breadcrumb -->
-    <nav class="artigo-breadcrumb" aria-label="Caminho de navegação">
-      <a href="{% url 'home' %}">Início</a>
-      <span class="crumb-sep" aria-hidden="true">/</span>
-      <a href="{{ voltar_url }}">Fotos</a>
-      <span class="crumb-sep" aria-hidden="true">/</span>
-      <span class="crumb-current" aria-current="page">{{ album.nome }}</span>
-    </nav>
+    <!-- Botão de retorno preservando filtros -->
+    <div class="artigo-top-bar">
+      <a href="{{ voltar_url }}" class="artigo-back-btn">
+Voltar para Fotos
+      </a>
+    </div>
 
     <!-- Cabeçalho editorial do álbum -->
     <header class="album-detail-header">
@@ -36,11 +34,11 @@
 
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <button type="button" class="share-btn share-btn--copy" data-copy-album="{{ url_absoluta }}">
-          <i class="ti ti-link" aria-hidden="true"></i>
+
           <span>Copiar link</span>
         </button>
         <a href="{{ voltar_url }}" class="btn-voltar-noticias">
-          <i class="ti ti-arrow-left" aria-hidden="true"></i> Voltar à galeria
+Voltar à galeria
         </a>
       </div>
     </header>
@@ -61,8 +59,8 @@
                  loading="{% if forloop.counter <= 3 %}eager{% else %}lazy{% endif %}"
                  decoding="async"
                  onerror="this.style.display='none'; this.nextElementSibling.hidden=false;">
-            <span class="foto-broken-fallback" hidden aria-hidden="true"><i class="ti ti-photo-off"></i><span>Imagem indisponível</span></span>
-            <span class="foto-tile-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+            <span class="foto-broken-fallback" hidden aria-hidden="true"><span>Imagem indisponível</span></span>
+            <span class="foto-tile-zoom" aria-hidden="true"></span>
           </button>
           <figcaption>
             <span class="foto-tile-title">{{ foto.nome_original|default:album.nome }}</span>

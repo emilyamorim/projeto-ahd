@@ -40,15 +40,9 @@
       </div>
 
       <div class="sobre-eixo-footer">
-        {% if eixo.id %}
-        <a href="{% url 'historico' %}?eixo={{ eixo.id }}" class="sobre-eixo-link">
-          Ver participantes deste eixo <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        <a href="{% if eixo.id %}{% url 'historico' %}?eixo={{ eixo.id }}#participantes{% else %}{% url 'historico' %}?eixo=c{{ eixo.codigo }}#participantes{% endif %}" class="sobre-eixo-link">
+          Ver participantes deste eixo
         </a>
-        {% else %}
-        <a href="{% url 'historico' %}" class="sobre-eixo-link">
-          Conhecer participantes <i class="ti ti-arrow-right" aria-hidden="true"></i>
-        </a>
-        {% endif %}
       </div>
     </article>
     {% endfor %}

@@ -355,10 +355,10 @@
 /* Progresso acolhedor + Indicadores clicáveis */
 .aluna-prog-box {
   margin-bottom: 14px;
-  padding: 14px 15px;
-  border-radius: 13px;
-  background: var(--a-magenta-soft);
-  border: 1px solid rgba(149, 21, 104, 0.2);
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #FAF8FC;
+  border: 1px solid rgba(40, 27, 64, 0.08);
 }
 
 .aluna-prog-top {
@@ -367,42 +367,53 @@
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--a-roxo);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .aluna-prog-top strong {
+  font-size: 12px;
+  font-weight: 700;
   color: var(--a-magenta);
+  background: #F5E0EE;
+  padding: 2px 9px;
+  border-radius: 999px;
 }
 
 .aluna-prog-bar {
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
-  background: rgba(149, 21, 104, 0.2);
+  background: #EAE4F1;
   overflow: hidden;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .aluna-prog-fill {
   height: 100%;
-  background: linear-gradient(90deg, #951568 0%, #B81F82 100%);
+  background: linear-gradient(90deg, #951568 0%, #326596 100%);
   border-radius: 999px;
+  transition: width 260ms ease;
 }
 
 .aluna-prog-link {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--a-azul-deep);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--a-magenta);
+  background: #FFFFFF;
+  border: 1px solid rgba(149, 21, 104, 0.22);
+  padding: 5px 14px;
+  border-radius: 999px;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
 .aluna-prog-link:hover {
-  color: var(--a-magenta);
-  text-decoration: underline;
+  background: var(--a-magenta);
+  border-color: var(--a-magenta);
+  color: #FFFFFF;
 }
 
 .aluna-metrics-grid {

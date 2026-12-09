@@ -20,7 +20,7 @@
   </div>
 
   <a href="{% url 'publicar_noticia' %}" class="p-btn p-btn-primary">
-    <i class="ti ti-plus" aria-hidden="true"></i> Nova notícia
+Nova notícia
   </a>
 </header>
 
@@ -161,7 +161,7 @@
       <i class="ti ti-user-plus" aria-hidden="true"></i> Cadastros aguardando aprovação
     </h2>
     <a href="{% url 'aprovar_cadastros' %}" class="p-btn p-btn-outline p-btn-sm">
-      Ver fila completa <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      Ver fila completa
     </a>
   </div>
 
@@ -190,7 +190,7 @@
           <input type="hidden" name="perfil_id" value="{{ pendente.id }}">
           <input type="hidden" name="acao" value="aprovar">
           <button type="submit" class="p-btn p-btn-primary p-btn-sm">
-            <i class="ti ti-check" aria-hidden="true"></i> Aprovar
+Aprovar
           </button>
         </form>
         <a href="{% url 'aprovar_cadastros' %}" class="p-btn p-btn-outline p-btn-sm">Analisar</a>
@@ -208,7 +208,7 @@
       <i class="ti ti-users" aria-hidden="true"></i> Participantes cadastradas recentemente
     </h2>
     <a href="{% url 'gerenciar_alunas' %}" class="p-btn p-btn-outline p-btn-sm">
-      Gerenciar todas <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      Gerenciar todas
     </a>
   </div>
 
@@ -250,7 +250,7 @@
 
       <div class="p-row-actions">
         <a href="{% url 'perfil_aluna' aluna.usuario.pk %}" target="_blank" rel="noopener noreferrer" class="p-btn p-btn-outline p-btn-sm">
-          <i class="ti ti-external-link" aria-hidden="true"></i> Ver perfil
+Ver perfil
         </a>
       </div>
     </div>

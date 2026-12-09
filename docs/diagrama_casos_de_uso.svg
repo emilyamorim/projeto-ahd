@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1180" viewBox="0 0 1560 1180">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .subtitle { font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 16px; font-style: italic; fill: #4b5563; }
+      .sys-box { fill: #ffffff; stroke: #4b5563; stroke-width: 1.6; }
+      .sys-title { font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 21px; font-weight: 500; fill: #1f2937; text-anchor: middle; }
+      .uc-oval { fill: #d5f1f8; stroke: #1f2937; stroke-width: 1.7; }
+      .uc-text { font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 15px; fill: #1f2937; text-anchor: middle; }
+      .actor-head { fill: #d5f1f8; stroke: #1f2937; stroke-width: 1.8; }
+      .actor-line { stroke: #1f2937; stroke-width: 1.8; stroke-linecap: round; fill: none; }
+      .actor-label { font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 15.5px; font-weight: 500; fill: #1f2937; text-anchor: middle; }
+      .actor-sub { font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 13px; fill: #4b5563; text-anchor: middle; }
+      .assoc { stroke: #374151; stroke-width: 1.35; fill: none; }
+      .extend-line { stroke: #374151; stroke-width: 1.35; stroke-dasharray: 6,5; fill: none; }
+      .extend-label { font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 13.5px; fill: #374151; }
+      .inherit-line { stroke: #374151; stroke-width: 1.5; fill: none; }
+      .inherit-head { fill: #ffffff; stroke: #374151; stroke-width: 1.5; }
+    </style>
+    <marker id="openArrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1 L 10 6 L 1 11" fill="none" stroke="#374151" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="inheritTriangle" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="13" markerHeight="13" orient="auto">
+      <path d="M 1 1 L 12 7 L 1 13 Z" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+    </marker>
+  </defs>
+
+  <!-- Fundo branco -->
+  <rect class="bg" x="0" y="0" width="1560" height="1180"/>
+
+  <!-- Subtítulo superior esquerdo (estilo referência) -->
+  <text class="subtitle" x="45" y="42">Diagrama de Casos de Uso — Projeto AHD</text>
+
+  <!-- Fronteira do Sistema -->
+  <rect class="sys-box" x="315" y="65" width="930" height="1080" rx="14" ry="14"/>
+  <text class="sys-title" x="780" y="102">Sistema Web — Ampliando Horizontes Digitais (AHD)</text>
+
+  <!-- Linhas de Associação, Herança e Extend -->
+  <line class="inherit-line" x1="145" y1="773" x2="145" y2="382" marker-end="url(#inheritTriangle)"/>
+  <line class="inherit-line" x1="145" y1="978" x2="145" y2="913" marker-end="url(#inheritTriangle)"/>
+  <line class="inherit-line" x1="1415" y1="272" x2="1415" y2="598" marker-end="url(#inheritTriangle)"/>
+  <line class="assoc" x1="171" y1="304" x2="382" y2="150"/>
+  <line class="assoc" x1="171" y1="304" x2="382" y2="235"/>
+  <line class="assoc" x1="171" y1="304" x2="382" y2="320"/>
+  <line class="assoc" x1="171" y1="304" x2="382" y2="405"/>
+  <line class="assoc" x1="171" y1="304" x2="382" y2="490"/>
+  <line class="assoc" x1="171" y1="304" x2="382" y2="575"/>
+  <line class="extend-line" x1="530" y1="652" x2="530" y2="610" marker-end="url(#openArrow)"/>
+  <text class="extend-label" x="540" y="634">&lt;&lt;extend&gt;&gt;</text>
+  <line class="assoc" x1="171" y1="819" x2="382" y2="775"/>
+  <line class="assoc" x1="171" y1="819" x2="382" y2="855"/>
+  <line class="assoc" x1="171" y1="819" x2="382" y2="935"/>
+  <line class="assoc" x1="171" y1="1024" x2="872" y2="985"/>
+  <line class="assoc" x1="171" y1="1024" x2="872" y2="1075"/>
+  <line class="assoc" x1="1389" y1="644" x2="1168" y2="405"/>
+  <line class="assoc" x1="1389" y1="644" x2="1168" y2="500"/>
+  <line class="assoc" x1="1389" y1="644" x2="1168" y2="595"/>
+  <line class="assoc" x1="1389" y1="644" x2="1168" y2="690"/>
+  <line class="assoc" x1="1389" y1="644" x2="1168" y2="985"/>
+  <line class="assoc" x1="1389" y1="644" x2="1168" y2="1075"/>
+  <line class="assoc" x1="1389" y1="194" x2="1168" y2="155"/>
+  <line class="assoc" x1="1389" y1="194" x2="1168" y2="245"/>
+
+  <!-- Atores -->
+  <g id="actor-Visitante">
+    <circle class="actor-head" cx="145" cy="280" r="13"/>
+    <line class="actor-line" x1="145" y1="293" x2="145" y2="322"/>
+    <line class="actor-line" x1="123" y1="304" x2="167" y2="304"/>
+    <line class="actor-line" x1="145" y1="322" x2="128" y2="348"/>
+    <line class="actor-line" x1="145" y1="322" x2="162" y2="348"/>
+    <text class="actor-label" x="145" y="370">Visitante</text>
+  </g>
+  <g id="actor-Aluna">
+    <circle class="actor-head" cx="145" cy="795" r="13"/>
+    <line class="actor-line" x1="145" y1="808" x2="145" y2="837"/>
+    <line class="actor-line" x1="123" y1="819" x2="167" y2="819"/>
+    <line class="actor-line" x1="145" y1="837" x2="128" y2="863"/>
+    <line class="actor-line" x1="145" y1="837" x2="162" y2="863"/>
+    <text class="actor-label" x="145" y="885">Aluna</text>
+    <text class="actor-sub" x="145" y="904">(Bolsista / Cursista)</text>
+  </g>
+  <g id="actor-Aluna (Eixo 07)">
+    <circle class="actor-head" cx="145" cy="1000" r="13"/>
+    <line class="actor-line" x1="145" y1="1013" x2="145" y2="1042"/>
+    <line class="actor-line" x1="123" y1="1024" x2="167" y2="1024"/>
+    <line class="actor-line" x1="145" y1="1042" x2="128" y2="1068"/>
+    <line class="actor-line" x1="145" y1="1042" x2="162" y2="1068"/>
+    <text class="actor-label" x="145" y="1090">Aluna (Eixo 07)</text>
+    <text class="actor-sub" x="145" y="1109">Equipe de Divulgação</text>
+  </g>
+  <g id="actor-Administrador">
+    <circle class="actor-head" cx="1415" cy="170" r="13"/>
+    <line class="actor-line" x1="1415" y1="183" x2="1415" y2="212"/>
+    <line class="actor-line" x1="1393" y1="194" x2="1437" y2="194"/>
+    <line class="actor-line" x1="1415" y1="212" x2="1398" y2="238"/>
+    <line class="actor-line" x1="1415" y1="212" x2="1432" y2="238"/>
+    <text class="actor-label" x="1415" y="260">Administrador</text>
+  </g>
+  <g id="actor-Professor /">
+    <circle class="actor-head" cx="1415" cy="620" r="13"/>
+    <line class="actor-line" x1="1415" y1="633" x2="1415" y2="662"/>
+    <line class="actor-line" x1="1393" y1="644" x2="1437" y2="644"/>
+    <line class="actor-line" x1="1415" y1="662" x2="1398" y2="688"/>
+    <line class="actor-line" x1="1415" y1="662" x2="1432" y2="688"/>
+    <text class="actor-label" x="1415" y="710">Professor /</text>
+    <text class="actor-sub" x="1415" y="729">Orientador</text>
+  </g>
+
+  <!-- Casos de Uso -->
+  <ellipse class="uc-oval" cx="530" cy="150" rx="148" ry="33"/>
+  <text class="uc-text" x="530" y="146">Visualizar Home</text>
+  <text class="uc-text" x="530" y="165">e Página Sobre</text>
+  <ellipse class="uc-oval" cx="530" cy="235" rx="148" ry="33"/>
+  <text class="uc-text" x="530" y="231">Explorar Histórico</text>
+  <text class="uc-text" x="530" y="250">e Perfis Públicos</text>
+  <ellipse class="uc-oval" cx="530" cy="320" rx="148" ry="33"/>
+  <text class="uc-text" x="530" y="316">Explorar Galeria</text>
+  <text class="uc-text" x="530" y="335">de Fotos</text>
+  <ellipse class="uc-oval" cx="530" cy="405" rx="148" ry="33"/>
+  <text class="uc-text" x="530" y="401">Consultar e Ler</text>
+  <text class="uc-text" x="530" y="420">Notícias</text>
+  <ellipse class="uc-oval" cx="530" cy="490" rx="148" ry="33"/>
+  <text class="uc-text" x="530" y="486">Solicitar Cadastro</text>
+  <text class="uc-text" x="530" y="505">como Aluna</text>
+  <ellipse class="uc-oval" cx="530" cy="575" rx="148" ry="33"/>
+  <text class="uc-text" x="530" y="571">Realizar Login</text>
+  <text class="uc-text" x="530" y="590">e Logout</text>
+  <ellipse class="uc-oval" cx="530" cy="685" rx="148" ry="33"/>
+  <text class="uc-text" x="530" y="681">Recuperar e</text>
+  <text class="uc-text" x="530" y="700">Redefinir Senha</text>
+  <ellipse class="uc-oval" cx="530" cy="775" rx="148" ry="33"/>
+  <text class="uc-text" x="530" y="771">Gerenciar Meu</text>
+  <text class="uc-text" x="530" y="790">Perfil</text>
+  <ellipse class="uc-oval" cx="530" cy="855" rx="148" ry="33"/>
+  <text class="uc-text" x="530" y="851">Gerenciar Relatos</text>
+  <text class="uc-text" x="530" y="870">e Atividades</text>
+  <ellipse class="uc-oval" cx="530" cy="935" rx="148" ry="33"/>
+  <text class="uc-text" x="530" y="931">Enviar e Gerenciar</text>
+  <text class="uc-text" x="530" y="950">Minhas Fotos</text>
+  <ellipse class="uc-oval" cx="1020" cy="155" rx="148" ry="33"/>
+  <text class="uc-text" x="1020" y="151">Gerenciar Usuários</text>
+  <text class="uc-text" x="1020" y="170">da Equipe</text>
+  <ellipse class="uc-oval" cx="1020" cy="245" rx="148" ry="33"/>
+  <text class="uc-text" x="1020" y="241">Administrar Sistema</text>
+  <text class="uc-text" x="1020" y="260">(Django Admin)</text>
+  <ellipse class="uc-oval" cx="1020" cy="405" rx="148" ry="33"/>
+  <text class="uc-text" x="1020" y="401">Visualizar Dashboard</text>
+  <text class="uc-text" x="1020" y="420">de Coordenação</text>
+  <ellipse class="uc-oval" cx="1020" cy="500" rx="148" ry="33"/>
+  <text class="uc-text" x="1020" y="496">Editar Perfil</text>
+  <text class="uc-text" x="1020" y="515">Docente</text>
+  <ellipse class="uc-oval" cx="1020" cy="595" rx="148" ry="33"/>
+  <text class="uc-text" x="1020" y="591">Aprovar ou Recusar</text>
+  <text class="uc-text" x="1020" y="610">Cadastros</text>
+  <ellipse class="uc-oval" cx="1020" cy="690" rx="148" ry="33"/>
+  <text class="uc-text" x="1020" y="686">Gerenciar Alunas e</text>
+  <text class="uc-text" x="1020" y="705">Registrar Atividades</text>
+  <ellipse class="uc-oval" cx="1020" cy="985" rx="148" ry="33"/>
+  <text class="uc-text" x="1020" y="981">Gerenciar Notícias</text>
+  <text class="uc-text" x="1020" y="1000">e Categorias</text>
+  <ellipse class="uc-oval" cx="1020" cy="1075" rx="148" ry="33"/>
+  <text class="uc-text" x="1020" y="1071">Gerenciar Álbuns e</text>
+  <text class="uc-text" x="1020" y="1090">Moderar Fotos</text>
+</svg>

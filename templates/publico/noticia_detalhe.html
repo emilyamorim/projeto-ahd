@@ -50,7 +50,7 @@
 {% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'css/noticias.css' %}?v=6">
 {% endblock %}
 
 {% block content %}
@@ -73,16 +73,12 @@
 
   <div class="artigo-container">
 
-    <!-- Breadcrumb -->
-    <nav class="artigo-breadcrumb" aria-label="Caminho de navegação">
-      <a href="{% url 'home' %}">Início</a>
-      <span class="crumb-sep" aria-hidden="true">/</span>
-      <a href="{{ voltar_url }}">Notícias</a>
-      <span class="crumb-sep" aria-hidden="true">/</span>
-      <a href="{% url 'noticias' %}?categoria={{ noticia.slug_categoria }}">{{ noticia.nome_categoria }}</a>
-      <span class="crumb-sep" aria-hidden="true">/</span>
-      <span class="crumb-current" aria-current="page">{{ noticia.titulo }}</span>
-    </nav>
+    <!-- Botão de retorno preservando filtros -->
+    <div class="artigo-top-bar">
+      <a href="{{ voltar_url }}" class="artigo-back-btn">
+Voltar para Notícias
+      </a>
+    </div>
 
     <!-- Artigo Principal -->
     <article class="artigo-card-principal" id="artigoConteudo">
@@ -197,7 +193,7 @@
 
       <footer class="artigo-footer-share">
         <a href="{{ voltar_url }}" class="btn-voltar-noticias">
-          <i class="ti ti-arrow-left" aria-hidden="true"></i>
+
           Voltar para todas as notícias
         </a>
         {% include "publico/noticias_partials/_share_buttons.html" %}

@@ -41,11 +41,6 @@
       </h3>
       <p class="sobre-coord-role">{{ coordenadora.cargo }} &middot; IFRN Campus Canguaretama</p>
       <div class="sobre-coord-actions">
-        {% if coordenadora.email %}
-        <a href="mailto:{{ coordenadora.email }}" class="sobre-email-link">
-          <i class="ti ti-mail" aria-hidden="true"></i> {{ coordenadora.email }}
-        </a>
-        {% endif %}
         <a href="{{ coordenadora.url_perfil }}" class="sobre-perfil-link">
           Ver perfil docente
         </a>
@@ -56,8 +51,11 @@
 
   <!-- Professores coordenadores e colaboradores -->
   {% if equipe_demais %}
-  <div class="sobre-subblock">
-    <h3 class="sobre-sub-title">Professores coordenadores e colaboradores</h3>
+  <div class="sobre-subblock sobre-docentes-section">
+    <div class="sobre-docentes-header">
+      <span class="sobre-eyebrow">EQUIPE DOCENTE</span>
+      <h3 class="sobre-sub-title">Professores coordenadores e colaboradores</h3>
+    </div>
     <div class="sobre-time-grid">
       {% for membro in equipe_demais %}
       <article class="sobre-time-card">
@@ -81,11 +79,6 @@
         <p class="sobre-time-role">{{ membro.cargo }}</p>
 
         <div class="sobre-time-footer">
-          {% if membro.email %}
-          <a href="mailto:{{ membro.email }}" class="sobre-email-link">
-            <i class="ti ti-mail" aria-hidden="true"></i> {{ membro.email }}
-          </a>
-          {% endif %}
           <a href="{{ membro.url_perfil }}" class="sobre-perfil-link-sm">
             Ver perfil
           </a>

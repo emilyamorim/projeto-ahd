@@ -558,7 +558,7 @@
   </div>
 
   <a href="{% url 'fotos' %}" target="_blank" rel="noopener noreferrer" class="p-btn p-btn-outline">
-    <i class="ti ti-external-link" aria-hidden="true"></i> Ver galeria pública
+Ver galeria pública
   </a>
 </header>
 
@@ -567,7 +567,7 @@
   <div class="panel-header">
     <h3 class="painel-card-title"><i class="ti ti-folders" aria-hidden="true"></i> Álbuns do projeto</h3>
     <button type="button" class="p-btn p-btn-primary p-btn-sm" id="btnNovoAlbum">
-      <i class="ti ti-plus" aria-hidden="true"></i> Novo álbum
+Novo álbum
     </button>
   </div>
 
@@ -639,7 +639,7 @@
               data-zoom-src="{{ foto.imagem.url }}"
               data-zoom-caption="{{ foto.nome_original|default:'Foto' }} — enviada por {{ foto.usuario.get_full_name|default:foto.usuario.username }}">
         <img src="{{ foto.imagem.url }}" alt="Foto enviada por {{ foto.usuario.first_name }}">
-        <span class="pending-photo-zoom-badge"><i class="ti ti-zoom-in"></i> Ampliar</span>
+        <span class="pending-photo-zoom-badge">Ampliar</span>
       </button>
 
       <div class="pending-photo-body">
@@ -678,7 +678,7 @@
 
           <div class="pending-photo-actions">
             <button type="submit" name="acao" value="aprovar" class="btn-outline-action btn-aprovar" style="flex: 1;">
-              <i class="ti ti-check"></i> Aprovar
+Aprovar
             </button>
             <button type="button"
                     class="btn-outline-action btn-recusar"
@@ -687,7 +687,7 @@
                     data-reject-img="{{ foto.imagem.url }}"
                     data-reject-title="{{ foto.nome_original|default:'Foto' }}"
                     data-reject-author="{{ foto.usuario.get_full_name|default:foto.usuario.username }}">
-              <i class="ti ti-x"></i> Recusar
+Recusar
             </button>
           </div>
         </form>
@@ -732,7 +732,7 @@
                 data-edit-foto-img="{{ foto.imagem.url }}"
                 data-edit-foto-titulo="{{ foto.nome_original|default:'' }}"
                 data-edit-foto-album="{{ foto.album_id|default:'' }}">
-          <i class="ti ti-folder-share"></i> Editar / Álbum
+Editar / Álbum
         </button>
       </div>
     </div>
@@ -767,7 +767,7 @@
       <div class="mod-reject-footer">
         <button type="button" class="btn-outline-action" id="btnCancelarAlbum">Cancelar</button>
         <button type="submit" class="btn-outline-action btn-aprovar" id="btnSalvarAlbum">
-          <i class="ti ti-check"></i> Salvar álbum
+Salvar álbum
         </button>
       </div>
     </form>
@@ -791,7 +791,7 @@
       <div class="mod-reject-footer">
         <button type="button" class="btn-outline-action" id="btnCancelarDelAlbum">Cancelar</button>
         <button type="submit" class="btn-outline-action btn-confirmar-recusa">
-          <i class="ti ti-trash"></i> Confirmar exclusão
+Confirmar exclusão
         </button>
       </div>
     </form>
@@ -842,7 +842,7 @@
       <div class="mod-reject-footer">
         <button type="button" class="btn-outline-action" id="btnCancelarEditarFoto">Cancelar</button>
         <button type="submit" class="btn-outline-action btn-aprovar">
-          <i class="ti ti-check"></i> Salvar alterações
+Salvar alterações
         </button>
       </div>
     </form>
@@ -892,7 +892,7 @@
       <div class="mod-reject-footer">
         <button type="button" class="btn-outline-action" id="btnCancelarRecusa">Cancelar</button>
         <button type="submit" class="btn-outline-action btn-confirmar-recusa">
-          <i class="ti ti-send"></i> Confirmar recusa
+Confirmar recusa
         </button>
       </div>
     </form>

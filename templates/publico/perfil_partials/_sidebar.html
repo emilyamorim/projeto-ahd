@@ -23,26 +23,26 @@
       <h2 class="perfil-side-title"><i class="ti ti-link" aria-hidden="true"></i> Links acadêmicos e redes</h2>
       {% if aluna.link_github %}
         <a href="{{ aluna.link_github }}" target="_blank" rel="noopener noreferrer" class="perfil-social-btn">
-          <span><i class="ti ti-brand-github" aria-hidden="true"></i> GitHub</span>
-          <i class="ti ti-external-link" aria-hidden="true"></i>
+          <span>GitHub</span>
+
         </a>
       {% endif %}
       {% if aluna.link_lattes %}
         <a href="{{ aluna.link_lattes }}" target="_blank" rel="noopener noreferrer" class="perfil-social-btn">
-          <span><i class="ti ti-file-certificate" aria-hidden="true"></i> Currículo Lattes</span>
-          <i class="ti ti-external-link" aria-hidden="true"></i>
+          <span>Currículo Lattes</span>
+
         </a>
       {% endif %}
       {% if aluna.link_linkedin %}
         <a href="{{ aluna.link_linkedin }}" target="_blank" rel="noopener noreferrer" class="perfil-social-btn">
-          <span><i class="ti ti-brand-linkedin" aria-hidden="true"></i> LinkedIn</span>
-          <i class="ti ti-external-link" aria-hidden="true"></i>
+          <span>LinkedIn</span>
+
         </a>
       {% endif %}
       {% if aluna.link_instagram %}
         <a href="{{ aluna.link_instagram }}" target="_blank" rel="noopener noreferrer" class="perfil-social-btn">
-          <span><i class="ti ti-brand-instagram" aria-hidden="true"></i> Instagram</span>
-          <i class="ti ti-external-link" aria-hidden="true"></i>
+          <span>Instagram</span>
+
         </a>
       {% endif %}
     {% endif %}
@@ -86,7 +86,7 @@
     {% endfor %}
     <div class="perfil-side-footer">
       <a href="{% url 'historico' %}" class="perfil-action-subtle">
-        Conhecer todas as alunas <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        Conhecer todas as alunas
       </a>
     </div>
   </section>

@@ -9,7 +9,7 @@
 {% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{% url 'sobre' %}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/sobre.css' %}?v=11">
+<link rel="stylesheet" href="{% static 'css/sobre.css' %}?v=14">
 {% endblock %}
 
 {% block content %}
@@ -126,7 +126,7 @@
           aria-selected="{% if aba_ativa == 'projeto' %}true{% else %}false{% endif %}"
           tabindex="{% if aba_ativa == 'projeto' %}0{% else %}-1{% endif %}"
         >
-          <i class="ti ti-info-circle" aria-hidden="true"></i>
+
           <span>O projeto</span>
         </button>
 
@@ -140,7 +140,7 @@
           aria-selected="{% if aba_ativa == 'eixos' %}true{% else %}false{% endif %}"
           tabindex="{% if aba_ativa == 'eixos' %}0{% else %}-1{% endif %}"
         >
-          <i class="ti ti-layout-grid" aria-hidden="true"></i>
+
           <span>Eixos temáticos</span>
         </button>
 
@@ -154,7 +154,7 @@
           aria-selected="{% if aba_ativa == 'time' %}true{% else %}false{% endif %}"
           tabindex="{% if aba_ativa == 'time' %}0{% else %}-1{% endif %}"
         >
-          <i class="ti ti-users" aria-hidden="true"></i>
+
           <span>Nosso time</span>
         </button>
 
@@ -168,7 +168,7 @@
           aria-selected="{% if aba_ativa == 'identidade' %}true{% else %}false{% endif %}"
           tabindex="{% if aba_ativa == 'identidade' %}0{% else %}-1{% endif %}"
         >
-          <i class="ti ti-palette" aria-hidden="true"></i>
+
           <span>Identidade visual</span>
         </button>
       </div>

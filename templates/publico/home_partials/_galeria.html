@@ -11,7 +11,7 @@
         </p>
       </div>
       <a href="{% url 'fotos' %}" class="home-sec-action">
-        Explorar galeria <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        Explorar galeria
       </a>
     </div>
 
@@ -26,7 +26,7 @@
           <img src="{% if foto0.estatico %}{% static foto0.url %}{% else %}{{ foto0.url }}{% endif %}" alt="{{ foto0.legenda }}" loading="lazy" decoding="async">
           <span class="home-gallery-overlay">
             <span class="home-gallery-caption">{{ foto0.legenda }}</span>
-            <span class="home-gallery-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+            <span class="home-gallery-zoom" aria-hidden="true"></span>
           </span>
         </button>
 
@@ -38,7 +38,7 @@
           <img src="{% if foto1.estatico %}{% static foto1.url %}{% else %}{{ foto1.url }}{% endif %}" alt="{{ foto1.legenda }}" loading="lazy" decoding="async">
           <span class="home-gallery-overlay">
             <span class="home-gallery-caption">{{ foto1.legenda }}</span>
-            <span class="home-gallery-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+            <span class="home-gallery-zoom" aria-hidden="true"></span>
           </span>
         </button>
 
@@ -51,7 +51,7 @@
             <img src="{% if foto2.estatico %}{% static foto2.url %}{% else %}{{ foto2.url }}{% endif %}" alt="{{ foto2.legenda }}" loading="lazy" decoding="async">
             <span class="home-gallery-overlay">
               <span class="home-gallery-caption">{{ foto2.legenda }}</span>
-              <span class="home-gallery-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+              <span class="home-gallery-zoom" aria-hidden="true"></span>
             </span>
           </button>
 
@@ -63,7 +63,7 @@
             <img src="{% if foto3.estatico %}{% static foto3.url %}{% else %}{{ foto3.url }}{% endif %}" alt="{{ foto3.legenda }}" loading="lazy" decoding="async">
             <span class="home-gallery-overlay">
               <span class="home-gallery-caption">{{ foto3.legenda }}</span>
-              <span class="home-gallery-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+              <span class="home-gallery-zoom" aria-hidden="true"></span>
             </span>
           </button>
         </div>
@@ -80,7 +80,7 @@
         <img src="{% if item.estatico %}{% static item.url %}{% else %}{{ item.url }}{% endif %}" alt="{{ item.legenda }}" loading="lazy" decoding="async">
         <span class="home-gallery-overlay">
           <span class="home-gallery-caption">{{ item.legenda }}</span>
-          <span class="home-gallery-zoom" aria-hidden="true"><i class="ti ti-zoom-in"></i></span>
+          <span class="home-gallery-zoom" aria-hidden="true"></span>
         </span>
       </button>
       {% endfor %}

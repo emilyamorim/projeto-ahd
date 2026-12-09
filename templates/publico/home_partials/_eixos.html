@@ -10,7 +10,7 @@
 
     <div class="home-eixos-grid">
       {% for eixo in eixos_cards %}
-      <a href="{% if eixo.id %}{% url 'historico' %}?eixo={{ eixo.id }}{% else %}{% url 'historico' %}{% endif %}"
+      <a href="{% if eixo.id %}{% url 'historico' %}?eixo={{ eixo.id }}#participantes{% else %}{% url 'historico' %}?eixo=c{{ eixo.codigo }}#participantes{% endif %}"
          class="home-eixo-card">
         <div class="home-eixo-top">
           <span class="home-eixo-icon" aria-hidden="true"><i class="ti {{ eixo.icone }}"></i></span>
@@ -19,7 +19,7 @@
         <h3 class="home-eixo-name">{{ eixo.nome }}</h3>
         <p class="home-eixo-desc">{{ eixo.frase }}</p>
         <span class="home-eixo-link">
-          Ver participantes <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          Ver participantes
         </span>
       </a>
       {% endfor %}
