@@ -1224,3 +1224,110 @@ class SegurancaELgpdTests(TestCase):
 
 
 
+
+
+class SolicitacaoExclusaoContaTests(TestCase):
+    """Fluxo completo de solicitação de exclusão de conta com aprovação por professor/coordenação."""
+
+    def setUp(self):
+        self.aluna = Usuario.objects.create_user(
+            username='aluna.excluir@ahd.test',
+            email='aluna.excluir@ahd.test',
+            password='SenhaForte!2026',
+            first_name='Clara',
+            last_name='Mendes',
+            tipo='aluna',
+        )
+        AlunaPerfil.objects.create(
+            usuario=self.aluna,
+            cidade='Canguaretama',
+            escola='IFRN',
+            is_aprovada=True,
+        )
+        self.prof = Usuario.objects.create_user(
+            username='prof.mod@ifrn.edu.br',
+            email='prof.mod@ifrn.edu.br',
+            password='SenhaForte!2026',
+            first_name='Helber',
+            last_name='Silva',
+            tipo='professor',
+        )
+        self.admin = Usuario.objects.create_user(
+            username='admin.unico@ifrn.edu.br',
+            email='admin.unico@ifrn.edu.br',
+            password='SenhaForte!2026',
+            first_name='Tatiana',
+            last_name='Sorrentino',
+            tipo='admin',
+            is_superuser=True,
+        )
+
+    def test_validacao_justificativa_e_senha_na_solicitacao(self):
+        from apps.usuarios.models import SolicitacaoExclusaoConta
+
+        self.client.force_login(self.aluna)
+        # Justificativa curta demais
+        self.client.post(
+            reverse('solicitar_exclusao_conta'),
+            {'justificativa': 'curta', 'senha_atual': 'SenhaForte!2026'},
+        )
+        self.assertEqual(SolicitacaoExclusaoConta.objects.count(), 0)
+
+        # Senha errada
+        self.client.post(
+            reverse('solicitar_exclusao_conta'),
+            {'justificativa': 'Não participo mais das atividades do projeto.', 'senha_atual': 'Errada123'},
+        )
+        self.assertEqual(SolicitacaoExclusaoConta.objects.count(), 0)
+
+        # Solicitação válida
+        resp = self.client.post(
+            reverse('solicitar_exclusao_conta'),
+            {'justificativa': 'Encerrei minha participação no projeto em 2026.', 'senha_atual': 'SenhaForte!2026'},
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(SolicitacaoExclusaoConta.objects.filter(usuario=self.aluna, status='pendente').count(), 1)
+
+        # Cancelar solicitação
+        self.client.post(reverse('cancelar_exclusao_conta'))
+        self.assertEqual(SolicitacaoExclusaoConta.objects.filter(usuario=self.aluna, status='pendente').count(), 0)
+
+    def test_professor_recusa_e_aprova_solicitacao_de_exclusao(self):
+        from apps.usuarios.models import SolicitacaoExclusaoConta
+
+        sol = SolicitacaoExclusaoConta.objects.create(
+            usuario=self.aluna,
+            justificativa='Mudei de cidade e não continuarei no projeto.',
+        )
+        self.client.force_login(self.prof)
+
+        # Recusar mantém conta ativa e registra motivo
+        self.client.post(
+            reverse('aprovar_cadastros'),
+            {'acao': 'recusar_exclusao', 'solicitacao_id': str(sol.id), 'motivo_recusa': 'Converse com a coordenação antes.'},
+        )
+        sol.refresh_from_db()
+        self.assertEqual(sol.status, 'recusada')
+        self.assertEqual(sol.analisado_por, self.prof)
+        self.assertTrue(Usuario.objects.filter(pk=self.aluna.pk).exists())
+
+        # Nova solicitação e aprovação remove a conta
+        sol2 = SolicitacaoExclusaoConta.objects.create(
+            usuario=self.aluna,
+            justificativa='Já conversei com a coordenação e confirmo o encerramento.',
+        )
+        self.client.post(
+            reverse('aprovar_cadastros'),
+            {'acao': 'aprovar_exclusao', 'solicitacao_id': str(sol2.id)},
+        )
+        self.assertFalse(Usuario.objects.filter(pk=self.aluna.pk).exists())
+
+    def test_unico_admin_nao_pode_solicitar_exclusao(self):
+        from apps.usuarios.models import SolicitacaoExclusaoConta
+
+        self.client.force_login(self.admin)
+        self.client.post(
+            reverse('solicitar_exclusao_conta'),
+            {'justificativa': 'Tentativa de remover o único administrador ativo.', 'senha_atual': 'SenhaForte!2026'},
+        )
+        self.assertEqual(SolicitacaoExclusaoConta.objects.filter(usuario=self.admin).count(), 0)

@@ -12,11 +12,12 @@ from django.contrib.auth.views import LoginView, PasswordResetConfirmView, Passw
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 from config.audit import registrar_auditoria
 from config.media_utils import otimizar_imagem_upload, validar_imagem_real
 from config.ratelimit import excedeu_limite
 from .forms import NovaSenhaDiferenteForm
-from .models import AlunaPerfil, Eixo
+from .models import AlunaPerfil, Eixo, SolicitacaoExclusaoConta
 
 logger = logging.getLogger(__name__)
 Usuario = get_user_model()
@@ -879,6 +880,77 @@ def aprovar_cadastros_view(request):
 
     if request.method == 'POST':
         acao = request.POST.get('acao')
+        solicitacao_id = request.POST.get('solicitacao_id')
+        if acao in ('aprovar_exclusao', 'recusar_exclusao') and solicitacao_id and str(solicitacao_id).strip().isdigit():
+            with transaction.atomic():
+                solicitacao = get_object_or_404(
+                    SolicitacaoExclusaoConta.objects.select_for_update().select_related('usuario'),
+                    id=int(str(solicitacao_id).strip()),
+                )
+                if solicitacao.status != 'pendente':
+                    messages.info(request, 'Esta solicitação de exclusão já foi analisada.')
+                    return redirect('aprovar_cadastros')
+
+                alvo = solicitacao.usuario
+                nome_alvo = alvo.get_full_name() or alvo.email or alvo.username
+
+                if acao == 'aprovar_exclusao':
+                    if alvo.pk == request.user.pk:
+                        messages.error(request, 'Você não pode aprovar a exclusão da sua própria conta. Peça a outro docente ou coordenador.')
+                        return redirect('aprovar_cadastros')
+                    if alvo.is_superuser and not request.user.is_superuser:
+                        messages.error(request, 'Apenas um superusuário pode aprovar a exclusão desta conta administrativa.')
+                        return redirect('aprovar_cadastros')
+                    if alvo.tipo == 'admin' or alvo.is_superuser:
+                        outros_admins = Usuario.objects.select_for_update().filter(
+                            Q(is_superuser=True) | Q(tipo='admin'),
+                            is_active=True,
+                        ).exclude(pk=alvo.pk).exists()
+                        if not outros_admins:
+                            messages.error(request, 'Não é possível excluir o último administrador ativo do sistema.')
+                            return redirect('aprovar_cadastros')
+
+                    alvo_pk = alvo.pk
+                    justificativa_log = (solicitacao.justificativa or '')[:120]
+                    if alvo.foto_perfil:
+                        try:
+                            alvo.foto_perfil.delete(save=False)
+                        except Exception:
+                            logger.warning('Erro ao remover foto de perfil do usuário %s', alvo_pk, exc_info=True)
+                    for foto in alvo.fotos.all():
+                        if foto.imagem:
+                            try:
+                                foto.imagem.delete(save=False)
+                            except Exception:
+                                logger.warning('Erro ao remover foto %s do usuário %s', foto.pk, alvo_pk, exc_info=True)
+                    alvo.delete()
+                    cache.delete('home_dados_publicos')
+                    registrar_auditoria(
+                        request.user,
+                        'exclusao_conta_aprovada',
+                        'Usuario',
+                        alvo_pk,
+                        detalhes=f'justificativa={justificativa_log}',
+                    )
+                    messages.success(request, f'Exclusão da conta de {nome_alvo} aprovada e concluída com sucesso.')
+                    return redirect('aprovar_cadastros')
+
+                if acao == 'recusar_exclusao':
+                    motivo = request.POST.get('motivo_recusa', '').strip()[:500]
+                    solicitacao.status = 'recusada'
+                    solicitacao.motivo_recusa = motivo
+                    solicitacao.analisado_em = timezone.now()
+                    solicitacao.analisado_por = request.user
+                    solicitacao.save(update_fields=['status', 'motivo_recusa', 'analisado_em', 'analisado_por'])
+                    registrar_auditoria(
+                        request.user,
+                        'exclusao_conta_recusada',
+                        'SolicitacaoExclusaoConta',
+                        solicitacao.pk,
+                    )
+                    messages.info(request, f'Solicitação de exclusão de {nome_alvo} recusada. A conta permanece ativa.')
+                    return redirect('aprovar_cadastros')
+
         perfil_id = request.POST.get('perfil_id')
 
         if acao and perfil_id and str(perfil_id).strip().isdigit():
@@ -949,11 +1021,21 @@ def aprovar_cadastros_view(request):
         .order_by('-usuario__date_joined')
     )
     pendentes_page = Paginator(pendentes_qs, 15).get_page(request.GET.get('pagina', 1))
+    exclusoes_qs = (
+        SolicitacaoExclusaoConta.objects
+        .filter(status='pendente')
+        .select_related('usuario')
+        .order_by('-criado_em')
+    )
+    exclusoes_page = Paginator(exclusoes_qs, 15).get_page(request.GET.get('pag_exclusoes', 1))
 
     response = render(request, 'painel/aprovar_cadastros.html', {
         'pendentes': pendentes_page.object_list,
         'page': pendentes_page,
         'total_pendentes': pendentes_page.paginator.count,
+        'exclusoes_pendentes': exclusoes_page.object_list,
+        'exclusoes_page': exclusoes_page,
+        'total_exclusoes_pendentes': exclusoes_page.paginator.count,
     })
     response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
@@ -1493,6 +1575,8 @@ def meu_perfil_aluna_view(request):
         'total_fotos_aprovadas': user.fotos.filter(aprovada=True).count(),
         'total_fotos_enviadas': user.fotos.count(),
         'total_atividades': user.atividades.count(),
+        'solicitacao_exclusao_pendente': SolicitacaoExclusaoConta.objects.filter(usuario=user, status='pendente').first(),
+        'ultima_exclusao_recusada': SolicitacaoExclusaoConta.objects.filter(usuario=user, status='recusada').first(),
     }
     response = render(request, 'aluna/meu_perfil.html', context)
     response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
@@ -1820,9 +1904,73 @@ def editar_perfil_professor_view(request):
         messages.success(request, 'Perfil atualizado com sucesso!')
         return redirect('editar_perfil_professor')
 
-    response = render(request, 'painel/editar_perfil.html')
+    response = render(request, 'painel/editar_perfil.html', {
+        'solicitacao_exclusao_pendente': SolicitacaoExclusaoConta.objects.filter(usuario=user, status='pendente').first(),
+        'ultima_exclusao_recusada': SolicitacaoExclusaoConta.objects.filter(usuario=user, status='recusada').first(),
+    })
     response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
+
+
+@login_required
+@require_POST
+def solicitar_exclusao_conta_view(request):
+    user = request.user
+    destino = 'meu_perfil' if user.tipo == 'aluna' else 'editar_perfil_professor'
+
+    if user.esta_aguardando_aprovacao():
+        logout(request)
+        messages.warning(request, 'Seu cadastro ainda está em análise pela coordenação.')
+        return redirect('login')
+
+    if SolicitacaoExclusaoConta.objects.filter(usuario=user, status='pendente').exists():
+        messages.info(request, 'Você já possui uma solicitação de exclusão aguardando análise.')
+        return redirect(destino)
+
+    if user.tipo == 'admin' or user.is_superuser:
+        outros_admins = Usuario.objects.filter(
+            Q(is_superuser=True) | Q(tipo='admin'),
+            is_active=True,
+        ).exclude(pk=user.pk).exists()
+        if not outros_admins:
+            messages.error(request, 'Você é o único administrador ativo do sistema e não pode solicitar a exclusão desta conta.')
+            return redirect(destino)
+
+    justificativa = ' '.join((request.POST.get('justificativa') or '').split())
+    senha_atual = request.POST.get('senha_atual') or ''
+
+    if len(justificativa) < 10:
+        messages.error(request, 'Informe uma justificativa com pelo menos 10 caracteres explicando o motivo da exclusão.')
+        return redirect(destino)
+    if len(justificativa) > 1000:
+        messages.error(request, 'A justificativa deve ter no máximo 1.000 caracteres.')
+        return redirect(destino)
+    if not senha_atual or not user.check_password(senha_atual):
+        messages.error(request, 'Senha atual incorreta. Confirme sua senha para enviar a solicitação de exclusão.')
+        return redirect(destino)
+
+    sol = SolicitacaoExclusaoConta.objects.create(
+        usuario=user,
+        justificativa=justificativa,
+    )
+    registrar_auditoria(user, 'exclusao_conta_solicitada', 'SolicitacaoExclusaoConta', sol.pk)
+    messages.success(
+        request,
+        'Solicitação de exclusão enviada! Ela será analisada por um professor ou pela coordenação.',
+    )
+    return redirect(destino)
+
+
+@login_required
+@require_POST
+def cancelar_exclusao_conta_view(request):
+    user = request.user
+    destino = 'meu_perfil' if user.tipo == 'aluna' else 'editar_perfil_professor'
+    apagadas, _ = SolicitacaoExclusaoConta.objects.filter(usuario=user, status='pendente').delete()
+    if apagadas:
+        registrar_auditoria(user, 'exclusao_conta_cancelada', 'Usuario', user.pk)
+        messages.info(request, 'Sua solicitação de exclusão de conta foi cancelada.')
+    return redirect(destino)
 
 
 

@@ -1,0 +1,129 @@
+<!-- SEÇÃO: SOLICITAÇÃO DE EXCLUSÃO DE CONTA -->
+<section class="aluna-section" aria-labelledby="sec-excluir-conta-title" style="margin-top: 22px;">
+  <div class="aluna-section-head">
+    <div class="aluna-sec-head-main">
+      <span class="aluna-sec-icon aluna-sec-icon--roxo" aria-hidden="true"><i class="ti ti-user-off"></i></span>
+      <div>
+        <h2 id="sec-excluir-conta-title" class="aluna-section-title">Exclusão de conta</h2>
+        <p class="aluna-section-desc">
+          A exclusão da conta precisa ser analisada e aprovada por um professor ou pela coordenação do projeto.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {% if solicitacao_exclusao_pendente %}
+  <div style="background:#F7FAFD; border:1px solid #C8DBEE; border-radius:14px; padding:16px 18px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+    <div style="flex:1; min-width:240px;">
+      <p style="margin:0 0 6px; font-size:14px; font-weight:700; color:#234B72;">
+        Solicitação enviada em {{ solicitacao_exclusao_pendente.criado_em|date:"d/m/Y \à\s H:i" }} · Aguardando análise
+      </p>
+      <p style="margin:0; font-size:13.5px; color:#3B4C5E; line-height:1.5;">
+        <strong>Justificativa enviada:</strong> {{ solicitacao_exclusao_pendente.justificativa }}
+      </p>
+    </div>
+    <form method="post" action="{% url 'cancelar_exclusao_conta' %}" style="margin:0;">
+      {% csrf_token %}
+      <button type="submit" style="border:1.5px solid #326596; background:#FFFFFF; color:#234B72; border-radius:999px; padding:9px 18px; font-family:inherit; font-size:13.5px; font-weight:600; cursor:pointer;">
+        Cancelar solicitação
+      </button>
+    </form>
+  </div>
+  {% else %}
+    {% if ultima_exclusao_recusada %}
+    <div style="background:#FAF6F9; border:1px solid #E5D4E0; border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:13.5px; color:#4A364F; line-height:1.5;">
+      <strong>Última solicitação recusada</strong>
+      {% if ultima_exclusao_recusada.analisado_em %}em {{ ultima_exclusao_recusada.analisado_em|date:"d/m/Y" }}{% endif %}.
+      {% if ultima_exclusao_recusada.motivo_recusa %}
+        Motivo: {{ ultima_exclusao_recusada.motivo_recusa }}
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="aluna-account-row">
+      <div>
+        <p class="aluna-account-email" style="font-size:14.5px;">Deseja encerrar seu acesso à plataforma?</p>
+        <p class="aluna-account-note">
+          Informe o motivo da solicitação. Após aprovação da coordenação ou de um docente, seus dados serão removidos permanentemente.
+        </p>
+      </div>
+      <button type="button"
+              id="btnAbrirSolicitarExclusao"
+              style="border:1.5px solid #C6285A; background:#FFFFFF; color:#9E1B48; border-radius:999px; padding:9px 20px; font-family:inherit; font-size:13.5px; font-weight:600; cursor:pointer; white-space:nowrap;">
+        Solicitar exclusão da conta
+      </button>
+    </div>
+  {% endif %}
+</section>
+
+{% if not solicitacao_exclusao_pendente %}
+<!-- Modal Solicitar Exclusão de Conta -->
+<div id="modalSolicitarExclusao" role="dialog" aria-modal="true" aria-label="Solicitar exclusão da conta" style="display:none; position:fixed; inset:0; background:rgba(20,12,28,0.58); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#FFFFFF; border-radius:18px; width:100%; max-width:480px; padding:26px; box-shadow:0 24px 56px rgba(20,12,28,0.28);">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:18px; color:#231429;">Solicitar exclusão da conta</h3>
+      <button type="button" id="btnFecharSolicitarExclusao" aria-label="Fechar" style="border:none; background:none; font-size:20px; color:#666; cursor:pointer;">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <p style="margin:0 0 16px; font-size:13.5px; color:#55485E; line-height:1.55;">
+      Sua solicitação será enviada para análise de um professor ou da coordenação. Explique o motivo abaixo e confirme sua senha atual.
+    </p>
+    <form method="post" action="{% url 'solicitar_exclusao_conta' %}" style="margin:0;">
+      {% csrf_token %}
+      <label for="inputJustificativaExclusao" style="display:block; font-size:13px; font-weight:600; color:#2A162B; margin-bottom:6px;">
+        Justificativa *
+      </label>
+      <textarea id="inputJustificativaExclusao"
+                name="justificativa"
+                rows="4"
+                minlength="10"
+                maxlength="1000"
+                required
+                placeholder="Explique por que deseja excluir sua conta (mínimo 10 caracteres)..."
+                style="width:100%; box-sizing:border-box; padding:10px 14px; border:1.5px solid #D8CAD6; border-radius:12px; font-family:inherit; font-size:14px; color:#2A162B; resize:vertical; margin-bottom:14px;"></textarea>
+
+      <label for="inputSenhaExclusao" style="display:block; font-size:13px; font-weight:600; color:#2A162B; margin-bottom:6px;">
+        Confirme sua senha atual *
+      </label>
+      <input type="password"
+             id="inputSenhaExclusao"
+             name="senha_atual"
+             required
+             autocomplete="current-password"
+             placeholder="Digite sua senha"
+             style="width:100%; box-sizing:border-box; height:44px; padding:10px 14px; border:1.5px solid #D8CAD6; border-radius:12px; font-family:inherit; font-size:14px; color:#2A162B; margin-bottom:20px;">
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+        <button type="button" id="btnCancelarModalExclusao" style="border:1.5px solid #D8CAD6; background:#FFFFFF; color:#3A1F40; border-radius:999px; padding:9px 18px; font-family:inherit; font-size:13.5px; font-weight:600; cursor:pointer;">
+          Cancelar
+        </button>
+        <button type="submit" style="border:none; background:linear-gradient(135deg, #951568, #B21C7C); color:#FFFFFF; border-radius:999px; padding:9px 22px; font-family:inherit; font-size:13.5px; font-weight:600; cursor:pointer;">
+          Enviar solicitação
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var modal = document.getElementById('modalSolicitarExclusao');
+  var btnAbrir = document.getElementById('btnAbrirSolicitarExclusao');
+  var btnFechar = document.getElementById('btnFecharSolicitarExclusao');
+  var btnCancelar = document.getElementById('btnCancelarModalExclusao');
+  var textarea = document.getElementById('inputJustificativaExclusao');
+  if (!modal || !btnAbrir) return;
+  function abrir() {
+    modal.style.display = 'flex';
+    if (textarea) setTimeout(function() { textarea.focus(); }, 50);
+  }
+  function fechar() { modal.style.display = 'none'; }
+  btnAbrir.addEventListener('click', abrir);
+  if (btnFechar) btnFechar.addEventListener('click', fechar);
+  if (btnCancelar) btnCancelar.addEventListener('click', fechar);
+  modal.addEventListener('click', function(e) { if (e.target === modal) fechar(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') fechar(); });
+});
+</script>
+{% endif %}

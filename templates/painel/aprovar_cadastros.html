@@ -103,6 +103,130 @@ Recusar
   {% endif %}
 </section>
 
+<!-- Solicitações de exclusão de conta -->
+<section class="painel-card" id="secao-exclusoes" style="margin-top: 24px;">
+  <div class="painel-card-head">
+    <h2 class="painel-card-title"><i class="ti ti-user-off" aria-hidden="true"></i> Solicitações de exclusão de conta</h2>
+    {% if total_exclusoes_pendentes %}
+      <span class="p-tag">{{ total_exclusoes_pendentes }} pendente{{ total_exclusoes_pendentes|pluralize }}</span>
+    {% else %}
+      <span class="p-tag p-tag--ok">Nenhuma pendência</span>
+    {% endif %}
+  </div>
+
+  {% if exclusoes_pendentes %}
+  <div class="p-list">
+    {% for sol in exclusoes_pendentes %}
+    <article class="p-item">
+      <div class="p-item-main">
+        <div class="p-avatar" aria-hidden="true">
+          {% if sol.usuario.foto_perfil %}
+            <img src="{{ sol.usuario.foto_perfil.url }}" alt="">
+          {% else %}
+            {{ sol.usuario.first_name|first|upper }}{{ sol.usuario.last_name|first|upper }}
+          {% endif %}
+        </div>
+        <div class="p-item-body">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong class="p-item-name">{{ sol.usuario.get_full_name|default:sol.usuario.username }}</strong>
+            <span class="p-tag p-tag--muted">{{ sol.usuario.get_tipo_display }}</span>
+          </div>
+          <p class="p-item-meta">
+            {{ sol.usuario.email }} &middot; Solicitado em {{ sol.criado_em|date:"d/m/Y \à\s H:i" }}
+          </p>
+          <p style="margin:8px 0 0; font-size:13.5px; color:#3A2C40; background:#FAF6F9; border:1px solid #E9DCE6; border-radius:10px; padding:10px 12px; line-height:1.5;">
+            <strong>Justificativa:</strong> {{ sol.justificativa }}
+          </p>
+        </div>
+      </div>
+
+      <div class="p-item-actions">
+        {% if sol.usuario_id != request.user.id %}
+        <button
+          type="button"
+          class="p-btn p-btn-primary p-btn-sm"
+          data-aprovar-exclusao-id="{{ sol.id }}"
+          data-aprovar-exclusao-nome="{{ sol.usuario.get_full_name|default:sol.usuario.username }}"
+        >
+          Aprovar exclusão
+        </button>
+        {% endif %}
+        <button
+          type="button"
+          class="p-btn p-btn-outline p-btn-sm"
+          data-recusar-exclusao-id="{{ sol.id }}"
+          data-recusar-exclusao-nome="{{ sol.usuario.get_full_name|default:sol.usuario.username }}"
+        >
+          Recusar
+        </button>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if exclusoes_page.paginator.num_pages > 1 %}
+  <div class="p-pagination">
+    <span>Exibindo <strong>{{ exclusoes_pendentes|length }}</strong> de <strong>{{ total_exclusoes_pendentes }}</strong> solicitação{{ total_exclusoes_pendentes|pluralize:"ões" }}</span>
+    <div class="p-page-btns">
+      {% if exclusoes_page.has_previous %}
+        <a href="?pagina={{ page.number }}&pag_exclusoes={{ exclusoes_page.previous_page_number }}#secao-exclusoes" class="p-btn p-btn-outline p-btn-sm">Anterior</a>
+      {% endif %}
+      <span class="p-tag p-tag--muted">Página {{ exclusoes_page.number }} de {{ exclusoes_page.paginator.num_pages }}</span>
+      {% if exclusoes_page.has_next %}
+        <a href="?pagina={{ page.number }}&pag_exclusoes={{ exclusoes_page.next_page_number }}#secao-exclusoes" class="p-btn p-btn-outline p-btn-sm">Próxima</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="p-empty">
+    <i class="ti ti-circle-check" aria-hidden="true" style="color: var(--p-ok);"></i>
+    <h4>Nenhuma solicitação de exclusão</h4>
+    <p>Quando uma aluna ou docente solicitar a exclusão da conta, o pedido com a justificativa aparecerá aqui.</p>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Modal Aprovar Exclusão de Conta -->
+<div id="modalAprovarExclusao" role="dialog" aria-modal="true" aria-label="Aprovar exclusão de conta" style="display:none;position:fixed;inset:0;background:rgba(18,18,24,0.55);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:440px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,0.22);">
+    <h3 style="margin:0 0 10px;font-size:18px;color:#1F2937;display:flex;align-items:center;gap:8px;">
+      <i class="ti ti-user-off" style="color:var(--p-error);" aria-hidden="true"></i> Aprovar exclusão de conta
+    </h3>
+    <p style="margin:0 0 22px;font-size:14.5px;color:#52525E;line-height:1.55;">
+      Tem certeza que deseja aprovar a exclusão definitiva da conta de <strong id="aprovarExcNome"></strong>? Essa ação remove o perfil, relatos, atividades e fotos vinculadas e não pode ser desfeita.
+    </p>
+    <form method="post" style="margin:0;">
+      {% csrf_token %}
+      <input type="hidden" name="solicitacao_id" id="inputAprovarExcId" value="">
+      <input type="hidden" name="acao" value="aprovar_exclusao">
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" id="btnCancelarAprovarExc" class="p-btn p-btn-outline p-btn-sm">Cancelar</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm">Confirmar exclusão</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Recusar Exclusão de Conta -->
+<div id="modalRecusarExclusao" role="dialog" aria-modal="true" aria-label="Recusar solicitação de exclusão" style="display:none;position:fixed;inset:0;background:rgba(18,18,24,0.55);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:440px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,0.22);">
+    <h3 style="margin:0 0 10px;font-size:18px;color:#1F2937;">Recusar solicitação de exclusão</h3>
+    <p style="margin:0 0 14px;font-size:14px;color:#52525E;line-height:1.55;">
+      A conta de <strong id="recusarExcNome"></strong> permanecerá ativa. Se desejar, informe uma breve orientação:
+    </p>
+    <form method="post" style="margin:0;">
+      {% csrf_token %}
+      <input type="hidden" name="solicitacao_id" id="inputRecusarExcId" value="">
+      <input type="hidden" name="acao" value="recusar_exclusao">
+      <textarea name="motivo_recusa" rows="3" maxlength="500" placeholder="Motivo ou orientação (opcional)..." style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #D8CAD6;border-radius:10px;font-family:inherit;font-size:14px;margin-bottom:18px;resize:vertical;"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" id="btnCancelarRecusarExc" class="p-btn p-btn-outline p-btn-sm">Cancelar</button>
+        <button type="submit" class="p-btn p-btn-primary p-btn-sm">Confirmar recusa</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Modal Recusar Cadastro -->
 <div id="modalRecusarCadastro" role="dialog" aria-modal="true" aria-label="Recusar cadastro" style="display:none;position:fixed;inset:0;background:rgba(18,18,24,0.55);z-index:9999;align-items:center;justify-content:center;padding:20px;">
   <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,0.22);">
@@ -143,7 +267,44 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   document.getElementById('btnCancelarRecusarCad').addEventListener('click', fechar);
   modal.addEventListener('click', function(e) { if (e.target === modal) fechar(); });
-  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') fechar(); });
+
+  var modalAprovarExc = document.getElementById('modalAprovarExclusao');
+  var aprovarExcNome = document.getElementById('aprovarExcNome');
+  var inputAprovarExcId = document.getElementById('inputAprovarExcId');
+  function fecharAprovarExc() { if (modalAprovarExc) modalAprovarExc.style.display = 'none'; }
+  document.querySelectorAll('[data-aprovar-exclusao-id]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      inputAprovarExcId.value = btn.getAttribute('data-aprovar-exclusao-id');
+      aprovarExcNome.textContent = btn.getAttribute('data-aprovar-exclusao-nome') || '';
+      modalAprovarExc.style.display = 'flex';
+    });
+  });
+  var btnCanAprovar = document.getElementById('btnCancelarAprovarExc');
+  if (btnCanAprovar) btnCanAprovar.addEventListener('click', fecharAprovarExc);
+  if (modalAprovarExc) modalAprovarExc.addEventListener('click', function(e) { if (e.target === modalAprovarExc) fecharAprovarExc(); });
+
+  var modalRecusarExc = document.getElementById('modalRecusarExclusao');
+  var recusarExcNome = document.getElementById('recusarExcNome');
+  var inputRecusarExcId = document.getElementById('inputRecusarExcId');
+  function fecharRecusarExc() { if (modalRecusarExc) modalRecusarExc.style.display = 'none'; }
+  document.querySelectorAll('[data-recusar-exclusao-id]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      inputRecusarExcId.value = btn.getAttribute('data-recusar-exclusao-id');
+      recusarExcNome.textContent = btn.getAttribute('data-recusar-exclusao-nome') || '';
+      modalRecusarExc.style.display = 'flex';
+    });
+  });
+  var btnCanRecusar = document.getElementById('btnCancelarRecusarExc');
+  if (btnCanRecusar) btnCanRecusar.addEventListener('click', fecharRecusarExc);
+  if (modalRecusarExc) modalRecusarExc.addEventListener('click', function(e) { if (e.target === modalRecusarExc) fecharRecusarExc(); });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      fechar();
+      fecharAprovarExc();
+      fecharRecusarExc();
+    }
+  });
 });
 </script>
 {% endblock %}

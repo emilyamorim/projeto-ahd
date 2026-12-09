@@ -98,3 +98,35 @@ class AlunaPerfil(models.Model):
 
     def __str__(self):
         return f"Perfil: {self.usuario.username}"
+
+
+class SolicitacaoExclusaoConta(models.Model):
+    STATUS_CHOICES = (
+        ('pendente', 'Pendente'),
+        ('recusada', 'Recusada'),
+    )
+    usuario = models.ForeignKey(
+        Usuario,
+        on_delete=models.CASCADE,
+        related_name='solicitacoes_exclusao',
+    )
+    justificativa = models.TextField(verbose_name="Justificativa")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pendente')
+    motivo_recusa = models.TextField(blank=True, default='', verbose_name="Motivo da recusa")
+    criado_em = models.DateTimeField(auto_now_add=True)
+    analisado_em = models.DateTimeField(null=True, blank=True)
+    analisado_por = models.ForeignKey(
+        Usuario,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='exclusoes_analisadas',
+    )
+
+    class Meta:
+        ordering = ['-criado_em']
+        verbose_name = "Solicitação de exclusão de conta"
+        verbose_name_plural = "Solicitações de exclusão de conta"
+
+    def __str__(self):
+        return f"Exclusão ({self.get_status_display()}): {self.usuario.username}"

@@ -1,5 +1,5 @@
 from apps.galeria.models import Foto
-from apps.usuarios.models import AlunaPerfil
+from apps.usuarios.models import AlunaPerfil, SolicitacaoExclusaoConta
 
 
 def painel_contadores(request):
@@ -13,7 +13,11 @@ def painel_contadores(request):
     ):
         return {}
 
+    cadastros_pendentes = AlunaPerfil.objects.filter(is_aprovada=False).count()
+    exclusoes_pendentes = SolicitacaoExclusaoConta.objects.filter(status='pendente').count()
+
     return {
-        'sidebar_cadastros_pendentes': AlunaPerfil.objects.filter(is_aprovada=False).count(),
+        'sidebar_cadastros_pendentes': cadastros_pendentes + exclusoes_pendentes,
+        'sidebar_exclusoes_pendentes': exclusoes_pendentes,
         'sidebar_fotos_pendentes': Foto.objects.filter(aprovada=False, recusada=False).count(),
     }

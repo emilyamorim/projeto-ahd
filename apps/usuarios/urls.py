@@ -198,4 +198,16 @@ urlpatterns = [
         views.gerenciar_usuarios_view,
         name="gerenciar_usuarios",
     ),
+
+    # Solicitação de exclusão de conta (requer aprovação de professor/coordenação)
+    path(
+        "minha-conta/solicitar-exclusao/",
+        views.solicitar_exclusao_conta_view,
+        name="solicitar_exclusao_conta",
+    ),
+    path(
+        "minha-conta/cancelar-exclusao/",
+        views.cancelar_exclusao_conta_view,
+        name="cancelar_exclusao_conta",
+    ),
 ]
