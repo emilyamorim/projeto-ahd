@@ -102,10 +102,25 @@ def enviar_foto(request):
             nome_exibicao = stem or (album.nome if album else "Foto do projeto")
 
         arquivo_otimizado = otimizar_imagem_upload(arquivo, max_lado=1280, qualidade=82)
+        largura_img, altura_img = None, None
+        try:
+            from PIL import Image as PilImage
+            arquivo_otimizado.seek(0)
+            with PilImage.open(arquivo_otimizado) as im_dim:
+                largura_img, altura_img = im_dim.size
+            arquivo_otimizado.seek(0)
+        except Exception:
+            try:
+                arquivo_otimizado.seek(0)
+            except Exception:
+                pass
+
         Foto.objects.create(
             usuario=request.user,
             album=album,
             imagem=arquivo_otimizado,
+            largura=largura_img,
+            altura=altura_img,
             nome_original=nome_exibicao[:255],
             # Fotos da coordenação e da equipe de divulgação já entram publicadas
             aprovada=eh_divulgacao,

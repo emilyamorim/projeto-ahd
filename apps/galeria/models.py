@@ -27,8 +27,6 @@ class Foto(models.Model):
     )
     imagem = models.ImageField(
         upload_to="fotos/%y/%m/",
-        width_field="largura",
-        height_field="altura",
         blank=True,
         null=True,
     )
