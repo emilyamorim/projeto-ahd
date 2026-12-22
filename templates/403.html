@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso restrito — Ampliando Horizontes Digitais{% endblock %}
+
+{% block content %}
+<section style="max-width: 680px; margin: 72px auto; padding: 48px 28px; text-align: center; background: #fff; border-radius: 20px; box-shadow: 0 12px 36px rgba(33, 81, 154, 0.08); border: 1px solid rgba(33, 81, 154, 0.14);">
+  <div style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: rgba(33, 81, 154, 0.1); color: var(--azul, #21519A); font-size: 36px; margin-bottom: 18px;">
+    <i class="ti ti-lock" aria-hidden="true"></i>
+  </div>
+  <p style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--azul, #21519A); margin: 0 0 8px;">Erro 403</p>
+  <h1 style="font-size: clamp(1.6rem, 3vw, 2.1rem); color: #1b283f; margin: 0 0 14px;">Acesso não autorizado</h1>
+  <p style="color: #4f5968; font-size: 1rem; line-height: 1.65; margin: 0 auto 28px; max-width: 480px;">
+    Você não tem permissão para acessar esta página ou recurso. Se acredita que isso é um engano, entre com a conta correta ou fale com a coordenação.
+  </p>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">
+    <a href="{% url 'home' %}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; background: var(--rosa, #981869); color: #fff; text-decoration: none; font-weight: 600;">
+      <i class="ti ti-home" aria-hidden="true"></i>
+      Ir para o início
+    </a>
+    {% if not user.is_authenticated %}
+    <a href="{% url 'login' %}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; border: 1.5px solid var(--azul, #21519A); color: var(--azul, #21519A); text-decoration: none; font-weight: 600;">
+      <i class="ti ti-login" aria-hidden="true"></i>
+      Entrar na conta
+    </a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

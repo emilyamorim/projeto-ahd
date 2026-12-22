@@ -196,9 +196,96 @@ def _aplicar_sqlite(schema_editor):
         )
 
 
+def _indices_existentes_mysql(cursor, tabela):
+    cursor.execute(f"SHOW INDEX FROM `{tabela}`")
+    return {row[2] for row in cursor.fetchall()}
+
+
+def _aplicar_mysql(schema_editor):
+    conn = schema_editor.connection
+    tabelas = set(conn.introspection.table_names())
+
+    cat_cols = _colunas_existentes(conn, 'conteudo_categorianoticia')
+    not_cols = _colunas_existentes(conn, 'conteudo_noticia')
+
+    with conn.cursor() as cursor:
+        for col, ddl in [
+            ('cor', "varchar(20) NOT NULL DEFAULT ''"),
+            ('descricao', "varchar(200) NOT NULL DEFAULT ''"),
+            ('icone', "varchar(40) NOT NULL DEFAULT ''"),
+            ('ordem', "smallint unsigned NOT NULL DEFAULT 0"),
+        ]:
+            if col not in cat_cols:
+                cursor.execute(f"ALTER TABLE `conteudo_categorianoticia` ADD COLUMN `{col}` {ddl}")
+
+        for col, ddl in [
+            ('alt_capa', "varchar(200) NOT NULL DEFAULT ''"),
+            ('atualizado_em', "datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)"),
+            ('creditos_capa', "varchar(160) NOT NULL DEFAULT ''"),
+            ('destaque', "tinyint(1) NOT NULL DEFAULT 0"),
+            ('legenda_capa', "varchar(240) NOT NULL DEFAULT ''"),
+            ('meta_description', "varchar(160) NOT NULL DEFAULT ''"),
+            ('palavras_chave', "varchar(255) NOT NULL DEFAULT ''"),
+            ('slug', "varchar(220) NOT NULL DEFAULT ''"),
+            ('status', "varchar(20) NOT NULL DEFAULT 'publicada'"),
+            ('subtitulo', "varchar(255) NOT NULL DEFAULT ''"),
+        ]:
+            if col not in not_cols:
+                cursor.execute(f"ALTER TABLE `conteudo_noticia` ADD COLUMN `{col}` {ddl}")
+
+        if 'resumo' not in not_cols:
+            # MySQL não permite DEFAULT literal em colunas TEXT/LONGTEXT
+            cursor.execute("ALTER TABLE `conteudo_noticia` ADD COLUMN `resumo` longtext NULL")
+            cursor.execute("UPDATE `conteudo_noticia` SET `resumo` = '' WHERE `resumo` IS NULL")
+            cursor.execute("ALTER TABLE `conteudo_noticia` MODIFY COLUMN `resumo` longtext NOT NULL")
+
+        _popular_slugs_sql(cursor)
+
+        indices = _indices_existentes_mysql(cursor, 'conteudo_noticia')
+        if 'conteudo_noticia_slug_uniq' not in indices:
+            cursor.execute(
+                "CREATE UNIQUE INDEX `conteudo_noticia_slug_uniq` ON `conteudo_noticia` (`slug`)"
+            )
+        if 'conteudo_noticia_data_idx' not in indices:
+            cursor.execute(
+                "CREATE INDEX `conteudo_noticia_data_idx` ON `conteudo_noticia` (`data`)"
+            )
+        if 'conteudo_noticia_destaque_idx' not in indices:
+            cursor.execute(
+                "CREATE INDEX `conteudo_noticia_destaque_idx` ON `conteudo_noticia` (`destaque`)"
+            )
+        if 'conteudo_noticia_status_idx' not in indices:
+            cursor.execute(
+                "CREATE INDEX `conteudo_noticia_status_idx` ON `conteudo_noticia` (`status`)"
+            )
+
+        if 'conteudo_noticiaimagem' not in tabelas:
+            cursor.execute(
+                """
+                CREATE TABLE `conteudo_noticiaimagem` (
+                    `id` bigint AUTO_INCREMENT NOT NULL PRIMARY KEY,
+                    `imagem` varchar(100) NOT NULL,
+                    `alt` varchar(200) NOT NULL DEFAULT '',
+                    `legenda` varchar(240) NOT NULL DEFAULT '',
+                    `creditos` varchar(160) NOT NULL DEFAULT '',
+                    `ordem` smallint unsigned NOT NULL DEFAULT 0,
+                    `criado_em` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+                    `noticia_id` bigint NOT NULL,
+                    KEY `conteudo_noticiaimagem_noticia_id_idx` (`noticia_id`),
+                    CONSTRAINT `conteudo_noticiaimagem_noticia_id_fk`
+                        FOREIGN KEY (`noticia_id`) REFERENCES `conteudo_noticia` (`id`)
+                        ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """
+            )
+
+
 def aplicar_0004_db(apps, schema_editor):
-    if schema_editor.connection.vendor == 'postgresql':
+    vendor = schema_editor.connection.vendor
+    if vendor == 'postgresql':
         _aplicar_postgresql(schema_editor)
+    elif vendor == 'mysql':
+        _aplicar_mysql(schema_editor)
     else:
         _aplicar_sqlite(schema_editor)
 

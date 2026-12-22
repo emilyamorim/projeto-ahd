@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Página não encontrada — Ampliando Horizontes Digitais{% endblock %}
+
+{% block content %}
+<section style="max-width: 680px; margin: 72px auto; padding: 48px 28px; text-align: center; background: #fff; border-radius: 20px; box-shadow: 0 12px 36px rgba(152, 24, 105, 0.08); border: 1px solid rgba(152, 24, 105, 0.12);">
+  <div style="display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: rgba(152, 24, 105, 0.1); color: var(--rosa, #981869); font-size: 36px; margin-bottom: 18px;">
+    <i class="ti ti-map-pin-off" aria-hidden="true"></i>
+  </div>
+  <p style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rosa, #981869); margin: 0 0 8px;">Erro 404</p>
+  <h1 style="font-size: clamp(1.6rem, 3vw, 2.1rem); color: #2b1825; margin: 0 0 14px;">Página não encontrada</h1>
+  <p style="color: #5c4b56; font-size: 1rem; line-height: 1.65; margin: 0 auto 28px; max-width: 480px;">
+    O endereço que você tentou acessar não existe ou foi movido. Volte para a página inicial ou explore as seções do Ampliando Horizontes Digitais.
+  </p>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">
+    <a href="{% url 'home' %}" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; background: var(--rosa, #981869); color: #fff; text-decoration: none; font-weight: 600;">
+      <i class="ti ti-home" aria-hidden="true"></i>
+      Ir para o início
+    </a>
+    <a href="{% url 'noticias' %}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 999px; border: 1.5px solid var(--rosa, #981869); color: var(--rosa, #981869); text-decoration: none; font-weight: 600;">
+      <i class="ti ti-news" aria-hidden="true"></i>
+      Ver notícias
+    </a>
+  </div>
+</section>
+{% endblock %}

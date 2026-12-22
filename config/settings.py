@@ -121,15 +121,41 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
-# Em produção, defina DATABASE_URL (ex: PostgreSQL do Neon/Supabase).
-# Sem ela, usa SQLite local.
-DATABASES = {
-    'default': dj_database_url.config(
+# Em produção, aceita DATABASE_URL (mysql://... ou postgresql://...)
+# ou variáveis separadas de MySQL (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD, DB_PORT).
+# Sem nenhuma delas, usa SQLite local.
+_DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+_DB_HOST = os.getenv("DB_HOST", "").strip()
+
+if _DATABASE_URL:
+    _db_config = dj_database_url.config(
+        default=_DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=_DATABASE_URL.startswith(("postgres://", "postgresql://")),
+    )
+elif _DB_HOST:
+    _db_config = {
+        "ENGINE": os.getenv("DB_ENGINE", "django.db.backends.mysql").strip(),
+        "NAME": os.getenv("DB_NAME", "").strip(),
+        "USER": os.getenv("DB_USER", "").strip(),
+        "PASSWORD": os.getenv("DB_PASSWORD", ""),
+        "HOST": _DB_HOST,
+        "PORT": os.getenv("DB_PORT", "3306").strip(),
+        "CONN_MAX_AGE": 600,
+    }
+else:
+    _db_config = dj_database_url.config(
         default=f'sqlite:///{BASE_DIR / "db.sqlite3"}',
         conn_max_age=600,
-        ssl_require=os.getenv("DATABASE_URL", "").startswith(("postgres://", "postgresql://")),
     )
-}
+
+if _db_config.get("ENGINE") == "django.db.backends.mysql":
+    _db_options = dict(_db_config.get("OPTIONS", {}))
+    _db_options.setdefault("charset", "utf8mb4")
+    _db_options.setdefault("init_command", "SET sql_mode='STRICT_TRANS_TABLES'")
+    _db_config["OPTIONS"] = _db_options
+
+DATABASES = {"default": _db_config}
 
 
 # Password validation
