@@ -19,3 +19,7 @@ staticfiles/
 .idea/
 *.swp
 .DS_Store
+
+# Pacotes locais de fotos / arquivos pesados
+albuns_organizados_ahd/
+*.zip
